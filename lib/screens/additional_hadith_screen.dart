@@ -18,7 +18,7 @@ class _Reader extends StatefulWidget {
 class _ReaderState extends State<_Reader> {
  late final Future<Map<String,dynamic>> data;
  String query=''; int? chapter;
- @override void initState(){super.initState();data=rootBundle.loadString('assets/additional_hadith/${widget.keyName}.json').then((s)=>compute(_decode,s));}
+ @override void initState(){super.initState();data=rootBundle.loadString('assets/hadith/${widget.keyName}.json').then((s)=>compute(_decode,s));}
  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.title)),body:FutureBuilder<Map<String,dynamic>>(future:data,builder:(context,s){
  if(s.hasError)return const Center(child:Text('Unable to load collection'));
  if(!s.hasData)return const Center(child:CircularProgressIndicator());

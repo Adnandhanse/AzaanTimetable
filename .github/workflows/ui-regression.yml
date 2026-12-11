@@ -2,9 +2,9 @@ name: UI Regression Checks
 on:
   push:
     branches: [main]
-    paths: ['lib/**', 'assets/prophet_stories/**', 'test/premium_ui_regression_test.dart', 'scripts/check_prophet_stories.py', 'pubspec.yaml', '.github/workflows/ui-regression.yml']
+    paths: ['lib/**', 'assets/prophet_stories/**', 'assets/hadith/**', 'test/premium_ui_regression_test.dart', 'scripts/check_prophet_stories.py', 'pubspec.yaml', '.github/workflows/ui-regression.yml']
   pull_request:
-    paths: ['lib/**', 'assets/prophet_stories/**', 'test/premium_ui_regression_test.dart', 'scripts/check_prophet_stories.py', 'pubspec.yaml', '.github/workflows/ui-regression.yml']
+    paths: ['lib/**', 'assets/prophet_stories/**', 'assets/hadith/**', 'test/premium_ui_regression_test.dart', 'scripts/check_prophet_stories.py', 'pubspec.yaml', '.github/workflows/ui-regression.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.35.7'
           channel: stable
       - run: flutter pub get
       - name: Validate non-empty artwork and source targets
