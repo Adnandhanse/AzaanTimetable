@@ -445,7 +445,7 @@ class AppTheme {
       iconTheme: IconThemeData(color: AppColors.text),
       // Every Card in the app: white, flat, gold hairline, 4px corners.
       // ~20 screens use bare Card widgets, so this is what makes them agree.
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.white,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
@@ -457,7 +457,7 @@ class AppTheme {
         ),
       ),
 
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
