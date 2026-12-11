@@ -8,7 +8,7 @@ const {corpusIndex,retrieveEvidence}=require('../assistant-retrieval');
 const facts=require('../quick_answers.json');
 const stats={quranVerses:6236,quranSurahs:114,corpusSha256:'corpus',quickAnswerSha256:'facts'};
 const normalize=require('../core').normalize;
-const exampleSource={id:'hadith:test:12',kind:'hadith',book:'bukhari',number:12,title:'Sahih al-Bukhari',en:'Speak kindly to people. Do not insult your neighbour.',ur:'',ar:'',grades:[]};
+const exampleSource={id:'hadith:test:12',kind:'hadith',book:'bukhari',number:12,title:'Sahih al-Bukhari',en:'Speak kindly to people. Do not insult your neighbour. Treat your neighbour with kindness.',ur:'',ar:'',grades:[]};
 function document(d){return {...d,normalized:` ${normalize(`${d.title} ${d.en} ${d.ur||''}`)} `};}
 const docs=[document(exampleSource)];
 const envelope=(text,language='en',citations=[],ids=[])=>({status:'answered',language,statements:[{kind:'answer',text,source_ids:ids}],citations,uncertainty:'none'});
@@ -52,12 +52,12 @@ test('request contract bounds context and detects/overrides language without cha
 test('novel conversational answers need one logical generation and receive actual context and evidence',async()=>{
  let calls=0;
  const history=[{role:'user',content:'How should I speak to my neighbours?'},{role:'assistant',content:'Be considerate.'}];
- const result=await answerConversation({question:'What if they insult me?',history,language:'en',docs,call:async req=>{
+ const result=await answerConversation({question:'kindness neighbour',history,language:'en',docs,call:async req=>{
   calls++;assert.deepEqual(req.input.recentConversation,history);assert.equal(req.input.replyLanguage,'en');
-  assert.equal(req.maxAttempts,2);assert.equal(req.name,'islam_conversation_answer');
-  return envelope('Respond calmly and avoid returning an insult.');
+  assert.equal(req.maxAttempts,1);assert.equal(req.name,'islam_conversation_answer');
+  return envelope('Speak kindly and do not insult your neighbour.','en',[{source_id:exampleSource.id,quote:'Speak kindly to people.'}],[exampleSource.id]);
  }});
- assert.equal(calls,1);assert.equal(result.answer.text,'Respond calmly and avoid returning an insult.');assert.deepEqual(result.references,[]);
+ assert.equal(calls,1);assert.equal(result.answer.text,'Speak kindly and do not insult your neighbour.');assert.equal(result.references.length,1);
 });
 test('verified citations must match the actual canonical source; labels cannot be invented',()=>{
  const index=corpusIndex(docs),exact={requested:false};
@@ -93,13 +93,13 @@ test('cache identity separates users, languages and corpus versions',()=>{
  const b={uid:'one',question:'Hello there',language:'en',model:'gemini',version:'v'};
  assert.notEqual(cacheKey(b),cacheKey({...b,uid:'two'}));assert.notEqual(cacheKey(b),cacheKey({...b,language:'hi'}));assert.notEqual(cacheKey(b),cacheKey({...b,version:'v2'}));
 });
-test('reviewed answers precede quotas; real failures refund once; contextual replies never use shared caches',async()=>{
+test('reviewed answers precede quotas; real failures count against quota; contextual replies never use shared caches',async()=>{
  let quotas=0,refunds=0,cacheReads=0,cacheWrites=0,calls=0;
  const handler=createAssistantHandler({quickData:facts,stats,documents:async()=>docs,
   model:'gemini-3.5-flash-lite',key:()=>'',reserve:async()=>{quotas++;return {refund:async()=>refunds++};},
   cache:{get:async()=>{cacheReads++;},put:async()=>cacheWrites++},
   log:()=>{},call:async()=>{calls++;throw new DOMException('timeout','TimeoutError');}});
  const basic=await handler({uid:'user',data:{question:'fajr me kitni rakate hai'}});assert.ok(basic.answer);assert.equal(quotas,0);
- await assert.rejects(handler({uid:'user',data:{question:'Explain kindness to neighbours',history:[{role:'user',content:'How should I behave?'}]}}));
- assert.equal(quotas,1);assert.equal(refunds,1);assert.equal(cacheReads,0);assert.equal(cacheWrites,0);assert.equal(calls,1);
+ const fallback=await handler({uid:'user',data:{question:'kindness neighbour',history:[{role:'user',content:'How should I behave?'}]}});assert.equal(fallback.status,'insufficient');
+ assert.equal(quotas,1);assert.equal(refunds,0);assert.equal(cacheReads,0);assert.equal(cacheWrites,0);assert.equal(calls,1);
 });

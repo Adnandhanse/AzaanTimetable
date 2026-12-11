@@ -4,7 +4,7 @@ const {requestData}=require('./assistant-contract');
 const {localResponse}=require('./assistant-local');
 const {answerConversation}=require('./conversational');
 const {optionalCache}=require('./shared-answer-cache');
-const VERSION='conversation-v1.4-indexed-grounding';
+const VERSION='conversation-v1.5-strict-tafsir';
 const notesVersion=createHash('sha256').update(JSON.stringify(require('./scholarly-notes.json'))).digest('hex');
 function cacheKey({uid,question,language,model,version}){
  return createHash('sha256').update(JSON.stringify([VERSION,uid,question.normalize('NFKC').trim().replace(/\s+/g,' '),language,model,version])).digest('hex');
@@ -36,13 +36,13 @@ function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,mod
    const corpusStarted=now();const docs=await documents();
    log('ask-library-ready',{durationMs:now()-corpusStarted,documents:docs.length});
    const result=await answerConversation({...request,docs,key:key(),model,...(call?{call}:{}),now});
-   if(result.status!=='answered')await optionalCache(()=>reservation.refund());
+   // Count all attempts, including provider failures.
    if(!request.history.length&&result.status==='answered'&&(!result.notices?.length||result.references?.length)){
     ram?.put(ck,result);await optionalCache(()=>cache?.put(ck,result),250);
    }
    return result;
   }catch(error){
-   if(reservation)await optionalCache(()=>reservation.refund());
+   // Do not refund attempted requests.
    throw error;
   }
  };

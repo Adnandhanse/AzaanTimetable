@@ -7,6 +7,7 @@ import '../services/quran_local_data_service.dart';
 import '../theme/app_theme.dart';
 import 'hadith_grade_sections_screen.dart';
 import 'hadith_bookmarks_screen.dart';
+import 'additional_hadith_screen.dart';
 
 /// Arabic title, volume count, and how many hadith the app actually holds.
 ///
@@ -128,6 +129,11 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          ListTile(
+            title: const Text('Additional Hadith collections'),
+            subtitle: const Text('Offline • development preview'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdditionalHadithScreen())),
+          ),
           Text(S.sixAuthenticBooks,
               style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
                   fontWeight: FontWeight.w700)),

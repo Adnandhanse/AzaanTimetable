@@ -1,3 +1,4 @@
+import '../widgets/quran_explanation_link.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -282,6 +283,8 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
             language: language == 'ur'
                 ? HadithLanguage.urdu
                 : HadithLanguage.english);
+      } else if (h['kind'] == 'tafsir') {
+        await showDialog<void>(context: context, builder: (_) => IbnKathirDialog(surah: h['surah'] as int, ayah: h['number'] as int));
       } else if (h['kind'] == 'quran') {
         final surahs = await QuranRepository.loadSurahs(
             language == 'ur' ? QuranLanguage.urdu : QuranLanguage.english);
@@ -345,10 +348,9 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
         ? Map<String, dynamic>.from(ref['source'] as Map)
         : <String, dynamic>{};
     final urdu = source['ur'] as String? ?? '';
-    final body = language == 'ur' && urdu.isNotEmpty
-        ? urdu
-        : source['en'] as String? ?? '';
-    final type = ref['kind'] == 'scholarly'
+    final english = source['en'] as String? ?? '';
+    final body = (language == 'ur' || english.isEmpty) && urdu.isNotEmpty ? urdu : english;
+    final type = ref['basis'] == 'search-result' ? _ui('Related source · not an answer', 'متعلقہ حوالہ') : ref['kind'] == 'tafsir' ? _ui('Tafseer · commentary', 'تفسیر') : ref['kind'] == 'scholarly'
         ? _ui('Scholarly interpretation', 'علمی تشریح')
         : ref['kind'] == 'story'
             ? _ui('Story · cited sources', 'کہانی · حوالے')
@@ -365,8 +367,7 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
           Align(
               alignment: AlignmentDirectional.centerStart,
               child: SelectableText(body,
-                  textDirection: language == 'ur' &&
-                          (source['ur'] as String? ?? '').isNotEmpty
+                  textDirection: body == urdu && urdu.isNotEmpty
                       ? TextDirection.rtl
                       : TextDirection.ltr,
                   style: const TextStyle(fontSize: 14, height: 1.8))),
@@ -379,7 +380,7 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
                       textDirection: TextDirection.rtl,
                       style: AppText.arabic.copyWith(fontSize: 22))
                 ]),
-          if (ref['kind'] != 'dua')
+          if (ref['kind'] != 'dua' && source['contentType'] != 'additional-edition')
             Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(

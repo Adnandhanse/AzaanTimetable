@@ -26,12 +26,12 @@ const documents=createCorpusLoader(path.join(__dirname,'corpus.ndjson.gz'));
 async function reserve(uid) {
   const limit=(name,fallback) => Math.max(1,Math.min(5000,Number(process.env[name]) || fallback));
   const reservation=await reserveQuota({db:getFirestore(),uid,timestamp:Timestamp.fromMillis,
-    userLimit:limit('ASK_USER_DAILY_LIMIT',10),globalLimit:Math.min(250,limit('ASK_GLOBAL_DAILY_LIMIT',250)),
+    userLimit:limit('ASK_USER_DAILY_LIMIT',5),globalLimit:Math.min(250,limit('ASK_GLOBAL_DAILY_LIMIT',250)),
     limited:reason=>new HttpsError('resource-exhausted',reason==='cooldown'?'Please wait 5 seconds before another AI search.':reason==='user'?'Daily personal AI limit reached.':'Daily project AI budget reached.',{supportCode:reason==='cooldown'?'AI-COOLDOWN':reason==='user'?'AI-USER-LIMIT':'AI-PROJECT-LIMIT'})});
   console.info('ask-quota-reserved',reservation.usage);
   return reservation;
 }
-exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSeconds:120,
+exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSeconds:30,
   memory:'2GiB',maxInstances:2,concurrency:1},async request=>{
   if (!request.auth) {console.warn('ask-ai-rejected',{kind:'authentication'});throw new HttpsError('unauthenticated','Enable anonymous sign-in for Ask Islam Connect.');}
   if (process.env.ASK_AI_ENABLED === 'false') throw new HttpsError('unavailable','AI is temporarily disabled. Use Library search.');
@@ -41,6 +41,7 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
   let stage = 'quota',reservation;
   const refund=async()=>{if(reservation)await optionalCache(()=>reservation.refund());};
   try {
+    if(data.protocol!==2)throw new HttpsError('failed-precondition','Update the app to use Ask Islam Connect.');
     if(data.protocol===2){
       let cached;
       const store=()=>cached??=(privateCache({db:getFirestore(),secret:apiKey.value(),timestamp:Timestamp.fromMillis}));

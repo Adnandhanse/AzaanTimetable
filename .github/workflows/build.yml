@@ -5,12 +5,17 @@ on:
     branches: [ main ]
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -21,8 +26,11 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.35.7'
           channel: 'stable'
+
+      - name: Install Android SDK 36 and NDK r28
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Generate platform folders
         run: flutter create --platforms=android --project-name masjid_alarm_app .
@@ -80,6 +88,7 @@ jobs:
 
       - name: Overwrite settings.gradle with fixed Kotlin + Google Services plugin
         run: |
+          rm -f android/settings.gradle.kts
           cat > android/settings.gradle << 'GRADLE_EOF'
           pluginManagement {
               def flutterSdkPath = {
@@ -101,8 +110,8 @@ jobs:
 
           plugins {
               id "dev.flutter.flutter-plugin-loader" version "1.0.0"
-              id "com.android.application" version "8.1.0" apply false
-              id "org.jetbrains.kotlin.android" version "1.9.24" apply false
+              id "com.android.application" version "8.10.1" apply false
+              id "org.jetbrains.kotlin.android" version "2.2.0" apply false
               id "com.google.gms.google-services" version "4.4.2" apply false
           }
 
@@ -113,10 +122,11 @@ jobs:
 
       - name: Bump Gradle wrapper version
         run: |
-          sed -i 's#distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-8.4-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's#distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-8.11.1-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Overwrite app/build.gradle with Google Services + minSdk + stable signing
         run: |
+          rm -f android/app/build.gradle.kts
           cat > android/app/build.gradle << 'APPGRADLE_EOF'
           plugins {
               id "com.android.application"
@@ -132,7 +142,7 @@ jobs:
               // as targetSdk, so it is pinned here rather than inherited from
               // flutter.compileSdkVersion.
               compileSdk = 36
-              ndkVersion = flutter.ndkVersion
+              ndkVersion = "28.2.13676358"
 
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_1_8
@@ -162,18 +172,10 @@ jobs:
 
               signingConfigs {
                   release {
-                      // Credentials come from the environment, NOT from this
-                      // file. They were written here in plain text alongside a
-                      // committed keystore, which means anyone who can read the
-                      // repo can sign builds as you.
-                      //
-                      // Set these as GitHub repository secrets. If they are
-                      // absent the build still works using the old values, so
-                      // nothing breaks before you add them - but do add them.
-                      storeFile file("../../android_keystore/release.keystore")
-                      storePassword System.getenv("KEYSTORE_PASSWORD") ?: "masjidalarm123"
-                      keyAlias System.getenv("KEY_ALIAS") ?: "masjidalarm"
-                      keyPassword System.getenv("KEY_PASSWORD") ?: "masjidalarm123"
+                      storeFile file(System.getenv("KEYSTORE_PATH") ?: "missing-release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
                   }
               }
 
@@ -187,7 +189,7 @@ jobs:
           }
 
           dependencies {
-              coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+              coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
           }
 
           flutter {
@@ -322,19 +324,11 @@ jobs:
           echo "--- confirming service declaration added ---"
           grep -A4 "ForegroundService" android/app/src/main/AndroidManifest.xml
 
-      - name: Patch all plugin compileSdk to 34 (avoid corrupted SDK 35 jar on CI)
-        run: |
-          find "$HOME/.pub-cache" -name "build.gradle" -exec sed -i \
-            -e 's/compileSdk[[:space:]]*=\?[[:space:]]*35/compileSdk 34/g' \
-            -e 's/compileSdkVersion[[:space:]]*35/compileSdkVersion 34/g' {} +
-          find "$HOME/.pub-cache" -name "build.gradle.kts" -exec sed -i \
-            -e 's/compileSdk[[:space:]]*=\?[[:space:]]*35/compileSdk = 34/g' {} +
-
       - name: Fix plugins with broken 'flutter.xxxSdkVersion' references
         run: |
           find "$HOME/.pub-cache" -name "build.gradle" -exec sed -i \
-            -e 's/compileSdkVersion flutter\.compileSdkVersion/compileSdkVersion 34/g' \
-            -e 's/compileSdk flutter\.compileSdkVersion/compileSdk 34/g' \
+            -e 's/compileSdkVersion flutter\.compileSdkVersion/compileSdkVersion 36/g' \
+            -e 's/compileSdk flutter\.compileSdkVersion/compileSdk 36/g' \
             -e 's/minSdkVersion flutter\.minSdkVersion/minSdkVersion 23/g' \
             -e 's/minSdk flutter\.minSdkVersion/minSdk 23/g' \
             -e 's/targetSdkVersion flutter\.targetSdkVersion/targetSdkVersion 34/g' \
@@ -345,6 +339,22 @@ jobs:
       # Play requires an App Bundle (.aab) for new apps - an APK upload is
       # rejected outright. But an .aab cannot be sideloaded onto a phone, so the
       # APK stays for testing on your own devices.
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE_BASE64}"
+          : "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS}"
+          : "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
       - name: Build APK (release) - for sideloading and testing
         run: flutter build apk --release
         env:
@@ -358,6 +368,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Verify 16 KB native ELF alignment and APK packaging
+        run: |
+          python3 scripts/check_16kb.py build/app/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 build/app/outputs/flutter-apk/app-release.apk
 
       - name: Show final merged AndroidManifest.xml
         run: |
@@ -376,3 +391,7 @@ jobs:
         with:
           name: islam-connect-aab
           path: build/app/outputs/bundle/release/app-release.aab
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"

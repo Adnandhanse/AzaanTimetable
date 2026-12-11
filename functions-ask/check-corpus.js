@@ -23,7 +23,7 @@ const {normalize,retrieve,contextFor}=require('./core');
   assert.ok(docs.length>=40000);
   assert.equal(new Set(docs.map(d=>d.id)).size,docs.length);
   for (const d of [docs[0],docs[7000],docs[docs.length-1]])
-    assert.equal(d.normalized,` ${normalize(`${d.en} ${d.ur} ${d.roman || ''} ${d.context || ''} ${d.title} ${d.chapter || ''}`)} `);
+    assert.equal(d.normalized,` ${normalize(`${d.en} ${d.ur} ${d.roman || ''} ${d.kind==='tafsir'||d.contentType==='additional-edition'?d.ar:''} ${d.context || ''} ${d.title} ${d.chapter || ''}`)} `);
   for(const must of [[['parents','mother','father']],[['prayer'],['hands','hand']],
     [['revelation','prophethood']]]) {
     const hits=retrieve(docs,{searches:[{must,boost:[]}]});

@@ -132,6 +132,11 @@ flutter:
     - assets/quran/quran_en.json
     - assets/quran/quran_ur.json
     - assets/quran/quran_hi_lookup.json
+    - assets/additional_hadith/
+    - assets/hadith/ibn_kathir/
+    - assets/hadith/ibn_kathir/ar-tafsir-ibn-kathir/
+    - assets/hadith/ibn_kathir/en-tafisr-ibn-kathir/
+    - assets/hadith/ibn_kathir/tafseer-ibn-e-kaseer-urdu/
     - assets/hadith/eng_bukhari.json
     - assets/hadith/urd_bukhari.json
     - assets/hadith/ara_bukhari.json

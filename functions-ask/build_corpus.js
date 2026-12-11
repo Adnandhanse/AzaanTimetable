@@ -33,6 +33,14 @@ for (const book of ['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah']
       context: en.metadata.sections?.[chapter] || '', grades});
   }
 }
+// Additional bundled collections use their own edition numbering; no inferred grades.
+for(const book of ['ahmed','darimi','malik']){
+ const data=load(`hadith/${book}.json`), chapters=new Map(data.chapters.map(c=>[c.id,c]));
+ for(const h of data.hadiths){const en=[h.english?.narrator,h.english?.text].filter(Boolean).join(' '),ar=h.arabic||'';
+  if(!en.trim()&&!ar.trim())continue;
+  docs.push({id:`hadith:${book}:${h.idInBook}`,kind:'hadith',book,number:h.idInBook,title:data.metadata.english.title,en,ur:'',ar,grades:[],context:chapters.get(h.chapterId)?.english||'',contentType:'additional-edition'});
+ }
+}
 for (const b of load('prophet_stories/stories.json').books) {
   b.pages.forEach((p,i) => docs.push({id: `story:${b.id}:${p.id}`, kind: 'story',
     storyId: b.id, pageId: p.id, number: i+1, title: b.name, chapter: p.title,
@@ -48,13 +56,30 @@ for(const chapter of load('duas/duas_en.json'))for(const entry of chapter.TEXT||
     contentType:'collection-entry',en:entry.TRANSLATED_TEXT||'',ur:'',ar:entry.ARABIC_TEXT||'',grades:[],
     context:chapter.TITLE});
 }
+// Deduplicate repeated commentary within each surah and edition; retain all verse links.
+for (const [edition,lang] of [['en-tafisr-ibn-kathir','en'],['tafseer-ibn-e-kaseer-urdu','ur'],['ar-tafsir-ibn-kathir','ar']]) {
+ for(const surah of english){
+  const rows=load(`hadith/ibn_kathir/${edition}/${surah.id}.json`), grouped=new Map();
+  for(const row of rows){if(typeof row.text!=='string'||!row.text.trim())continue;
+   if(!grouped.has(row.text))grouped.set(row.text,[]);grouped.get(row.text).push(Number(row.ayah));}
+  for(const [text,ayahs] of grouped){
+   let offset=0,part=0;
+   while(offset<text.length){let end=Math.min(offset+2200,text.length);
+    if(end<text.length){const boundary=text.lastIndexOf(' ',end);if(boundary>offset+1500)end=boundary;}
+    const chunk=text.slice(offset,end).trim();
+    if(chunk)docs.push({id:`tafsir:${lang}:${surah.id}:${ayahs[0]}:${++part}`,kind:'tafsir',surah:Number(surah.id),number:ayahs[0],ayahs,edition,part,title:'Tafseer Ibn Kathir',chapter:surah.transliteration,contentType:'commentary',en:'',ur:'',ar:'',[lang]:chunk,grades:[]});
+    if(end===text.length)break;offset=end-120;
+   }
+  }
+ }
+}
 if (docs.length < 40000 || new Set(docs.map(d => d.id)).size !== docs.length) throw Error('Corpus is incomplete or has duplicate IDs');
 async function build() {
   const hash=crypto.createHash('sha256');
   async function* records() {
     for (const d of docs) {
       // Work is done once in CI, not at each Cloud Run cold start.
-      d.normalized=` ${normalize(`${d.en} ${d.ur} ${d.roman || ''} ${d.context || ''} ${d.title} ${d.chapter || ''}`)} `;
+      d.normalized=` ${normalize(`${d.en} ${d.ur} ${d.roman || ''} ${d.kind==='tafsir'||d.contentType==='additional-edition'?d.ar:''} ${d.context || ''} ${d.title} ${d.chapter || ''}`)} `;
       const line=JSON.stringify(d)+'\n';
       hash.update(line);
       yield line;
@@ -65,7 +90,7 @@ async function build() {
   // A stale legacy array file should never be uploaded alongside the stream.
   fs.rmSync(path.join(__dirname,'corpus.json.gz'),{force:true});
   const manifest={format:'normalized-ndjson-v1',count:docs.length,sha256:hash.digest('hex'),
-    kinds:Object.fromEntries(['quran','hadith','story','dua'].map(k=>[k,docs.filter(d=>d.kind===k).length]))};
+    kinds:Object.fromEntries(['quran','hadith','story','dua','tafsir'].map(k=>[k,docs.filter(d=>d.kind===k).length]))};
   fs.writeFileSync(path.join(__dirname,'corpus_manifest.json'),JSON.stringify(manifest,null,2));
   const quranDocs=docs.filter(d=>d.kind==='quran');
   const reviewed=load('ai/reviewed_facts.json');

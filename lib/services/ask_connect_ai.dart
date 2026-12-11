@@ -25,7 +25,7 @@ class AskConnectAi {
     try {
       final response = await FirebaseFunctions.instanceFor(app: app, region: 'us-central1')
         .httpsCallable('askIslamConnect', options: HttpsCallableOptions(
-          timeout: const Duration(seconds: 70)))
+          timeout: const Duration(seconds: 25)))
         .call<dynamic>({'protocol': 2, 'question': question, 'kind': kind,
           'history': history, 'replyLanguage': replyLanguage});
       final result = _map(response.data);
