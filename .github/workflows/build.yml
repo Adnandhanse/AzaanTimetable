@@ -30,18 +30,14 @@ jobs:
           channel: 'stable'
 
       - name: Setup Android SDK
-  uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v3
 
-- name: Install Android SDK components
-  run: |
-    sdkmanager --install \
-      "platforms;android-36" \
-      "build-tools;36.0.0" \
-      "ndk;28.2.13676358"
+      - name: Install Android SDK components
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Generate platform folders
         run: flutter create --platforms=android --project-name masjid_alarm_app .
-
+        
       - name: Relocate MainActivity to the com.adnandhanse.islamconnect package
         # THE CRASH FIX.
         #
