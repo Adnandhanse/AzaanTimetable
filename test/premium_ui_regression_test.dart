@@ -157,12 +157,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final j = jsonDecode(
-            await rootBundle.loadString('assets/prophet_stories/stories.json'))
+            File('assets/prophet_stories/stories.json').readAsStringSync())
         as Map;
     final stories = (j['books'] as List)
         .map((b) => ProphetStory.fromJson(Map<String, dynamic>.from(b as Map)))
         .toList();
     final key = GlobalKey();
+    ProphetStory? opened;
     await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
@@ -172,8 +173,9 @@ void main() {
                     child: RepaintBoundary(
                         key: key,
                         child: ProphetPlacesMap(
-                            stories: stories, onOpen: (_) {})))))));
-    await tester.pumpAndSettle();
+                            stories: stories, onOpen: (story) => opened = story)))))));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
     expect(tester.takeException(), isNull);
     final out = Platform.environment['POLISH_PREVIEW_DIR'];
     if (out != null) {
@@ -185,8 +187,16 @@ void main() {
       image.dispose();
     }
     await tester.tap(find.text('Misr'));
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
     expect(find.text('Musa Alaihis Salam'), findsOneWidget);
     expect(find.textContaining('Quran 12:21'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Musa Alaihis Salam'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
+    expect(opened?.id, 'musa');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
