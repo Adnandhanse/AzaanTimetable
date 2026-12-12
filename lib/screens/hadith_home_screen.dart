@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import 'hadith_grade_sections_screen.dart';
 import 'hadith_bookmarks_screen.dart';
 import 'additional_hadith_screen.dart';
+import 'tafsir_ibn_kathir_screen.dart';
 
 /// Arabic title, volume count, and how many hadith the app actually holds.
 ///
@@ -131,8 +132,14 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
           const SizedBox(height: 24),
           ListTile(
             title: const Text('Additional Hadith collections'),
-            subtitle: const Text('Offline • development preview'),
+            subtitle: const Text('Arabic and available English translations'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdditionalHadithScreen())),
+          ),
+          ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('Tafseer Ibn Kathir'),
+            subtitle: const Text('Quran commentary • Urdu, English, Arabic'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirIbnKathirScreen())),
           ),
           Text(S.sixAuthenticBooks,
               style: const TextStyle(fontFamily: 'Inter', fontSize: 18,

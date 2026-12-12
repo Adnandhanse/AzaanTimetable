@@ -7,8 +7,10 @@ const entities=[
 ];
 function focusQuestion(question,history=[]){
  let q=normalize(romanQuestion(question).replace(/\b(?:aap\s+(?:saw|saws|sawas)|saws|sawas)\b/gi,'Muhammad nabi')).replace(/\b(?:maa|ma|ammi)\s+(?:(?:aur|or|and)\s+)?(?:baap|abbu|walid)\b/g,'parents');
+ q=q.replace(/\b(?:aakhri|akhri|last|final)\s+(?:nabi|prophet|messenger)\b/g,'muhammad aakhri nabi');
+ if (/\b(?:nabuat|nabuwat|nabuwwat|prophethood|revelation)\b/.test(q)) q=q.replace(/\bmuhammad\b/g,'');
  const words=new Set(q.split(' '));
- const elliptical=/\b(?:isme|ismein|usme|usmein|unka|unki|unke|iska|iski|uska|uski|it|its|they|their|those|that|this|aur|more|also)\b/u.test(q);
+ const elliptical=/\b(?:wo|woh|un|unhon|unhone|he|him|his|she|her|isme|ismein|usme|usmein|unka|unki|unke|iska|iski|uska|uski|it|its|they|their|those|that|this|aur|more|also)\b/u.test(q);
  if(!elliptical)return {query:q,inheritedTopic:null};
  const explicit=entities.filter(g=>g.some(w=>words.has(w)));
  if(explicit.length)return {query:q,inheritedTopic:null};
@@ -16,7 +18,7 @@ function focusQuestion(question,history=[]){
  // assistant's generated claims never become trusted evidence or search facts.
  for(const turn of [...history].reverse()){
   if(turn.role!=='user')continue;
-  const old=new Set(normalize(romanQuestion(turn.content)).split(' '));
+  const old=new Set(normalize(romanQuestion(turn.content)).replace(/\b(?:aakhri|akhri|last|final)\s+(?:nabi|prophet|messenger)\b/g,'muhammad nabi').split(' '));
   const topics=entities.filter(g=>g.some(w=>old.has(w)));
   if(topics.length){const topic=topics[0][0];return {query:topic+' '+q,inheritedTopic:topic};}
  }

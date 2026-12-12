@@ -16,7 +16,7 @@ function languageOf(text,history=[],requested='auto'){
  if(romanWords.length)return 'roman';
  if(englishWords.length)return 'en';
  const previous=history.filter(x=>x.role==='user').at(-1);
- return previous?languageOf(previous.content,[], 'auto'):'en';
+ return previous?languageOf(previous.content,[], 'auto'):'roman';
 }
 function requestData(data){
  if(!data||typeof data.question!=='string'||data.question.trim().length<3||data.question.length>500)

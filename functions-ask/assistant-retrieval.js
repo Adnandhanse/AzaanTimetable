@@ -5,13 +5,14 @@ const {focusQuestion}=require('./question-focus');
 const notes=require('./scholarly-notes.json');
 const reviewed=require('./quick_answers.json').facts;
 const indexes=new WeakMap();
-const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad'.split(' '));
+const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui wo woh kahn kahan kahaan kaha huwe hue hamare aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad'.split(' '));
 const groups=[
+ ['birth','born','paida','paidaish','janm','birthplace','پیدائش','پیدا','जन्म'],
  ['tafsir','tafseer','tafsیر','تفسیر','तफ़सीर','तफसीर','commentary'],
  ['namaz','namaaz','namaj','salah','salaah','salat','prayer','نماز','صلاة'],
  ['rakat','rakaat','rakatain','rakate','rakatein','rakaatein','rakah','rakahs','rakats','rakate','رکعت','رکعات'],
  ['farz','fard','obligatory','فرض'],['sunnat','sunnah','supererogatory','voluntary','سنت'],
- ['biwi','wife','wives','begum','spouse','بیوی'],['walida','mother','maa','ammi','والدہ'],['walid','father','baap','والد'],
+ ['biwi','wife','wives','begum','spouse','بیوی'],['walida','mother','maa','ammi','والدہ'],['walid','father','baap','abba','abbu','pita','والد','ابا'],
  ['ibrahim','ibraheem','abraham','ابراہیم'],['isa','jesus','عیسی'],['musa','moses','موسی'],['nuh','noah','نوح'],
  ['adam','آدم'],['idris','ادریس'],['hud','ہود'],['salih','saleh','صالح'],['lut','lot','لوط'],
  ['ismail','ishmael','اسماعیل'],['ishaq','isaac','اسحاق'],['yaqub','jacob','یعقوب'],['ayyub','job','ایوب'],
@@ -162,6 +163,7 @@ function retrieveEvidence(question,history,docs){
     else if(/daif|weak|fabricated|mawdu|ضعیف/iu.test(gs+' '+(doc.en||'')))score-=25;
    }
    if(doc.kind==='tafsir'&&!terms.some(g=>g.includes('tafsir')))score-=18;
+   if(doc.kind==='scholarly'&&doc.contentType==='historical-summary'&&terms.some(g=>g.includes('muhammad'))&&terms.some(g=>g.includes('birth')||g.includes('father')||g.includes('mother')))score+=60;
    if(doc.kind==='scholarly'&&terms.some(g=>g.includes('madhhab')))score+=5;
    if(doc.kind==='story'&&terms.some(g=>g.includes(doc.storyId)))score+=3;
    if(terms.some(g=>g.includes('prophethood'))&&/\b(?:kab|kb|when|age|umar|umr)\b/i.test(question)&&doc.kind==='hadith'&&/(?:at (?:the )?age of|when he was|reached the age of)/i.test(doc.en||''))score+=45;
