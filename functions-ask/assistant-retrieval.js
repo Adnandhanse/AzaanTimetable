@@ -81,7 +81,7 @@ function corpusIndex(docs){
    if(!postings.has(token))postings.set(token,[]);postings.get(token).push(doc);
   }
  }
- const index={all,byId,postings,byKind,bodies:new WeakMap(),stages:new WeakMap()};indexes.set(docs,index);return index;
+ const index={all,byId,postings,byKind,stages:new WeakMap()};indexes.set(docs,index);return index;
 }
 function exactLookup(question,index){
  const q=romanQuestion(question).toLowerCase().replace(/[٠-٩۰-۹०-९]/g,c=>{const n=c.charCodeAt(0);return String(n-(n>=2406?2406:n>=1776?1776:1632));});
@@ -99,10 +99,11 @@ function exactLookup(question,index){
 }
 function retrieveEvidence(question,history,docs){
  const index=corpusIndex(docs),exact=exactLookup(question,index),terms=queryGroups(question,history),matches=[];
+ const flatTerms=terms.flat();
   const procedural=terms.some(g=>g.includes('prayer'))&&/tarika|tariqa|tareeqa|tareqa|method|perform|step|kaise|how.*(?:pray|salah)|طریق|तरी/iu.test(focusQuestion(question,history).query);
- if(exact.doc)for(const doc of (exact.docs||[exact.doc]))matches.push({doc,score:1e6,terms:terms.flat()});
+ if(exact.doc)for(const doc of (exact.docs||[exact.doc]))matches.push({doc,score:1e6,terms:flatTerms});
  if(!exact.requested){
-  const frequencies=new Array(terms.length).fill(0),rows=[];
+  const frequencies=new Array(terms.length).fill(0);
   const domain=g=>g.includes('quran')||g.includes('hadith')||g.includes('dua')||g.includes('tafsir');
   const candidatesByDoc=new Map();
   for(let i=0;i<terms.length;i++){
@@ -113,7 +114,6 @@ function retrieveEvidence(question,history,docs){
    frequencies[i]=hits.size;
    for(const doc of hits){if(!candidatesByDoc.has(doc))candidatesByDoc.set(doc,[]);candidatesByDoc.get(doc).push(i);}
   }
-  for(const [doc,matched] of candidatesByDoc)rows.push({doc,matched});
   const useful=terms.map((g,i)=>frequencies[i]&&!domain(g)?i:-1).filter(i=>i>=0);
   const strong=new Set(['adam','idris','hud','salih','lut','ismail','ishaq','yaqub','ayyub','shuayb','harun','dhulkifl','dawud','sulayman','ilyas','alyasa','zakariya','yahya','fajr','ibrahim','musa','isa','nuh','yunus','yusuf','nabuwwat','parents','biwi','haath','ungli','wuzu','roza','sleep','prison','zakat']);
   const required=useful.filter(i=>strong.has(terms[i][0]));
@@ -128,10 +128,9 @@ function retrieveEvidence(question,history,docs){
    if(required.some(i=>!found.includes(i))||found.length<Math.max(2,threshold))continue;
    for(const hit of fact.hits||[])reviewedBoost.set(hit.id,Math.max(reviewedBoost.get(hit.id)||0,found.length*18));
   }
-  if(threshold)for(const {doc,matched} of rows){
+  if(threshold)for(const [doc,matched] of candidatesByDoc){
    if(matched.filter(i=>useful.includes(i)).length<threshold||required.some(i=>!matched.includes(i)))continue;
-   let body=index.bodies.get(doc);
-   if(!body){body=` ${normalize(doc.en||doc.ur||doc.roman||doc.ar||'')} `;index.bodies.set(doc,body);}
+   const body=doc.kind==='hadith'?` ${normalize(doc.en||doc.ur||doc.roman||doc.ar||'')} `:'';
    // Bibliographic cross-references are not a standalone Hadith answer.
    if(doc.kind==='hadith'&&(doc.en||'').length<450&&/same (?:chain|hadith|meaning|words)|chain of transmitters|as (?:mentioned|narrated|reported) (?:above|before)/i.test(doc.en||''))continue;
    if(doc.kind==='hadith'&&(body.length<60||required.some(i=>!terms[i].some(t=>body.includes(` ${t} `)))))continue;
@@ -171,7 +170,7 @@ function retrieveEvidence(question,history,docs){
    for(const i of required){const preferred=prophetAliases[terms[i][0]];
     if(preferred&&doc.normalized.includes(` ${preferred} `))score+=5;
    }
-   matches.push({doc,score,terms:terms.flat()});
+   matches.push({doc,score,terms:flatTerms});
   }
  }
  matches.sort((a,b)=>b.score-a.score||(exact.doc?.kind==='tafsir'?((a.doc.edition?.startsWith('en')?0:1)-(b.doc.edition?.startsWith('en')?0:1)||a.doc.part-b.doc.part):a.doc.normalized.length-b.doc.normalized.length));

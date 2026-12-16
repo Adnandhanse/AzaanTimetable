@@ -37,7 +37,7 @@ jobs:
       - name: Check conversational retrieval memory and evidence
         run: node --max-old-space-size=768 functions-ask/check-assistant-corpus.js
       - name: Check natural question retrieval relevance
-        run: node --max-old-space-size=768 functions-ask/check-quality-retrieval.js
+        run: node --max-old-space-size=4096 functions-ask/check-quality-retrieval.js
       - name: Test AI orchestration and citation validation
         run: npm --prefix functions-ask test
       - name: Check selected provider access before deployment
