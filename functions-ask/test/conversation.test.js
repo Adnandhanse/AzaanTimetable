@@ -54,7 +54,7 @@ test('novel conversational answers need one logical generation and receive actua
  const history=[{role:'user',content:'How should I speak to my neighbours?'},{role:'assistant',content:'Be considerate.'}];
  const result=await answerConversation({question:'kindness neighbour',history,language:'en',docs,call:async req=>{
   calls++;assert.deepEqual(req.input.recentConversation,history);assert.equal(req.input.replyLanguage,'en');
-  assert.equal(req.maxAttempts,1);assert.equal(req.name,'islam_conversation_answer');
+  assert.equal(req.maxAttempts,2);assert.equal(req.name,'islam_conversation_answer');
   return envelope('Speak kindly and do not insult your neighbour.','en',[{source_id:exampleSource.id,quote:'Speak kindly to people.'}],[exampleSource.id]);
  }});
  assert.equal(calls,1);assert.equal(result.answer.text,'Speak kindly and do not insult your neighbour.');assert.equal(result.references.length,1);
@@ -73,15 +73,12 @@ test('unverified exact Hadith reference is handled without a model call or inven
   assert.equal(r.references.length,0);assert.equal(r.status,'insufficient');assert.match(r.answer.text,/could not verify/);assert.ok(!r.answer.text.includes('999999'));
  }
 });
-test('scholarly differences have separate provenance, not fabricated school attributions',async()=>{
- const {index,evidence}=retrieveEvidence('Does touching my wife break wudu? Hanafi and Shafii differences',[],docs);
- const note=evidence.find(e=>e.kind==='scholarly');assert.ok(note);
- const raw={status:'answered',language:'en',statements:[{kind:'answer',text:'Schools differ on whether skin contact invalidates ablution.',source_ids:[note.id]},
-  {kind:'difference',text:'The Hanafi and Shafii positions differ; for personal practice, which school do you follow?',source_ids:[note.id]}],
-  citations:[{source_id:note.id,quote:note.text.slice(0,90)}],uncertainty:'none'};
- const r=validateAnswer(raw,{language:'en',index,exact:{requested:false}});assert.equal(r.references[0].kind,'scholarly');assert.match(r.references[0].url,/https:/);assert.equal(r.statements.length,2);
- const bad=validateAnswer({...raw,citations:[],statements:[{kind:'answer',text:'The Hanafi school says this is always forbidden.',source_ids:[]}]},{language:'en',index,exact:{requested:false}});
- assert.equal(bad.status,'insufficient');assert.ok(!bad.answer.text.includes('always forbidden'));
+test('external scholarly sources cannot be retrieved or cited',()=>{
+ const note=document({id:'scholarly:external',kind:'scholarly',title:'External',en:'External scholarly opinion about ablution.'});
+ const {index,evidence}=retrieveEvidence('wudu',[],[...docs,note]);
+ assert.ok(!index.byId.has(note.id));assert.ok(evidence.every(e=>e.kind!=='scholarly'));
+ const raw=envelope('External scholarly opinion about ablution.','en',[{source_id:note.id,quote:note.en}],[note.id]);
+ assert.equal(validateAnswer(raw,{language:'en',index:{byId:new Map([[note.id,note]])},exact:{requested:false}}).status,'insufficient');
 });
 test('raw numeric references, URLs, wrong script, grades without evidence and malformed responses fail closed',()=>{
  const options={language:'en',index:corpusIndex(docs),exact:{requested:false}};
@@ -100,6 +97,6 @@ test('reviewed answers precede quotas; real failures count against quota; contex
   cache:{get:async()=>{cacheReads++;},put:async()=>cacheWrites++},
   log:()=>{},call:async()=>{calls++;throw new DOMException('timeout','TimeoutError');}});
  const basic=await handler({uid:'user',data:{question:'fajr me kitni rakate hai'}});assert.ok(basic.answer);assert.equal(quotas,0);
- const fallback=await handler({uid:'user',data:{question:'kindness neighbour',history:[{role:'user',content:'How should I behave?'}]}});assert.equal(fallback.status,'insufficient');
+ await assert.rejects(handler({uid:'user',data:{question:'kindness neighbour',history:[{role:'user',content:'How should I behave?'}]}}),e=>e.name==='TimeoutError');
  assert.equal(quotas,1);assert.equal(refunds,0);assert.equal(cacheReads,0);assert.equal(cacheWrites,0);assert.equal(calls,1);
 });

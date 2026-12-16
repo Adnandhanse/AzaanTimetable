@@ -8,7 +8,7 @@ const {retrieveEvidence}=require('./assistant-retrieval');
  for(const question of ['How should we treat our parents?','ibrahim ki biwi ka naam','namaz mein haath uthana','Does touching my wife break wudu? Hanafi Shafii differences','dua before sleeping','What happened to Yusuf in prison?']){
   const t=Date.now(),r=retrieveEvidence(question,[],docs);
   assert.ok(r.evidence.length,question);
-  if(question.includes('Hanafi'))assert.ok(r.evidence.some(e=>e.kind==='scholarly'));
+  assert.ok(r.evidence.every(e=>['quran','hadith','tafsir','story','dua'].includes(e.kind))); 
   if(question.includes('prison'))assert.ok(r.evidence.some(e=>e.kind==='story'));
   results.push({question,retrievalMs:Date.now()-t,ids:r.evidence.slice(0,3).map(e=>e.id)});
  }

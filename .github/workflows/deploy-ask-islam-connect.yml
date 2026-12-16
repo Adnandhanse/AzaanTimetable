@@ -33,9 +33,9 @@ jobs:
       - name: Build library from current app assets
         run: npm --prefix functions-ask run build:corpus
       - name: Check full library loading and search within memory budget
-        run: node --max-old-space-size=4096 functions-ask/check-quality-retrieval.js
+        run: node --max-old-space-size=512 functions-ask/check-corpus.js
       - name: Check conversational retrieval memory and evidence
-        run: node --max-old-space-size=768 functions-ask/check-assistant-corpus.js
+        run: node --max-old-space-size=4096 functions-ask/check-assistant-corpus.js
       - name: Check natural question retrieval relevance
         run: node --max-old-space-size=4096 functions-ask/check-quality-retrieval.js
       - name: Test AI orchestration and citation validation

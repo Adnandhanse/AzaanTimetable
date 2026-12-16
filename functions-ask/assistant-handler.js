@@ -4,8 +4,8 @@ const {requestData}=require('./assistant-contract');
 const {localResponse}=require('./assistant-local');
 const {answerConversation}=require('./conversational');
 const {optionalCache}=require('./shared-answer-cache');
-const VERSION='conversation-v1.6-context';
-const notesVersion=createHash('sha256').update(JSON.stringify(require('./scholarly-notes.json'))).digest('hex');
+const VERSION='conversation-v1.8-quality';
+
 function cacheKey({uid,question,language,model,version}){
  return createHash('sha256').update(JSON.stringify([VERSION,uid,question.normalize('NFKC').trim().replace(/\s+/g,' '),language,model,version])).digest('hex');
 }
@@ -26,9 +26,9 @@ function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,mod
  return async({uid,data})=>{
   const request=requestData(data),started=now();
   const direct=localResponse({...request,quickData,stats});
-  if(direct){log('ask-answer-complete',{route:direct.route,language:request.language,durationMs:now()-started});return direct;}
+  if(direct && (direct.route==='metadata'||(direct.references?.length&&direct.references.every(r=>['quran','hadith','tafsir','story','dua'].includes(r.kind))&&!/\b(?:aur|and|or|also)\b|और|اور/u.test(request.question)))){log('ask-answer-complete',{route:direct.route,language:request.language,durationMs:now()-started});return direct;}
   // Never cache contextual conversations. Stateless caching includes UID and script.
-  const ck=cacheKey({uid,question:request.question,language:request.language,model,version:stats.corpusSha256+':'+stats.quickAnswerSha256+':'+notesVersion});
+  const ck=cacheKey({uid,question:request.question,language:request.language,model,version:stats.corpusSha256+':'+stats.quickAnswerSha256});
   if(!request.history.length){const saved=ram?.get(ck)||await optionalCache(()=>cache?.get(ck),400);if(saved)return saved;}
   let reservation;
   try{
@@ -37,7 +37,7 @@ function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,mod
    log('ask-library-ready',{durationMs:now()-corpusStarted,documents:docs.length});
    const result=await answerConversation({...request,docs,key:key(),model,...(call?{call}:{}),now});
    // Count all attempts, including provider failures.
-   if(!request.history.length&&result.status==='answered'&&(!result.notices?.length||result.references?.length)){
+   if(!request.history.length&&result.status==='answered'&&!result.notices?.length&&result.references?.length&&result.references.every(r=>r.verified===true)){
     ram?.put(ck,result);await optionalCache(()=>cache?.put(ck,result),250);
    }
    return result;

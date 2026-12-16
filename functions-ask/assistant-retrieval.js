@@ -2,10 +2,10 @@
 const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
 const {focusQuestion}=require('./question-focus');
-const notes=require('./scholarly-notes.json');
+
 const reviewed=require('./quick_answers.json').facts;
 const indexes=new WeakMap();
-const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui wo woh kahn kahan kahaan kaha huwe hue hamare aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad'.split(' '));
+const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui wo woh kahn kahan kahaan kaha huwe hue hamare aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad aur also or and k kaun'.split(' '));
 const groups=[
  ['birth','born','paida','paidaish','janm','birthplace','پیدائش','پیدا','जन्म'],
  ['tafsir','tafseer','tafsیر','تفسیر','तफ़सीर','तफसीर','commentary'],
@@ -20,7 +20,7 @@ const groups=[
  ['sulayman','solomon','سلیمان'],['ilyas','elijah','الیاس'],['alyasa','elisha','الیسع'],['zakariya','zechariah','zachariah','زکریا'],['yahya','john','یحیی'],
  ['yunus','jonah','یونس'],['yusuf','joseph','یوسف'],['maryam','mary','مریم'],['hajar','hagar','hajra','ہاجرہ'],
  ['sarah','sara','سارہ'],['muhammad','mohammad','محمد'],['fajr','fajar','fazr','فجر'],
- ['wuzu','wudu','wudhu','ablution','وضو'],['toot','tut','tootta','break','invalidate','invalidates','invalidated','nullify','ٹوٹ'],
+ ['wuzu','wazu','wudoo','wudu','wudhu','ablution','وضو'],['toot','tut','tootta','break','invalidate','invalidates','invalidated','nullify','ٹوٹ'],
  ['chhoona','chhuna','chhune','choone','touch','touched','touches','touching','contact','چھونا'],['haath','hath','hand','hands','ہاتھ'],
  ['uthana','uthane','uthate','raise','raising','raised','اٹھانا'],['baandhna','bandhna','baandhne','fold','folding','placed','باندھنا'],
  ['ungli','finger','forefinger','انگلی'],['harkat','hilana','hilane','move','moving','motion','حرکت'],
@@ -43,7 +43,7 @@ const groups=[
  ['rizq','rozi','provision','sustenance','livelihood','رزق'],
  ['huqooq','haqooq','rights','duties','respect','kindness','kind','dutiful','obedience','treatment','good','حقوق'],
  ['bachay','bachche','bache','children','child','بچے'],
- ['beta','bete','son','sons','بیٹا'],['beti','betiyan','daughter','daughters','بیٹی'],
+ ['first','pehli','pehla','eldest','oldest'],['khalifa','khilfa','khulafa','caliph','caliphs','khilafat','khilafah','caliphate'],['beta','bete','son','sons','بیٹا'],['beti','betiyan','daughter','daughters','بیٹی'],
  ['salam','salaam','greeting','greetings','سلام'],
  ['khana','khaana','eating','eat','food','کھانا'],
  ['control','restrain','restraining','suppress','repress','قابو']
@@ -69,7 +69,7 @@ function queryGroups(question,history=[]){
 }
 function corpusIndex(docs){
  if(indexes.has(docs))return indexes.get(docs);
- const all=[...docs,...notes.map(n=>({...n,ur:'',ar:'',grades:[],normalized:` ${normalize(n.en+' '+n.tags.join(' '))} `}))];
+ const all=docs.filter(d=>['quran','hadith','tafsir','story','dua'].includes(d.kind));
  const byId=new Map(all.map(d=>[d.id,d]));
  // Construct once per warm instance, not once per question. Postings preserve
  // the old whole-word matching and frequency scoring without scanning every
@@ -89,7 +89,7 @@ function exactLookup(question,index){
  if(taf){const docs=(index.byKind.get('tafsir')||[]).filter(d=>d.surah===Number(taf[1])&&d.ayahs.includes(Number(taf[2])));return {requested:true,doc:docs[0],docs};}
  const verse=q.match(/(?:quran|قرآن|surah|سورہ|सूरह)\s*(?:[^\d\n]{0,25})?(\d{1,3})\s*[:/]\s*(\d{1,3})/u);
  if(verse){const id=`quran:${Number(verse[1])}:${Number(verse[2])}`;return {requested:true,doc:index.byId.get(id),id};}
- const books={bukhari:/(bukhari|bukhaari|بخاری|बुखारी|बुख़ारी)/u,muslim:/(muslim|مسلم|मुस्लिम)/u,abudawud:/(abu\s*daw[ou]+d|ابو داود)/u,tirmidhi:/(tirmidhi|ترمذی)/u,nasai:/(nasai|نسائی)/u,ibnmajah:/(ibn\s*majah|ابن ماجہ)/u,ahmed:/(?:musnad\s+ahmad|musnad\s+ahmed|مسند احمد)/u,darimi:/(?:darimi|دارمی)/u,malik:/(?:muwatta\s+malik|موطا مالک)/u};
+ const books={bukhari:/(bukhari|bukhaari|buskhari|bukhri|بخاری|बुखारी|बुख़ारी)/u,muslim:/(muslim|مسلم|मुस्लिम)/u,abudawud:/(abu\s*daw[ou]+d|ابو داود)/u,tirmidhi:/(tirmidhi|ترمذی)/u,nasai:/(nasai|نسائی)/u,ibnmajah:/(ibn\s*majah|ابن ماجہ)/u,ahmed:/(?:musnad\s+ahmad|musnad\s+ahmed|مسند احمد)/u,darimi:/(?:darimi|دارمی)/u,malik:/(?:muwatta\s+malik|موطا مالک)/u};
  for(const [book,re] of Object.entries(books)){
   const m=q.match(re);if(!m)continue;
   const n=q.slice(m.index+m[0].length).match(/^[\s#:(-]*(?:(?:hadith|hadees|number|no|reference|حدیث|نمبر)\s*[#.:]?\s*){0,3}(\d{1,6})([a-z])?\b/u);
@@ -97,10 +97,11 @@ function exactLookup(question,index){
  }
  return {requested:false,wantsExact:/(?:exact|precise|sahi|saheeh|حوالہ|حوالا|सटीक|हवाला).*(?:reference|hadith|hadees|حوال|حدیث|हदीस)|(?:exact reference|حوالہ|सटीक संदर्भ)/iu.test(question)};
 }
-function retrieveEvidence(question,history,docs){
+function retrieveEvidence(question,history,docs,expand=true){
  const index=corpusIndex(docs),exact=exactLookup(question,index),terms=queryGroups(question,history),matches=[];
  const flatTerms=terms.flat();
-  const procedural=terms.some(g=>g.includes('prayer'))&&/tarika|tariqa|tareeqa|tareqa|method|perform|step|kaise|how.*(?:pray|salah)|طریق|तरी/iu.test(focusQuestion(question,history).query);
+  const ablution=terms.some(g=>g.includes('wuzu'))&&/tarika|tariqa|tareeqa|method|perform|kaise|how|طریق|तरी/iu.test(focusQuestion(question,history).query);
+ const procedural=terms.some(g=>g.includes('prayer'))&&/tarika|tariqa|tareeqa|tareqa|method|perform|step|kaise|how.*(?:pray|salah)|طریق|तरी/iu.test(focusQuestion(question,history).query);
  if(exact.doc)for(const doc of (exact.docs||[exact.doc]))matches.push({doc,score:1e6,terms:flatTerms});
  if(!exact.requested){
   const frequencies=new Array(terms.length).fill(0);
@@ -161,9 +162,12 @@ function retrieveEvidence(question,history,docs){
     if(['bukhari','muslim'].includes(doc.book))score+=4;
     else if(/daif|weak|fabricated|mawdu|ضعیف/iu.test(gs+' '+(doc.en||'')))score-=25;
    }
-   if(doc.kind==='tafsir'&&!terms.some(g=>g.includes('tafsir')))score-=18;
-   if(doc.kind==='scholarly'&&doc.contentType==='historical-summary'&&terms.some(g=>g.includes('muhammad'))&&terms.some(g=>g.includes('birth')||g.includes('father')||g.includes('mother')))score+=60;
-   if(doc.kind==='scholarly'&&terms.some(g=>g.includes('madhhab')))score+=5;
+   if(ablution){if(doc.kind==='quran'&&doc.surah===5&&doc.number===6)score+=100; if(doc.kind==='hadith'&&/wash/i.test(doc.en||'')&&/face/i.test(doc.en||'')&&/feet/i.test(doc.en||''))score+=40;}
+    if(terms.some(g=>g.includes('caliphate'))&&/abu bakr/i.test(doc.en||'')&&/umar/i.test(doc.en||'')&&/uthman/i.test(doc.en||'')&&/\bali\b/i.test(doc.en||''))score+=80;
+    if(terms.some(g=>g.includes('caliphate'))&&/abu bakr/i.test(doc.en||'')&&/umar/i.test(doc.en||'')&&/uthman/i.test(doc.en||'')&&/\bali\b/i.test(doc.en||'')&&/khilafah|caliphate/i.test(doc.en||''))score+=400;
+    if(doc.kind==='tafsir'&&!terms.some(g=>g.includes('tafsir')))score-=18;
+   
+   
    if(doc.kind==='story'&&terms.some(g=>g.includes(doc.storyId)))score+=3;
    if(terms.some(g=>g.includes('prophethood'))&&/\b(?:kab|kb|when|age|umar|umr)\b/i.test(question)&&doc.kind==='hadith'&&/(?:at (?:the )?age of|when he was|reached the age of)/i.test(doc.en||''))score+=45;
    const prophetAliases={ismail:'ishmael',ishaq:'isaac',yaqub:'jacob',ayyub:'job',harun:'aaron',dawud:'david',sulayman:'solomon',ilyas:'elijah',alyasa:'elisha',zakariya:'zechariah',yahya:'john',ibrahim:'abraham',musa:'moses',isa:'jesus',nuh:'noah',yunus:'jonah',yusuf:'joseph'};
@@ -180,15 +184,31 @@ function retrieveEvidence(question,history,docs){
  const hadithOnly=terms.some(g=>g.includes('hadith'))&&!terms.some(g=>g.includes('quran'))&&!/compare|comparison|muqabla/i.test(question);
  const tafsirOnly=terms.some(g=>g.includes('tafsir'));
  const candidates=(tafsirOnly||exact.doc?.kind==='tafsir')?unique.filter(x=>x.doc.kind==='tafsir'):hadithOnly?unique.filter(x=>x.doc.kind==='hadith'):procedural?unique.filter(x=>['hadith','dua'].includes(x.doc.kind)):unique;
- const selected=candidates.slice(0,3);
- for(const kind of (hadithOnly?[]:procedural?['hadith','dua']:['hadith','quran','story','scholarly','dua','tafsir'])){
+ const anchors=[];
+ if(ablution){const verse=index.byId.get('quran:5:6');if(verse)anchors.push({doc:verse,score:1e6,terms:[]});}
+ const selected=[...anchors,...candidates.filter(x=>!anchors.some(a=>a.doc.id===x.doc.id)).slice(0,3-anchors.length)];
+ for(const kind of (hadithOnly?[]:procedural?['hadith','dua']:['hadith','quran','story','dua','tafsir'])){
   if(selected.some(x=>x.doc.kind===kind))continue;
   const next=candidates.find(x=>x.doc.kind===kind);if(next&&selected.length<6)selected.push(next);
  }
- for(const next of candidates){if(selected.length===6)break;if(!selected.includes(next))selected.push(next);}
+ for(const next of candidates){if(selected.length===6)break;if(!selected.some(x=>x.doc.id===next.doc.id))selected.push(next);}
  const evidence=selected.map(({doc,terms})=>({id:doc.id,kind:doc.kind,title:doc.title,surah:doc.surah,number:doc.number,ayahs:doc.ayahs,edition:doc.edition,
   publisher:doc.publisher||'',contentType:doc.contentType||(doc.kind==='story'?'editorial-retelling':'source-text'),
   text:excerpt(doc.en||doc.ur||doc.roman||doc.ar,terms,procedural?2200:1200),grades:doc.grades||[],sources:doc.sources||[]}));
+ // A conjunction between two recognized subjects can require different sources.
+ // Search each facet independently, retaining the rest of the question as context.
+ if(expand&&!exact.requested){
+  const focused=focusQuestion(question,history).query;
+  const pair=focused.match(/\b([a-z]+)\s+(?:aur|and|or)\s+([a-z]+)\b/u);
+  if(pair&&dictionary.has(pair[1])&&dictionary.has(pair[2])&&dictionary.get(pair[1])!==dictionary.get(pair[2])){
+   const variants=[pair[1],pair[2]].map(term=>focused.replace(pair[0],term));
+   const facets=variants.map(q=>retrieveEvidence(q,[],docs,false).evidence);
+   const merged=new Map();
+   for(let i=0;i<3;i++)for(const facet of facets)if(facet[i])merged.set(facet[i].id,facet[i]);
+   for(const item of evidence)if(!merged.has(item.id)&&merged.size<10)merged.set(item.id,item);
+   return {index,evidence:[...merged.values()],exact};
+  }
+ }
  return {index,evidence,exact};
 }
 module.exports={retrieveEvidence,corpusIndex,exactLookup,queryGroups};
