@@ -94,15 +94,15 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
 
   Future<bool> _consent() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool('ask_conversation_notice_v1') == true) return true;
+    if (prefs.getBool('ask_groq_notice_v1') == true) return true;
     if (!mounted) return false;
     final accepted = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
                 title: const Text('Ask Islam Connect'),
                 content: Text(_ui(
-                    'Your question, recent conversation and relevant sources are sent to Gemini. On the free tier, Google may use this data to improve its services. Audio, phone numbers and location are not sent to AI. Avoid sharing personal information.',
-                    'آپ کا سوال، حالیہ گفتگو اور متعلقہ حوالے Gemini کو بھیجے جاتے ہیں۔ مفت سروس پر Google اس ڈیٹا کو سروس بہتر بنانے کے لیے استعمال کر سکتا ہے۔ آڈیو، فون نمبر یا مقام AI کو نہیں بھیجے جاتے۔ ذاتی معلومات شیئر نہ کریں۔')),
+                    'To generate answers, your question, recent conversation and relevant library excerpts are sent to Groq, which hosts OpenAI GPT-OSS. Groq processes this data under its privacy policy and data controls. Audio and device location are not sent by this chat. Avoid typing personal information.',
+                    'جواب تیار کرنے کے لیے آپ کا سوال، حالیہ گفتگو اور متعلقہ کتابی اقتباسات Groq کو بھیجے جاتے ہیں، جہاں OpenAI GPT-OSS استعمال ہوتا ہے۔ Groq اپنی رازداری کی پالیسی کے مطابق یہ ڈیٹا استعمال کرتا ہے۔ آڈیو اور آلے کا مقام اس چیٹ سے نہیں بھیجے جاتے۔ ذاتی معلومات درج نہ کریں۔')),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
@@ -112,7 +112,7 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
                       child: Text(_ui('Continue', 'جاری رکھیں')))
                 ]));
     if (accepted == true)
-      await prefs.setBool('ask_conversation_notice_v1', true);
+      await prefs.setBool('ask_groq_notice_v1', true);
     return accepted == true;
   }
 
@@ -168,10 +168,13 @@ class _AskIslamConnectScreenState extends State<AskIslamConnectScreen>
     if (error is FirebaseFunctionsException) {
       final details = error.details;
       final support = details is Map ? details['supportCode'] : null;
+      if (support == 'AI-PROVIDER-NOTICE')
+        return _ui('Update Islam Connect to use the new AI provider.',
+            'نئے AI کے لیے Islam Connect اپ ڈیٹ کریں۔');
       if (support == 'AI-USER-LIMIT')
         return _ui(
-            'Daily limit reached. You have used all 10 new AI answers for today. Please try again tomorrow. Basic and saved answers remain available.',
-            'آج کے دس نئے AI جوابات کی حد مکمل ہو گئی ہے۔ کل دوبارہ کوشش کریں۔ بنیادی اور محفوظ جوابات دستیاب رہیں گے۔');
+            'Daily limit reached. You have used all 5 new AI answers for today. Please try again tomorrow. Basic and saved answers remain available.',
+            'آج کے پانچ نئے AI جوابات کی حد مکمل ہو گئی ہے۔ کل دوبارہ کوشش کریں۔ بنیادی اور محفوظ جوابات دستیاب رہیں گے۔');
       if (support == 'AI-PROJECT-LIMIT')
         return _ui(
             'Today’s shared AI allowance has been used. Basic and saved answers remain available.',

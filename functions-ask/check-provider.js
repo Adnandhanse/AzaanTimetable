@@ -3,6 +3,7 @@ const {setTimeout:wait}=require('node:timers/promises');
 const {checkGemini}=require('./check-gemini');
 const {DEFAULT_MODEL}=require('./gemini-client');
 const {openaiJson,OPENAI_MODEL}=require('./openai-client');
+const {groqJson,DEFAULT_MODEL:GROQ_MODEL}=require('./groq-client');
 function temporary(error){
  return ['TimeoutError','AbortError'].includes(error?.name)||[408,500,502,503,504].includes(error?.status);
 }
@@ -10,13 +11,13 @@ function temporary(error){
 // At most three Gemini requests; permanent errors and quota errors fail at once.
 async function checkProvider({provider='gemini',key,model,check=checkGemini,sleep=wait,
  random=Math.random,log=(event,fields)=>console.info(event,fields)}={}) {
- if(!['gemini','openai'].includes(provider))throw Error('unsupported-ai-provider');
+ if(!['gemini','openai','groq'].includes(provider))throw Error('unsupported-ai-provider');
  if(!key)throw Error('missing-key');
  const attempts=provider==='gemini'?3:1;
  for(let attempt=1;attempt<=attempts;attempt++){
   try{
-   await check({key,model:model||(provider==='openai'?OPENAI_MODEL:DEFAULT_MODEL),
-     ...(provider==='openai'?{call:openaiJson}:{})});
+   await check({key,model:model||(provider==='groq'?GROQ_MODEL:provider==='openai'?OPENAI_MODEL:DEFAULT_MODEL),
+     ...(provider==='groq'?{call:groqJson}:provider==='openai'?{call:openaiJson}:{})});
    log('provider-check-passed',{provider,attempt});
    return;
   }catch(error){

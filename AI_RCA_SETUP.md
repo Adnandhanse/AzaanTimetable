@@ -1,13 +1,13 @@
 # Islam Connect AI — authorized RCA tracing
 
-This update instruments the existing Gemini backend. It does not change the LLM provider, app data, Flutter screens, quotas, or Firebase rules. No APK rebuild is required for protocol-2 app versions.
+RCA tracing works with the Groq GPT-OSS backend. See AI_GROQ_SETUP.md for the provider migration, new Android privacy notice, and deployment order. An existing protocol-2 APK can be used for explicitly authorized RCA testing only; ordinary generated answers require the updated notice.
 
 ## Enable for your device
 
 1. Extract the changed-file ZIP into the existing Android app repository root; commit and push.
-2. Run **Deploy Ask Islam Connect AI (Gemini)** in GitHub Actions with the optional `rca_uid` input blank. This deploys diagnostics disabled.
-3. In the app's Ask Islam Connect chat, type `/debug-id`. Copy your own session UID from the reply. This is not an API key.
-4. Run the same workflow again, entering that UID in `rca_uid`. The backend authorizes that authenticated session for two hours from the configuration step.
+2. In the existing RCA-enabled app, type `/debug-id`. Copy your session UID from the reply. This is not an API key.
+3. Run **Deploy Ask Islam Connect AI (OpenAI via Groq)** in GitHub Actions, entering that UID in `rca_uid`. The backend authorizes it for two hours from the configuration step.
+4. If the currently deployed app cannot answer `/debug-id`, deploy once with diagnostics disabled, then obtain the ID and run again. Reviewed local answers and the identity command remain available.
 5. In that app session, send a synthetic test question, e.g.:
 
    ```
@@ -46,8 +46,8 @@ A complete trace includes the received question, effective language and history,
 
 Trace access requires the authenticated session UID set by a GitHub workflow operator AND an explicit /rca or /rca-fresh request. Normal questions, including from the allowlisted UID, do not get detailed traces. Authorization expires automatically. A normal redeploy with `rca_uid` blank also disables it. Do not test with personal/private information; logs contain question, recent conversation, source excerpts and visible model output. Restrict Cloud Logging IAM access and configure retention appropriately. Expiry stops future tracing; it does not delete already-stored logs.
 
-No API credentials or provider thought parts are included intentionally; common credential patterns and the active provider key are redacted. Traced questions use normal AI allowances. Logging has a bounded per-request payload budget (512 KiB). No provider change or live deployment was made by preparing this patch.
+No API credentials or provider thought parts are included intentionally; common credential patterns and the active provider key are redacted. Traced questions use normal AI allowances. Logging has a bounded per-request payload budget (512 KiB). Groq request, response and failure events are named groq_request, groq_response and groq_failure.
 
 ## Verification
 
-120 automated tests passed in the prepared workspace, including authorized/expired/unauthorized mode, normal request isolation, cache and reviewed routes, both mocked provider phases, actual serialized request comparison, visible response capture, rejection reasons, secret redaction and chunk export. The actual live cloud logging and Gemini connectivity still need verification by running the deployment workflow and a test question.
+120 automated tests passed in the prepared workspace, including authorized/expired/unauthorized mode, normal request isolation, cache and reviewed routes, both mocked provider phases, actual serialized request comparison, visible response capture, rejection reasons, secret redaction and chunk export. The actual live cloud logging and Groq connectivity still need verification by running the deployment workflow and a test question.

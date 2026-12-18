@@ -19,9 +19,9 @@ function entry(provider,env={},traceSink){
   }
  });return module.exports.askIslamConnect;
 }
-test('actual callable stays on Gemini and answers reported question before quota/database/provider access',async()=>{
- for(const provider of ['gemini','openai']){
-  const f=entry(provider);assert.equal(f.options.secrets[0].name,'ASK_GEMINI_API_KEY');
+test('actual callable stays on Groq and answers reported question before quota/database/provider access',async()=>{
+ for(const provider of ['gemini','openai','groq']){
+  const f=entry(provider);assert.equal(f.options.secrets[0].name,'ASK_GROQ_API_KEY');
   for(const question of ['aakhri nabi ka kya naam tha','आखिरी नबी का क्या नाम था']){
    const result=await f.handler({auth:{uid:'test-only'},data:{protocol:2,question,kind:'all'}});
    assert.match(result.answer.text,/Muhammad|मुहम्मद|मुहम्मद|मुहम्मद/);assert.match(result.answer.reference,/33:40/);
@@ -33,7 +33,7 @@ test('new conversation protocol resolves reviewed questions before secrets or da
  const r=await f.handler({auth:{uid:'test-only'},data:{protocol:2,question:'फ़ज्र में कितनी रकअत हैं?',kind:'all',history:[]}});
  assert.equal(r.answerMode,'conversation-v1');assert.equal(r.language,'hi');assert.ok(r.answer.text.includes('2'));
 });
-test('deployment stays on Gemini even if a stale provider environment value exists',()=>assert.equal(entry('other').options.secrets[0].name,'ASK_GEMINI_API_KEY'));
+test('deployment stays on Groq even if a stale provider environment value exists',()=>assert.equal(entry('other').options.secrets[0].name,'ASK_GROQ_API_KEY'));
 
 test('callable permits only its own identity command and server-allowlisted trace requests',async()=>{
  const logs=[],f=entry('gemini',{ASK_AI_DEBUG_UID:'owner',ASK_AI_DEBUG_UNTIL_MS:String(Date.now()+60000)},logs);
@@ -44,8 +44,12 @@ test('callable permits only its own identity command and server-allowlisted trac
  const debug=await ask('owner','/rca Islam ke pillars kya hai?');assert.equal(debug.status,'answered');
  assert.equal(debug.traceId,'RCA-0123456789abcdef');assert.match(debug.answer.text,/RCA Trace ID/);
  assert.ok(logs.some(e=>e.stage==='app_request'));assert.ok(logs.some(e=>e.stage==='final_response'));
- assert.equal(logs.some(e=>e.stage==='gemini_request'),false);
+ assert.equal(logs.some(e=>e.stage==='groq_request'),false);
  const expired=entry('gemini',{ASK_AI_DEBUG_UID:'owner',ASK_AI_DEBUG_UNTIL_MS:'1'},logs);
  const count=logs.length;const r=await expired.handler({auth:{uid:'owner'},data:{protocol:2,question:'/rca test question'}});
  assert.match(r.answer.text,/expired/);assert.equal(logs.length,count);
+});
+test('old APK cannot cause any external Groq request without updated notice',async()=>{
+ const f=entry('groq');
+ await assert.rejects(f.handler({auth:{uid:'test-only'},data:{protocol:2,question:'What does Quran say about backbiting another person?',kind:'all'}}),e=>e.code==='failed-precondition'&&/accept the Groq/.test(e.message));
 });

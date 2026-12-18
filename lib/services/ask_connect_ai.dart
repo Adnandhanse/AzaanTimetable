@@ -27,7 +27,8 @@ class AskConnectAi {
         .httpsCallable('askIslamConnect', options: HttpsCallableOptions(
           timeout: const Duration(seconds: 25)))
         .call<dynamic>({'protocol': 2, 'question': question, 'kind': kind,
-          'history': history, 'replyLanguage': replyLanguage});
+          'history': history, 'replyLanguage': replyLanguage,
+          'providerNotice': 'groq-v1'});
       final result = _map(response.data);
       if (result['answerMode'] != 'conversation-v1') {
         throw StateError('assistant-backend-update-needed');

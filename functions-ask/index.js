@@ -6,8 +6,8 @@ const {getFirestore,Timestamp} = require('firebase-admin/firestore');
 const {reserveQuota} = require('./quota');
 const path = require('node:path');
 const {runAsk} = require('./core');
-const {DEFAULT_MODEL,geminiJson}=require('./gemini-client');
-const provider='gemini'; // This deployment deliberately stays on Gemini.
+const {DEFAULT_MODEL,groqJson}=require('./groq-client');
+const provider='groq'; // No Gemini fallback, even if stale environment values exist.
 const {createAnswerCache} = require('./answer-cache');
 const {createSharedAnswerCache,optionalCache} = require('./shared-answer-cache');
 const answers=createAnswerCache();
@@ -20,14 +20,14 @@ const {classifyFailure} = require('./failure');
 const {createAssistantHandler,privateCache}=require('./assistant-handler');
 const {debugRoute,diagnosticReply,withTraceId,createTrace}=require('./debug-trace');
 initializeApp();
-const apiKey=defineSecret('ASK_GEMINI_API_KEY');
+const apiKey=defineSecret('ASK_GROQ_API_KEY');
 const documents=createCorpusLoader(path.join(__dirname,'corpus.ndjson.gz'));
 // Atomic shared counters bound provider calls across instances. Store no
 // questions, audio or answers. This collection MUST be closed to client writes.
 async function reserve(uid,providerCalls=1) {
   const limit=(name,fallback) => Math.max(1,Math.min(5000,Number(process.env[name]) || fallback));
   const reservation=await reserveQuota({db:getFirestore(),uid,providerCalls,timestamp:Timestamp.fromMillis,
-    userLimit:limit('ASK_USER_DAILY_LIMIT',5),globalLimit:Math.min(250,limit('ASK_GLOBAL_DAILY_LIMIT',250)),
+    userLimit:limit('ASK_USER_DAILY_LIMIT',5),globalLimit:Math.min(90,limit('ASK_GLOBAL_DAILY_LIMIT',90)),
     limited:reason=>new HttpsError('resource-exhausted',reason==='cooldown'?'Please wait 5 seconds before another AI search.':reason==='user'?'Daily personal AI limit reached.':'Daily project AI budget reached.',{supportCode:reason==='cooldown'?'AI-COOLDOWN':reason==='user'?'AI-USER-LIMIT':'AI-PROJECT-LIMIT'})});
   console.info('ask-quota-reserved',reservation.usage);
   return reservation;
@@ -57,7 +57,8 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
       }
       let cached;
       const store=()=>cached??=(privateCache({db:getFirestore(),secret:apiKey.value(),timestamp:Timestamp.fromMillis}));
-      const handler=createAssistantHandler({quickData,stats,model:process.env.ASK_GEMINI_MODEL||DEFAULT_MODEL,
+      const handler=createAssistantHandler({quickData,stats,model:DEFAULT_MODEL,call:groqJson,usePlanner:true,
+        authorizeProvider:()=>{if(data.providerNotice!=='groq-v1'&&debug.kind!=='trace')throw new HttpsError('failed-precondition','Update the app to accept the Groq AI notice.',{supportCode:'AI-PROVIDER-NOTICE'});},
         key:()=>{stage='provider';return apiKey.value();},ram:answers,cache:{get:k=>store().get(k),put:(k,v)=>store().put(k,v)},
         reserve:async (uid,providerCalls)=>{stage='quota';return reserve(uid,providerCalls);},
         documents:async()=>{
@@ -80,7 +81,7 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
       script:/[\u0900-\u097f]/.test(data.question)?'hindi':/[\u0600-\u06ff]/.test(data.question)?'arabic-script':'latin',
       questionHash:require('node:crypto').createHash('sha256').update(data.question.trim()).digest('hex').slice(0,16)});
     if(direct)return direct;
-    const model=process.env.ASK_GEMINI_MODEL||DEFAULT_MODEL;
+    const model=DEFAULT_MODEL;
     const cacheKey=answers.key(`${model}:${stats.corpusSha256}:${stats.quickAnswerSha256}:v5:guides=${data.acceptGuides===true}`,data.kind,data.question);
     const cached=answers.get(cacheKey);
     if(cached){console.info('ask-cache-hit',{layer:'memory'});return cached;}
@@ -94,7 +95,7 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
     const docs = async()=>{stage='corpus';const loaded=await documents();stage='provider';return loaded;};
     stage = 'provider';
     const result=await runAsk({question:data.question.trim(),kind:data.kind,docs,key:apiKey.value(),
-      model,call:geminiJson,stats,quickData,allowGuides:data.acceptGuides===true});
+      model,call:groqJson,stats,quickData,allowGuides:data.acceptGuides===true});
     if(result.status!=='answered')await refund();
     answers.put(cacheKey,result);
     await optionalCache(()=>shared.put(cacheKey,result));

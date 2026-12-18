@@ -1,5 +1,7 @@
 'use strict';
 const {geminiJson,DEFAULT_MODEL}=require('./gemini-client');
+const {DEFAULT_MODEL:GROQ_MODEL}=require('./groq-client');
+const {compactGroqEvidence,compactGroqHistory}=require('./groq-context');
 const {retrieveEvidence,queryGroups}=require('./assistant-retrieval');
 const {message,scriptMatches}=require('./assistant-contract');
 const {supportsGrades}=require('./grade-evidence');
@@ -121,6 +123,9 @@ async function answerConversation({question,history=[],language,docs,key,model=D
    console.warn('ask-search-plan-fallback',{kind:error.failureKind||'invalid-plan'});
   }
  }
+ const isGroq=model===GROQ_MODEL;
+ if(isGroq)evidence=compactGroqEvidence(evidence,queryGroups(question,history).flat());
+ const sentHistory=isGroq?compactGroqHistory(history):history;
  trace?.record('evidence_selected',{evidence});
  exact.requiresEvidence = true; // All generated answers require database evidence.
  console.info('ask-library-search',{durationMs:now()-started,evidenceCount:evidence.length,sourceKinds:[...new Set(evidence.map(d=>d.kind))]});
@@ -131,7 +136,7 @@ async function answerConversation({question,history=[],language,docs,key,model=D
  const remaining=deadline-now();
  if(remaining<500){trace?.record('answer_fallback',{reason:'deadline-exhausted-before-generation',remainingMs:remaining});throw Object.assign(new DOMException('answer-budget-exhausted','TimeoutError'),{failureKind:'timeout'});}
  let raw;try{raw=await call({key,model,schema:SCHEMA,name:'islam_conversation_answer',instructions:PROMPT,
-  input:{question,focusedQuestion:focus.query,recentConversation:history,replyLanguage:language,evidence,referencePolicy:'Cite a relevant verified source on each factual answer. If unavailable, explain the limitation.',exactReferenceRequested:exact.requested,exactReferenceFound:exact.requested?!!exact.doc:null},
+  input:{question,focusedQuestion:focus.query,recentConversation:sentHistory,replyLanguage:language,evidence,referencePolicy:'Cite a relevant verified source on each factual answer. If unavailable, explain the limitation.',exactReferenceRequested:exact.requested,exactReferenceFound:exact.requested?!!exact.doc:null},
   maxTokens:detailed?2200:1600,maxAttempts:1,timeoutMs:Math.min(13500,remaining),totalTimeoutMs:Math.min(13500,remaining)});}catch(error){trace?.record('generation_failed',{kind:error.failureKind||'unknown',status:error.status||null});console.warn('ask-generation-fallback',{kind:error.failureKind||'unknown'});if(error.failureKind||error.name==='TimeoutError'||error.name==='AbortError')throw error;return fallback();}
  let result;try{result=validateAnswer(raw,{language,index,exact,allowedIds:new Set(evidence.map(d=>d.id)),shownEvidence:new Map(evidence.map(d=>[d.id,d.text])),trace});}catch(error){trace?.record('generation_validation_failed',{kind:error.failureKind||'parse'});console.warn('ask-generation-invalid',{kind:error.failureKind||'parse'});throw error;}
  console.info('ask-answer-complete',{route:'conversation',durationMs:now()-started,sourceCount:result.references.length,status:result.status,language});

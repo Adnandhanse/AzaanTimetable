@@ -1,0 +1,44 @@
+'use strict';
+const DEFAULT_MODEL='openai/gpt-oss-120b';
+const ENDPOINT='https://api.groq.com/openai/v1/chat/completions';
+// Groq GPT-OSS accepts include_reasoning, not reasoning_format.
+// No tools, web search, fallback provider, or automatic retries.
+async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTokens=1500,name,
+ fetcher=fetch,timeoutMs=13500,totalTimeoutMs=timeoutMs,now=Date.now,trace,log=(event,fields)=>console.info(event,fields)}){
+ if(model!==DEFAULT_MODEL)throw Error('unsupported-groq-model');
+ if(!key)throw Object.assign(Error('missing-groq-key'),{failureKind:'provider-auth',status:401});
+ const phase=name==='islam_conversation_answer'?'answer':name==='islam_search_plan'?'plan':'check';
+ const started=now(),budget=Math.max(1,Math.floor(Math.min(13500,timeoutMs,totalTimeoutMs)));
+ const body={model,messages:[{role:'system',content:instructions},{role:'user',content:JSON.stringify(input)}],
+  reasoning_effort:'low',include_reasoning:false,
+  max_completion_tokens:phase==='plan'?Math.min(1100,Math.max(maxTokens,1000)):Math.min(2400,maxTokens),
+  response_format:{type:'json_schema',json_schema:{name:name||'islam_provider_check',strict:true,schema}}};
+ let reading=false;
+ try{
+  trace?.addSecret(key);
+  trace?.record('groq_request',{phase,model,attempt:1,timeoutMs:budget,body});
+  const response=await fetcher(ENDPOINT,{method:'POST',signal:AbortSignal.timeout(budget),
+   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!response.ok)throw Object.assign(Error('groq-unavailable'),{status:response.status,
+   failureKind:[401,403].includes(response.status)?'provider-auth':response.status===429?'quota':'provider'});
+  reading=true;
+  const payload=await response.json(),choice=payload.choices?.[0],message=choice?.message;
+  const returnedText=typeof message?.content==='string'?message.content:'';
+  // Trace only visible output. Do not capture model reasoning or provider headers.
+  trace?.record('groq_response',{phase,model,attempt:1,httpStatus:response.status||200,elapsedMs:now()-started,
+   finishReason:choice?.finish_reason||null,usage:payload.usage?{promptTokens:payload.usage.prompt_tokens,
+   completionTokens:payload.usage.completion_tokens,totalTokens:payload.usage.total_tokens}:null,returnedText});
+  if(choice?.finish_reason!=='stop'||message?.refusal||message?.tool_calls?.length||!returnedText)
+   throw Object.assign(Error('groq-blocked-or-incomplete'),{failureKind:'response'});
+  const result=JSON.parse(returnedText);
+  log('groq-request-complete',{phase,model,durationMs:now()-started,status:response.status||200,
+   totalTokens:payload.usage?.total_tokens??null});
+  return result;
+ }catch(error){
+  error.failureKind=error.failureKind||(['TimeoutError','AbortError'].includes(error.name)?'timeout':
+   error instanceof SyntaxError||reading?'parse':'network');
+  const fields={phase,model,attempt:1,durationMs:now()-started,type:error.name,httpStatus:error.status||null,kind:error.failureKind,retry:false};
+  trace?.record('groq_failure',fields);log('groq-request-failed',fields);throw error;
+ }
+}
+module.exports={groqJson,DEFAULT_MODEL,ENDPOINT};

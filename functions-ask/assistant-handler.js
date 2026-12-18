@@ -26,7 +26,7 @@ function privateCache({db,secret,now=Date.now,timestamp=n=>n}){
    const expires=now()+86400000;await ref(key).set({version:VERSION,json,expires,expireAt:timestamp(expires),signature:signature(secret,key,json,expires)});}
  };
 }
-function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,model,key,call,usePlanner=!call,log=(event,fields)=>console.info(event,fields),now=Date.now}){
+function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,model,key,call,usePlanner=!call,authorizeProvider=()=>{},log=(event,fields)=>console.info(event,fields),now=Date.now}){
  return async({uid,data,trace,fresh=false})=>{
   const request=requestData(data),started=now();
   request.history=cleanDebugHistory(request.history);
@@ -38,6 +38,8 @@ function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,mod
   const direct=localResponse({...request,quickData,stats});
   trace?.record('reviewed_lookup',{matched:!!direct,route:direct?.route||null,references:direct?.references?.map(r=>r.id)||[]});
   if(direct && (direct.route==='metadata'||(direct.references?.length&&direct.references.every(r=>['quran','hadith','tafsir','story','dua'].includes(r.kind))))){log('ask-answer-complete',{route:direct.route,language:request.language,durationMs:now()-started});return direct;}
+  // Old clients must not send any content to a new provider without notice.
+  await authorizeProvider();
   // Never cache contextual conversations. Stateless caching includes UID and script.
   const ck=cacheKey({uid,question:request.question,language:request.language,model,version:stats.corpusSha256+':'+stats.quickAnswerSha256});
   if(!fresh&&!request.history.length){

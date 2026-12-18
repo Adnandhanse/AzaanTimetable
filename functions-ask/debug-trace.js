@@ -62,6 +62,7 @@ function createTrace({now=Date.now,emit=entry=>console.log(JSON.stringify(entry)
   // Never log transport credentials, even if accidentally echoed by a model.
   for(const secret of secrets){s=s.split(secret).join('[REDACTED]');}
   return s.replace(/AIza[0-9A-Za-z_-]{35}/g,'[REDACTED_API_KEY]')
+   .replace(/gsk_[A-Za-z0-9_-]{20,}/g,'[REDACTED_API_KEY]')
    .replace(/Bearer\s+[A-Za-z0-9_.~+\/-]{12,}/gi,'Bearer [REDACTED]')
    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[REDACTED_TOKEN]');
  };
