@@ -1,6 +1,12 @@
 name: Deploy Ask Islam Connect AI (Gemini)
 on:
   workflow_dispatch:
+    inputs:
+      rca_uid:
+        description: 'Optional: test app session UID (RCA access expires after 2 hours). Leave blank to disable.'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -64,11 +70,26 @@ jobs:
           printf '%s' "$AI_KEY" > "$key_file"
           npx --yes firebase-tools@14 --project actual-masjid-prayer-time functions:secrets:set "$secret_name" --data-file "$key_file" --non-interactive
       - name: Configure selected provider
+        env:
+          RCA_UID: ${{ inputs.rca_uid }}
         run: |
           touch functions-ask/.env.actual-masjid-prayer-time
           sed -i '/^ASK_AI_PROVIDER=/d' functions-ask/.env.actual-masjid-prayer-time
           sed -i '/^ASK_USER_DAILY_LIMIT=/d' functions-ask/.env.actual-masjid-prayer-time
           printf '\nASK_USER_DAILY_LIMIT=5\n' >> functions-ask/.env.actual-masjid-prayer-time
           printf '\nASK_AI_PROVIDER=%s\n' "$ASK_AI_PROVIDER" >> functions-ask/.env.actual-masjid-prayer-time
+          sed -i '/^ASK_AI_DEBUG_UID=/d; /^ASK_AI_DEBUG_UNTIL_MS=/d' functions-ask/.env.actual-masjid-prayer-time
+          if [ -n "$RCA_UID" ]; then
+            if [[ ! "$RCA_UID" =~ ^[A-Za-z0-9_-]{1,128}$ ]]; then
+              echo 'Invalid session UID. Copy the UID from /debug-id in the app.'
+              exit 1
+            fi
+            rca_until_ms=$(( ($(date +%s) + 7200) * 1000 ))
+            printf '\nASK_AI_DEBUG_UID=%s\nASK_AI_DEBUG_UNTIL_MS=%s\n' "$RCA_UID" "$rca_until_ms" >> functions-ask/.env.actual-masjid-prayer-time
+            echo 'RCA authorized for one test session; automatic expiry in two hours.'
+          else
+            printf '\nASK_AI_DEBUG_UID=disabled\nASK_AI_DEBUG_UNTIL_MS=0\n' >> functions-ask/.env.actual-masjid-prayer-time
+            echo 'RCA tracing disabled.'
+          fi
       - name: Deploy only the Ask AI service
         run: npx --yes firebase-tools@14 --config firebase.ask.json deploy --only functions:ask-islam-connect --project actual-masjid-prayer-time --non-interactive --force

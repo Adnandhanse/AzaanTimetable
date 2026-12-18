@@ -1,6 +1,6 @@
 'use strict';
 const {geminiJson,DEFAULT_MODEL}=require('./gemini-client');
-const {retrieveEvidence}=require('./assistant-retrieval');
+const {retrieveEvidence,queryGroups}=require('./assistant-retrieval');
 const {message,scriptMatches}=require('./assistant-contract');
 const {supportsGrades}=require('./grade-evidence');
 const {focusQuestion}=require('./question-focus');
@@ -27,46 +27,64 @@ function canonicalReference(doc,quote){
   contentType:doc.contentType||(doc.kind==='story'?'editorial-retelling':'source-text'),
   ...(doc.url?{url:doc.url}:{}),source:((({normalized,...rest})=>rest)(doc))};
 }
-function validateAnswer(raw,{language,index,exact,allowedIds,shownEvidence}){
+function validateAnswer(raw,{language,index,exact,allowedIds,shownEvidence,trace}){
+ const invalid=(reason,details={})=>{trace?.record('validation_rejected',{reason,...details});throw outputError();};
+ trace?.record('validation_started',{expectedLanguage:language,returnedLanguage:raw?.language||null,
+  returnedStatus:raw?.status||null,allowedSourceIds:allowedIds?[...allowedIds]:null});
+
  if(!raw||raw.language!==language||!['answered','clarify','insufficient','out_of_scope'].includes(raw.status)||
  !Array.isArray(raw.statements)||raw.statements.length<1||raw.statements.length>6||!Array.isArray(raw.citations)||raw.citations.length>5||
- !['none','exact_reference_unverified','insufficient_evidence','historical_uncertainty'].includes(raw.uncertainty))throw outputError();
+ !['none','exact_reference_unverified','insufficient_evidence','historical_uncertainty'].includes(raw.uncertainty))
+  invalid(raw?.language!==language?'wrong-response-language':'invalid-envelope');
  const references=[],seen=new Set();let failed=false;
- for(const c of raw.citations){
-  if(!c||typeof c.source_id!=='string'||typeof c.quote!=='string')throw outputError();
+ for(const [citationIndex,c] of raw.citations.entries()){
+  if(!c||typeof c.source_id!=='string'||typeof c.quote!=='string')invalid('invalid-citation-format',{citationIndex});
   const doc=index.byId.get(c.source_id),quote=c.quote.trim();
   const values=doc?[doc.en,doc.ur,doc.ar,doc.roman].filter(v=>typeof v==='string'):[];
   const folded=v=>v.normalize('NFC').replace(/[‘’]/gu,"'").replace(/[“”]/gu,'"').replace(/[–—]/gu,'-').replace(/\s+/gu,' ').trim();
-  if(!doc||!['quran','hadith','tafsir','story','dua'].includes(doc.kind)||(allowedIds&&!allowedIds.has(c.source_id))||(quote.length<16&&!(doc.kind==='quran'&&quote.length>=4&&values.some(v=>folded(v)===folded(quote))))||quote.length>1000||quote.includes('[later text omitted]')||quote.includes('[earlier text omitted]')||
-   !values.some(v=>folded(v).includes(folded(quote)))||(shownEvidence&&!folded(shownEvidence.get(c.source_id)||'').includes(folded(quote)))||(exact.requested&&(!exact.doc||!(exact.docs||[exact.doc]).some(d=>d.id===doc.id)))){failed=true;continue;}
+  let reason;
+  if(!doc)reason='source-id-not-in-library';
+  else if(!['quran','hadith','tafsir','story','dua'].includes(doc.kind))reason='unsupported-source-kind';
+  else if(allowedIds&&!allowedIds.has(c.source_id))reason='source-not-sent-to-model';
+  else if((quote.length<16&&!(doc.kind==='quran'&&quote.length>=4&&values.some(v=>folded(v)===folded(quote))))||quote.length>1000)reason='quote-length-invalid';
+  else if(quote.includes('[later text omitted]')||quote.includes('[earlier text omitted]'))reason='quote-contains-truncation-marker';
+  else if(!values.some(v=>folded(v).includes(folded(quote))))reason='quote-not-in-original-source';
+  else if(shownEvidence&&!folded(shownEvidence.get(c.source_id)||'').includes(folded(quote)))reason='quote-not-in-sent-excerpt';
+  else if(exact.requested&&(!exact.doc||!(exact.docs||[exact.doc]).some(d=>d.id===doc.id)))reason='wrong-exact-reference';
+  if(reason){trace?.record('citation_rejected',{citationIndex,sourceId:c.source_id,reason});failed=true;continue;}
+  trace?.record('citation_accepted',{citationIndex,sourceId:c.source_id});
   if(!seen.has(doc.id)){seen.add(doc.id);references.push(canonicalReference(doc,quote));}
  }
  const statements=[];
- for(const s of raw.statements){
+ for(const [statementIndex,s] of raw.statements.entries()){
+  const rejectStatement=(reason,sourceIds=[])=>trace?.record('statement_rejected',{statementIndex,reason,sourceIds});
   if(!s||typeof s.text!=='string'||s.text.trim().length<1||s.text.length>3000||!Array.isArray(s.source_ids)||s.source_ids.length>5||
-    !['answer','explanation','difference','clarification'].includes(s.kind)||!scriptMatches(s.text,language))throw outputError();
+    !['answer','explanation','difference','clarification'].includes(s.kind))invalid('invalid-statement-format',{statementIndex});
+  if(!scriptMatches(s.text,language))invalid('wrong-statement-script',{statementIndex,language});
   // All displayed labels/links/grades are server-owned, not model-written.
-  if(/https?:\/\/|\b(?:bukhari|muslim|tirmidhi|quran|hadith|fatwa)\s*[:#]?\s*\d|\d+\s*:\s*\d+|(?:بخاری|مسلم|حدیث|فتوی|قرآن|हदीस|बुखारी|कुरआन)\s*[:#]?\s*[0-9٠-٩۰-۹]/iu.test(s.text))throw outputError();
-  if(s.source_ids.some(id=>typeof id!=='string'))throw outputError();
+  if(/https?:\/\/|\b(?:bukhari|muslim|tirmidhi|quran|hadith|fatwa)\s*[:#]?\s*\d|\d+\s*:\s*\d+|(?:بخاری|مسلم|حدیث|فتوی|قرآن|हदीस|बुखारी|कुरआन)\s*[:#]?\s*[0-9٠-٩۰-۹]/iu.test(s.text))invalid('inline-reference-or-url-not-allowed',{statementIndex});
+  if(s.source_ids.some(id=>typeof id!=='string'))invalid('invalid-source-id-type',{statementIndex});
   const ids=[...new Set(s.source_ids)];
-  if(!ids.length){failed=true;continue;}
+  if(!ids.length){rejectStatement('statement-has-no-source');failed=true;continue;}
   // Never leave a cited claim standing as if verified after rejecting its evidence.
-  if(ids.some(id=>!seen.has(id))){failed=true;continue;}
+  if(ids.some(id=>!seen.has(id))){rejectStatement('statement-source-rejected-or-missing',ids);failed=true;continue;}
   const schoolClaim=/\b(hanafi|hanfi|shafi\w*|maliki|hanbali)\b|حنفی|شافعی|مالکی|حنبلی|हनफ़ी|शाफ़ई|शाफ़ी/iu.test(s.text);
   if(schoolClaim&&!ids.some(id=>{
    const r=references.find(r=>r.id===id);
    return r?.kind==='tafsir'&&/\b(hanafi|hanfi|shafi\w*|maliki|hanbali)\b|حنفی|شافعی|مالکی|حنبلی|हनफ़ी|शाफ़ई|शाफ़ी/iu.test(r.quote);
-  })){failed=true;continue;}
-  if(!supportsGrades(s.text,ids.map(id=>references.find(r=>r.id===id)?.source))) {failed=true;continue;}
+   })){rejectStatement('school-claim-not-supported-by-commentary',ids);failed=true;continue;}
+  if(!supportsGrades(s.text,ids.map(id=>references.find(r=>r.id===id)?.source))) {rejectStatement('hadith-grade-not-supported',ids);failed=true;continue;}
   statements.push({text:s.text.trim(),kind:s.kind,sourceIds:ids});
+  trace?.record('statement_accepted',{statementIndex,sourceIds:ids});
  }
  let status=raw.status;const notices=[];
  if(status==='insufficient'&&statements.length){status='answered';notices.push(message('limited',language));}
  if(status==='clarify'||status==='out_of_scope'){statements.length=0;} 
  if(exact.requested&&!exact.doc){
+  trace?.record('validation_complete',{status:'insufficient',reason:'requested-reference-not-found'});
   return {status:'insufficient',answerMode:'conversation-v1',language,statements:[{text:message('reference',language),kind:'answer',sourceIds:[]}],references:[],notices:[],hits:[],answer:{text:message('reference',language),reference:''}};
  }
- if(!statements.length){statements.push({text:message(failed?'reference':raw.status==='out_of_scope'?'scope':raw.status==='clarify'?'clarify':'limited',language),kind:'answer',sourceIds:[]});status='insufficient';}
+ if(!statements.length){trace?.record('validation_fallback',{rawStatus:raw.status,reason:failed?'all-supported-statements-rejected':'no-supported-statements'});statements.push({text:message(failed?'reference':raw.status==='out_of_scope'?'scope':raw.status==='clarify'?'clarify':'limited',language),kind:'answer',sourceIds:[]});status='insufficient';}
  if(exact.wantsExact&&!references.length)notices.push(message('reference',language));
  if(failed)notices.push(message('partial',language));
  if(raw.uncertainty==='exact_reference_unverified')notices.push(message('reference',language));
@@ -74,37 +92,48 @@ function validateAnswer(raw,{language,index,exact,allowedIds,shownEvidence}){
  // Drop valid but unused citations too: unrelated decorative references are not shown.
  const used=new Set(statements.flatMap(s=>s.sourceIds)),refs=references.filter(r=>used.has(r.id));
  if(status==='answered'&&!refs.length&&exact.requiresEvidence)notices.push(message('uncited',language));
+ trace?.record('validation_complete',{rawStatus:raw.status,status,uncertainty:raw.uncertainty,failed,acceptedStatementCount:statements.length,verifiedSourceIds:refs.map(r=>r.id),notices:[...new Set(notices)]});
  const answer={text:statements.map(s=>s.text).join('\n\n'),reference:refs.map(r=>r.label).join('\n')};
  return {status,answerMode:'conversation-v1',language,statements,references:refs,notices:[...new Set(notices)],answer,hits:refs.map(r=>r.source)};
 }
-async function answerConversation({question,history=[],language,docs,key,model=DEFAULT_MODEL,call=geminiJson,now=Date.now,usePlanner=false,deadlineMs,preparedPlan}){
+async function answerConversation({question,history=[],language,docs,key,model=DEFAULT_MODEL,call=geminiJson,now=Date.now,usePlanner=false,deadlineMs,preparedPlan,trace}){
  const started=now(),deadline=deadlineMs??started+19000;
  const {index,evidence:original,exact}=retrieveEvidence(question,history,docs);
+ const focus=focusQuestion(question,history);
+ trace?.record('question_interpretation',{question,focusedQuestion:focus.query,inheritedTopic:focus.inheritedTopic,
+  lexicalGroups:trace?queryGroups(question,history):undefined,
+  exact:{requested:exact.requested,wantsExact:exact.wantsExact||false,sourceId:exact.doc?.id||null,requestedId:exact.id||null}});
+ trace?.record('lexical_retrieval',{evidence:original});
  let evidence=original;
  if(usePlanner&&!exact.requested&&(preparedPlan||deadline-now()>8500)){
   try{
    let searches;
    if(preparedPlan){const settled=await preparedPlan;if(settled.error)throw settled.error;searches=settled.value;}
    else searches=await planSearch({question,history,call,key,model,timeoutMs:Math.min(6500,deadline-now()-4500)});
-   evidence=mergeEvidence(plannedEvidence(index,searches,question,history),original);
+   trace?.record('validated_search_plan',{searches});
+   const planned=plannedEvidence(index,searches,question,history);
+   trace?.record('planned_retrieval',{evidence:planned});
+   evidence=mergeEvidence(planned,original);
    console.info('ask-search-plan',{facets:searches.length,results:evidence.length});
   }catch(error){
+   trace?.record('search_plan_fallback',{kind:error.failureKind||'invalid-plan',status:error.status||null});
    if(['quota','provider-auth'].includes(error.failureKind))throw error;
    console.warn('ask-search-plan-fallback',{kind:error.failureKind||'invalid-plan'});
   }
  }
+ trace?.record('evidence_selected',{evidence});
  exact.requiresEvidence = true; // All generated answers require database evidence.
  console.info('ask-library-search',{durationMs:now()-started,evidenceCount:evidence.length,sourceKinds:[...new Set(evidence.map(d=>d.kind))]});
- if(exact.requested&&!exact.doc)return validateAnswer({status:'insufficient',language,statements:[{text:message('reference',language),kind:'answer',source_ids:[]}],citations:[],uncertainty:'exact_reference_unverified'},{language,index,exact});
+ if(exact.requested&&!exact.doc)return validateAnswer({status:'insufficient',language,statements:[{text:message('reference',language),kind:'answer',source_ids:[]}],citations:[],uncertainty:'exact_reference_unverified'},{language,index,exact,trace});
  const detailed=/\b(detail|detailed|tafseel|tafsil|explain fully)\b|تفصیل|विस्तार/u.test(question.toLowerCase());
  const fallback=()=>({status:'insufficient',answerMode:'conversation-v1',language,statements:[{text:message('limited',language),kind:'answer',sourceIds:[]}],references:evidence.slice(0,3).map(e=>canonicalReference(index.byId.get(e.id),'' )).map(r=>({...r,verified:false,basis:'search-result'})),notices:[],answer:{text:message('limited',language),reference:''},hits:[]});
- if(!evidence.length)return fallback();
+ if(!evidence.length){trace?.record('answer_fallback',{reason:'no-evidence-retrieved'});return fallback();}
  const remaining=deadline-now();
- if(remaining<500)throw Object.assign(new DOMException('answer-budget-exhausted','TimeoutError'),{failureKind:'timeout'});
+ if(remaining<500){trace?.record('answer_fallback',{reason:'deadline-exhausted-before-generation',remainingMs:remaining});throw Object.assign(new DOMException('answer-budget-exhausted','TimeoutError'),{failureKind:'timeout'});}
  let raw;try{raw=await call({key,model,schema:SCHEMA,name:'islam_conversation_answer',instructions:PROMPT,
-  input:{question,focusedQuestion:focusQuestion(question,history).query,recentConversation:history,replyLanguage:language,evidence,referencePolicy:'Cite a relevant verified source on each factual answer. If unavailable, explain the limitation.',exactReferenceRequested:exact.requested,exactReferenceFound:exact.requested?!!exact.doc:null},
-  maxTokens:detailed?2200:1600,maxAttempts:1,timeoutMs:Math.min(13500,remaining),totalTimeoutMs:Math.min(13500,remaining)});}catch(error){console.warn('ask-generation-fallback',{kind:error.failureKind||'unknown'});if(error.failureKind||error.name==='TimeoutError'||error.name==='AbortError')throw error;return fallback();}
- let result;try{result=validateAnswer(raw,{language,index,exact,allowedIds:new Set(evidence.map(d=>d.id)),shownEvidence:new Map(evidence.map(d=>[d.id,d.text]))});}catch(error){console.warn('ask-generation-invalid',{kind:error.failureKind||'parse'});throw error;}
+  input:{question,focusedQuestion:focus.query,recentConversation:history,replyLanguage:language,evidence,referencePolicy:'Cite a relevant verified source on each factual answer. If unavailable, explain the limitation.',exactReferenceRequested:exact.requested,exactReferenceFound:exact.requested?!!exact.doc:null},
+  maxTokens:detailed?2200:1600,maxAttempts:1,timeoutMs:Math.min(13500,remaining),totalTimeoutMs:Math.min(13500,remaining)});}catch(error){trace?.record('generation_failed',{kind:error.failureKind||'unknown',status:error.status||null});console.warn('ask-generation-fallback',{kind:error.failureKind||'unknown'});if(error.failureKind||error.name==='TimeoutError'||error.name==='AbortError')throw error;return fallback();}
+ let result;try{result=validateAnswer(raw,{language,index,exact,allowedIds:new Set(evidence.map(d=>d.id)),shownEvidence:new Map(evidence.map(d=>[d.id,d.text])),trace});}catch(error){trace?.record('generation_validation_failed',{kind:error.failureKind||'parse'});console.warn('ask-generation-invalid',{kind:error.failureKind||'parse'});throw error;}
  console.info('ask-answer-complete',{route:'conversation',durationMs:now()-started,sourceCount:result.references.length,status:result.status,language});
  return result;
 }

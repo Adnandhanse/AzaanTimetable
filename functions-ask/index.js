@@ -18,6 +18,7 @@ const {localAnswer}=require('./local-route');
 const {createCorpusLoader} = require('./corpus-loader');
 const {classifyFailure} = require('./failure');
 const {createAssistantHandler,privateCache}=require('./assistant-handler');
+const {debugRoute,diagnosticReply,withTraceId,createTrace}=require('./debug-trace');
 initializeApp();
 const apiKey=defineSecret('ASK_GEMINI_API_KEY');
 const documents=createCorpusLoader(path.join(__dirname,'corpus.ndjson.gz'));
@@ -35,14 +36,25 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
   memory:'2GiB',maxInstances:2,concurrency:1},async request=>{
   if (!request.auth) {console.warn('ask-ai-rejected',{kind:'authentication'});throw new HttpsError('unauthenticated','Enable anonymous sign-in for Ask Islam Connect.');}
   if (process.env.ASK_AI_ENABLED === 'false') throw new HttpsError('unavailable','AI is temporarily disabled. Use Library search.');
-  const data=request.data;
+  let data=request.data;
   if (!data || typeof data.question!=='string' || data.question.trim().length<3 || data.question.length>500 ||
       !['all','quran','hadith','story'].includes(data.kind||'all')) throw new HttpsError('invalid-argument','Enter a question of 3–500 characters.');
-  let stage = 'quota',reservation;
+  let stage = 'quota',reservation,trace,debug;
   const refund=async()=>{if(reservation)await optionalCache(()=>reservation.refund());};
   try {
     if(data.protocol!==2)throw new HttpsError('failed-precondition','Update the app to use Ask Islam Connect.');
     if(data.protocol===2){
+      debug=debugRoute({uid:request.auth.uid,question:data.question,env:process.env});
+      if(debug.kind==='identity')return diagnosticReply('Your session UID: '+request.auth.uid);
+      if(debug.kind==='denied')return diagnosticReply('RCA access is not enabled for this session, or has expired.');
+      if(debug.kind==='empty')return diagnosticReply('Type /rca followed by a test question.');
+      if(debug.kind==='trace'){
+        trace=createTrace();
+        trace.record('app_request',{question:debug.question,command:debug.fresh?'/rca-fresh':'/rca',
+          requestedLanguage:data.replyLanguage||'auto',kind:data.kind||'all',protocol:data.protocol,
+          revision:process.env.K_REVISION||null,fresh:debug.fresh});
+        data={...data,question:debug.question};
+      }
       let cached;
       const store=()=>cached??=(privateCache({db:getFirestore(),secret:apiKey.value(),timestamp:Timestamp.fromMillis}));
       const handler=createAssistantHandler({quickData,stats,model:process.env.ASK_GEMINI_MODEL||DEFAULT_MODEL,
@@ -54,7 +66,13 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
             timer=setTimeout(()=>reject(Object.assign(Error('corpus-read-timeout'),{failureKind:'corpus'})),8000);
           })]);stage='provider';return loaded;}catch(error){error.failureKind='corpus';throw error;}finally{clearTimeout(timer);}
         }});
-      return await handler({uid:request.auth.uid,data});
+      const response=await handler({uid:request.auth.uid,data,trace,fresh:debug.fresh===true});
+      if(!trace)return response;
+      const decorated=withTraceId(response,trace.id);
+      trace.record('final_response',{status:decorated.status,route:decorated.route||'conversation-or-cache',
+        language:decorated.language,answer:decorated.answer,statements:decorated.statements,notices:decorated.notices,
+        references:(decorated.references||[]).map(r=>({id:r.id,label:r.label,kind:r.kind,verified:r.verified,quote:r.quote}))});
+      return decorated;
     }
     const direct=localAnswer({question:data.question,kind:data.kind,quickData,stats,allowGuides:data.acceptGuides===true});
     console.info('ask-route',{release:'language-story-v5',revision:process.env.K_REVISION||'local',kind:data.kind,
@@ -83,11 +101,34 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
     return result;
   } catch (e) {
     await refund();
-    if (e instanceof HttpsError) {console.warn('ask-ai-rejected',{kind:e.code==='resource-exhausted'?'quota':'request',code:e.code,supportCode:e.details?.supportCode||null});throw e;}
-    if(e.code==='invalid-argument')throw new HttpsError('invalid-argument','Enter a valid question and recent conversation.');
+    if (e instanceof HttpsError) {
+      console.warn('ask-ai-rejected',{kind:e.code==='resource-exhausted'?'quota':'request',code:e.code,supportCode:e.details?.supportCode||null});
+      if(trace){
+       const support=e.details?.supportCode||e.code;
+       trace.record('request_failed',{stage,code:e.code,supportCode:support});
+       const response=diagnosticReply('Request failed at '+stage+' ('+support+'). Inspect the trace for details.',trace.id);
+       trace.record('final_response',{status:'debug-error',answer:response.answer,notices:response.notices});
+       return response;
+      }
+      throw e;
+    }
+    if(e.code==='invalid-argument'){
+      if(trace){
+       trace.record('request_failed',{stage:'request_validation',code:'invalid-argument'});
+       const response=diagnosticReply('Invalid question or conversation history.',trace.id);
+       trace.record('final_response',{status:'debug-error',answer:response.answer,notices:response.notices});return response;
+      }
+      throw new HttpsError('invalid-argument','Enter a valid question and recent conversation.');
+    }
     const failure = classifyFailure(e, stage);
     console.error('ask-ai-failed', {provider,stage, supportCode: failure.supportCode,
       type:e.name,kind:e.failureKind||'server',status:e.status||null,revision:process.env.K_REVISION||'local'});
+    if(trace){
+     trace.record('request_failed',{stage,supportCode:failure.supportCode,code:failure.code,
+      kind:e.failureKind||'server',httpStatus:e.status||null,type:e.name});
+     const response=diagnosticReply('Request failed at '+stage+' ('+failure.supportCode+'). Inspect the trace for details.',trace.id);
+     trace.record('final_response',{status:'debug-error',answer:response.answer,notices:response.notices});return response;
+    }
     throw new HttpsError(failure.code,
       failure.supportCode === 'AI-LIMIT' ? 'AI usage limit reached. Please try later.' :
       'AI search could not complete. Share the support code with the platform admin.',

@@ -1,12 +1,13 @@
 'use strict';
 const {createHash,createHmac,timingSafeEqual}=require('node:crypto');
-const {requestData}=require('./assistant-contract');
+const {requestData,languageOf}=require('./assistant-contract');
 const {localResponse}=require('./assistant-local');
 const {answerConversation}=require('./conversational');
 const {exactLookup}=require('./assistant-retrieval');
 const {planSearch}=require('./search-planner');
 const {geminiJson}=require('./gemini-client');
 const {optionalCache}=require('./shared-answer-cache');
+const {cleanDebugHistory}=require('./debug-trace');
 const VERSION='conversation-v2.0-planned-library';
 
 function cacheKey({uid,question,language,model,version}){
@@ -26,28 +27,47 @@ function privateCache({db,secret,now=Date.now,timestamp=n=>n}){
  };
 }
 function createAssistantHandler({quickData,stats,documents,reserve,cache,ram,model,key,call,usePlanner=!call,log=(event,fields)=>console.info(event,fields),now=Date.now}){
- return async({uid,data})=>{
+ return async({uid,data,trace,fresh=false})=>{
   const request=requestData(data),started=now();
+  request.history=cleanDebugHistory(request.history);
+  request.language=languageOf(request.question,request.history,data.replyLanguage??'auto');
+  trace?.record('request_validated',{question:request.question,language:request.language,history:request.history,
+   model,release:VERSION,corpusSha256:stats.corpusSha256});
+  const providerCall=call||geminiJson;
+  const tracedCall=trace?(args=>providerCall({...args,trace})):providerCall;
   const direct=localResponse({...request,quickData,stats});
+  trace?.record('reviewed_lookup',{matched:!!direct,route:direct?.route||null,references:direct?.references?.map(r=>r.id)||[]});
   if(direct && (direct.route==='metadata'||(direct.references?.length&&direct.references.every(r=>['quran','hadith','tafsir','story','dua'].includes(r.kind))))){log('ask-answer-complete',{route:direct.route,language:request.language,durationMs:now()-started});return direct;}
   // Never cache contextual conversations. Stateless caching includes UID and script.
   const ck=cacheKey({uid,question:request.question,language:request.language,model,version:stats.corpusSha256+':'+stats.quickAnswerSha256});
-  if(!request.history.length){const saved=ram?.get(ck)||await optionalCache(()=>cache?.get(ck),400);if(saved)return saved;}
+  if(!fresh&&!request.history.length){
+   const memory=ram?.get(ck);
+   if(memory){trace?.record('cache_lookup',{outcome:'hit',layer:'memory'});return memory;}
+   const saved=await optionalCache(()=>cache?.get(ck),400);
+   trace?.record('cache_lookup',{outcome:saved?'hit':'miss',layer:'shared'});
+   if(saved)return saved;
+  }else trace?.record('cache_lookup',{outcome:'skipped',reason:fresh?'fresh-request':'conversation-history'});
   let reservation;
   try{
    const needsPlan=usePlanner&&!exactLookup(request.question,{byId:new Map(),byKind:new Map()}).requested;
+   trace?.record('route_selected',{route:'conversation',needsPlan,providerCallBudget:needsPlan?2:1});
+   trace?.record('quota_reservation',{state:'requested',providerCallBudget:needsPlan?2:1});
    reservation=await reserve(uid,needsPlan?2:1);
+   trace?.record('quota_reservation',{state:'reserved',usage:reservation?.usage||null});
    const providerKey=key();
+   trace?.addSecret(providerKey);
    // Search planning only needs the question, so overlap it with cold corpus IO.
    // Settle errors immediately; a slow corpus load must not create an unhandled rejection.
-   const preparedPlan=needsPlan?planSearch({...request,call:call||geminiJson,key:providerKey,model,timeoutMs:6500})
+   const preparedPlan=needsPlan?planSearch({...request,call:tracedCall,key:providerKey,model,timeoutMs:6500})
     .then(value=>({value}),error=>({error})):undefined;
    const corpusStarted=now();const docs=await documents();
+   trace?.record('corpus_ready',{documents:docs.length,durationMs:now()-corpusStarted});
    log('ask-library-ready',{durationMs:now()-corpusStarted,documents:docs.length});
-   const result=await answerConversation({...request,docs,key:providerKey,model,...(call?{call}:{}),now,usePlanner:needsPlan,preparedPlan,deadlineMs:started+20000});
+   const result=await answerConversation({...request,docs,key:providerKey,model,call:tracedCall,now,usePlanner:needsPlan,preparedPlan,deadlineMs:started+20000,trace});
    // Count all attempts, including provider failures.
-   if(!request.history.length&&result.status==='answered'&&!result.notices?.length&&result.references?.length&&result.references.every(r=>r.verified===true)){
+   if(!fresh&&!request.history.length&&result.status==='answered'&&!result.notices?.length&&result.references?.length&&result.references.every(r=>r.verified===true)){
     ram?.put(ck,result);await optionalCache(()=>cache?.put(ck,result),250);
+    trace?.record('cache_write',{attempted:true});
    }
    return result;
   }catch(error){
