@@ -8,7 +8,7 @@ const entities=[
 function focusQuestion(question,history=[]){
  let q=normalize(romanQuestion(question).replace(/\b(?:aap\s+(?:saw|saws|sawas)|saws|sawas)\b/gi,'Muhammad nabi')).replace(/\b(?:maa|ma|ammi)\s+(?:(?:aur|or|and)\s+)?(?:baap|abbu|walid)\b/g,'parents');
  q=q.replace(/\b(?:aakhri|akhri|last|final)\s+(?:nabi|prophet|messenger)\b/g,'muhammad aakhri nabi');
- if (/\b(?:nabuat|nabuwat|nabuwwat|prophethood|revelation)\b/.test(q)) q=q.replace(/\bmuhammad\b/g,'');
+ // Keep explicitly named people even for revelation/prophethood questions.
  const words=new Set(q.split(' '));
  const elliptical=/\b(?:wo|woh|un|unhon|unhone|he|him|his|she|her|isme|ismein|usme|usmein|unka|unki|unke|iska|iski|uska|uski|it|its|they|their|those|that|this|aur|more|also)\b/u.test(q);
  if(!elliptical&&!/\b(?:pehli|pehla|eldest|first|beti|daughter|father|mother|abba|ammi|walid|walida)\b/.test(q))return {query:q,inheritedTopic:null};

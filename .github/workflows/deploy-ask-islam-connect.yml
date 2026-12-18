@@ -38,6 +38,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-assistant-corpus.js
       - name: Check natural question retrieval relevance
         run: node --max-old-space-size=4096 functions-ask/check-quality-retrieval.js
+      - name: Check model-planned search on the full app database
+        run: node --max-old-space-size=4096 functions-ask/check-planned-retrieval.js
       - name: Test AI orchestration and citation validation
         run: npm --prefix functions-ask test
       - name: Check selected provider access before deployment
@@ -46,6 +48,10 @@ jobs:
         run: |
           export AI_KEY="$GEMINI_KEY"
           node functions-ask/check-provider.js
+      - name: Verify a real grounded Gemini answer before deployment
+        env:
+          GEMINI_KEY: ${{ secrets.ASK_GEMINI_API_KEY }}
+        run: node --max-old-space-size=4096 functions-ask/check-live-answer.js
       - name: Store provider key in Firebase Secret Manager
         env:
           GEMINI_KEY: ${{ secrets.ASK_GEMINI_API_KEY }}

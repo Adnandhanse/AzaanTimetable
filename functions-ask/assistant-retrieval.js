@@ -5,11 +5,11 @@ const {focusQuestion}=require('./question-focus');
 
 const reviewed=require('./quick_answers.json').facts;
 const indexes=new WeakMap();
-const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui wo woh kahn kahan kahaan kaha huwe hue hamare aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad aur also or and k kaun'.split(' '));
+const stop=new Set('a an the is are was were what who how many does do did can could please tell explain about me my i you your in on of to for and or it this that have has hain hai tha thi kya ka ki ke ko se mein me mujhe batao btao kitni kitne kitna isme usme alaisalam alaihis salam alaihissalam hazrat number reference exact give why where when teaching teachings teach say says said ruling hukm s not no should would we our us they their them he she his her had be been being am being must was were related regarding happened happen step steps by kaise kese karu karoon karein karna krna kab kb mili mila mile milti hoga hogi hua hui wo woh kahn kahan kahaan kaha huwe hue hamare aap ap saws sawas bare baare baarey mutalliq related bata dena samjhao pehle phele before after baad aur also or and k kaun hoti hote hota hotay bolte kehte kehtey wali wale walla jana jaati jati dinon'.split(' '));
 const groups=[
  ['birth','born','paida','paidaish','janm','birthplace','پیدائش','پیدا','जन्म'],
  ['tafsir','tafseer','tafsیر','تفسیر','तफ़सीर','तफसीर','commentary'],
- ['namaz','namaaz','namaj','salah','salaah','salat','prayer','نماز','صلاة'],
+ ['namaz','namaaz','namaj','namaze','namazein','namazen','salah','salaah','salat','prayer','prayers','نماز','نمازیں','صلاة'],
  ['rakat','rakaat','rakatain','rakate','rakatein','rakaatein','rakah','rakahs','rakats','rakate','رکعت','رکعات'],
  ['farz','fard','obligatory','فرض'],['sunnat','sunnah','supererogatory','voluntary','سنت'],
  ['biwi','wife','wives','begum','spouse','بیوی'],['walida','mother','maa','ammi','والدہ'],['walid','father','baap','abba','abbu','pita','والد','ابا'],
@@ -46,6 +46,13 @@ const groups=[
  ['first','pehli','pehla','eldest','oldest'],['khalifa','khilfa','khulafa','caliph','caliphs','khilafat','khilafah','caliphate'],['beta','bete','son','sons','بیٹا'],['beti','betiyan','daughter','daughters','بیٹی'],
  ['salam','salaam','greeting','greetings','سلام'],
  ['khana','khaana','eating','eat','food','کھانا'],
+ ['pillar','pillars','pilar','pilars','arkan','arkaan','sutoon','principles','ارکان','स्तंभ'],
+ ['night','raat','رات','रात'],['tahajjud','tahajud','tehajjud','تہجد','तहज्जुद'],
+ ['isha','esha','ishaa','عشاء','इशा'],['day','daily','din','roz','rozana','دن','दिन'],
+ ['faith','iman','eemaan','ईमान','ایمان'],['hajj','pilgrimage','حج','हज'],
+ ['repentance','tauba','tawbah','toba','repent','توبہ','तौबा'],['death','maut','died','وفات','मौत'],
+ ['marriage','nikah','nikaah','married','marry','شادی','निकाह'],
+ ['inheritance','meeras','mirath','وراثت','विरासत'],
  ['control','restrain','restraining','suppress','repress','قابو']
 ].map(g=>[...new Set(g.map(normalize))]);
 const dictionary=new Map(groups.flatMap(g=>g.map(t=>[t,g])));
@@ -178,7 +185,8 @@ function retrieveEvidence(question,history,docs,expand=true){
   }
  }
  matches.sort((a,b)=>b.score-a.score||(exact.doc?.kind==='tafsir'?((a.doc.edition?.startsWith('en')?0:1)-(b.doc.edition?.startsWith('en')?0:1)||a.doc.part-b.doc.part):a.doc.normalized.length-b.doc.normalized.length));
- const seen=new Set();const unique=matches.filter(x=>{const key=normalize(x.doc.en||x.doc.ur||x.doc.roman||x.doc.ar||'');if(seen.has(key))return false;seen.add(key);return true;});
+ const counts=new Map();const shortlist=exact.requested?matches:matches.filter(x=>{const k=x.doc.kind,n=counts.get(k)||0;if(n>=80)return false;counts.set(k,n+1);return true;});
+ const seen=new Set();const unique=shortlist.filter(x=>{const key=normalize(x.doc.en||x.doc.ur||x.doc.roman||x.doc.ar||'');if(seen.has(key))return false;seen.add(key);return true;});
  // Avoid letting near-identical narrations crowd every other relevant source
  // type out of the evidence window. Generation still decides what to cite.
  const hadithOnly=terms.some(g=>g.includes('hadith'))&&!terms.some(g=>g.includes('quran'))&&!/compare|comparison|muqabla/i.test(question);

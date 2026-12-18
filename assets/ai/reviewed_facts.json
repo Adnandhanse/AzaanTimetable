@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "facts": [
     {
       "id": "fajr_rakat",
@@ -81,12 +81,17 @@
     },
     {
       "id": "daily_prayers",
-      "answer": "Din aur raat mein 5 farz namazein hain.",
+      "answer": "Din aur raat mein 5 farz namazein hain: Fajr, Zuhr, Asr, Maghrib aur Isha. Sunnat aur nafl namazein in 5 farz namazon se alag hain.",
       "sources": [
         {
           "kind": "hadith",
           "book": "bukhari",
           "number": 46
+        },
+        {
+          "kind": "hadith",
+          "book": "bukhari",
+          "number": 560
         }
       ],
       "questions": [
@@ -94,12 +99,30 @@
         "roz kitni namazein hoti hain",
         "how many daily obligatory prayers are there",
         "daily farz namaz count",
-        "ek din mein farz namaz kitni hain"
+        "ek din mein farz namaz kitni hain",
+        "din me kitni namaze hoti hai",
+        "ek din me kitni namaz hoti hai",
+        "din me kitni namaz padhi jati hai",
+        "daily kitni namaz",
+        "kitni namaz hoti hai",
+        "how many prayers every day",
+        "how many prayers a day",
+        "five daily prayers names",
+        "5 namaz ke naam",
+        "din ki 5 namaz ke naam",
+        "farz namazon ke naam",
+        "what are the five daily prayers",
+        "रोज़ कितनी नमाज़ें होती हैं",
+        "दिन में कितनी नमाज़ होती है",
+        "دن میں کتنی نمازیں ہوتی ہیں",
+        "روز کتنی نمازیں پڑھتے ہیں",
+        "पांच नमाज़ों के नाम",
+        "پانچ نمازوں کے نام"
       ],
       "answers": {
-        "en": "There are 5 obligatory daily prayers.",
-        "hi": "दिन-रात में 5 फ़र्ज़ नमाज़ें हैं।",
-        "ur": "دن رات میں 5 فرض نمازیں ہیں۔"
+        "en": "There are five obligatory daily prayers: Fajr, Dhuhr, Asr, Maghrib and Isha. Sunnah and voluntary prayers are separate from these five obligations.",
+        "hi": "दिन और रात में 5 फ़र्ज़ नमाज़ें हैं: फ़ज्र, ज़ुहर, अस्र, मग़रिब और इशा। सुन्नत और नफ़्ल नमाज़ें इन पाँच फ़र्ज़ नमाज़ों से अलग हैं।",
+        "ur": "دن اور رات میں 5 فرض نمازیں ہیں: فجر، ظہر، عصر، مغرب اور عشاء۔ سنت اور نفل نمازیں ان پانچ فرض نمازوں سے الگ ہیں۔"
       }
     },
     {
@@ -649,6 +672,117 @@
         "hi": "अल्लाह की रहमत से मायूस न हों। कुरआन गुनाह करने वालों को भी उसकी रहमत की उम्मीद दिलाता है।",
         "ur": "اللہ کی رحمت سے مایوس نہ ہوں۔ قرآن گناہ کرنے والوں کو بھی اس کی رحمت کی امید دلاتا ہے۔"
       }
+    },
+    {
+      "id": "islam_pillars",
+      "answer": "Islam ke 5 buniyadi arkaan hain: 1. Shahadah (Allah ke siwa koi ibadat ke laiq nahi aur Muhammad ﷺ Allah ke Rasool hain, iski gawahi), 2. Salah (farz namaz), 3. Zakat, 4. Ramadan ke roze, 5. Hajj.",
+      "answers": {
+        "en": "Islam has five pillars: testimony that none is worthy of worship except Allah and that Muhammad is His Messenger, obligatory prayer, Zakat, fasting in Ramadan, and Hajj.",
+        "hi": "इस्लाम के 5 बुनियादी स्तंभ हैं: शाहादा (अल्लाह के सिवा कोई इबादत के योग्य नहीं और मुहम्मद ﷺ अल्लाह के रसूल हैं, इसकी गवाही), फ़र्ज़ नमाज़, ज़कात, रमज़ान के रोज़े और हज।",
+        "ur": "اسلام کے 5 بنیادی ارکان ہیں: شہادت (اللہ کے سوا کوئی عبادت کے لائق نہیں اور محمد ﷺ اللہ کے رسول ہیں، اس کی گواہی)، فرض نماز، زکوٰۃ، رمضان کے روزے اور حج۔"
+      },
+      "sources": [
+        {
+          "kind": "hadith",
+          "book": "bukhari",
+          "number": 8
+        }
+      ],
+      "questions": [
+        "islam k pilars kya hai",
+        "islam ke pillars kya hain",
+        "islam ke 5 pillars",
+        "islam ke five pillars kya hai",
+        "islam ke kitne arkan hain",
+        "islam ke arkaan kya hain",
+        "islam ke buniyadi arkaan",
+        "islam ke paanch sutoon kya hain",
+        "islam ke 5 sutoon",
+        "what are the pillars of islam",
+        "how many pillars of islam",
+        "five pillars of islam",
+        "5 pillars of islam names",
+        "इस्लाम के पांच स्तंभ क्या हैं",
+        "इस्लाम के पाँच स्तंभ क्या हैं",
+        "इस्लाम के कितने स्तंभ हैं",
+        "اسلام کے پانچ ارکان کیا ہیں",
+        "اسلام کے کتنے ارکان ہیں",
+        "اسلام کے ستون کیا ہیں"
+      ]
+    },
+    {
+      "id": "night_prayer_name",
+      "answer": "Raat ki farz namaz ko Isha kehte hain. Agar aap raat mein padhi jaane wali nafl namaz pooch rahe hain, to use Qiyam-ul-Layl kehte hain; Tahajjud bhi raat ki nafl ibadat hai.",
+      "answers": {
+        "en": "The obligatory evening/night prayer is Isha. If you mean voluntary night prayer, it is called Qiyam al-Layl; Tahajjud is also a voluntary night prayer.",
+        "hi": "रात की फ़र्ज़ नमाज़ को इशा कहते हैं। यदि आप रात की नफ़्ल नमाज़ पूछ रहे हैं, तो उसे क़ियामुल-लैल कहते हैं; तहज्जुद भी रात की नफ़्ल इबादत है।",
+        "ur": "رات کی فرض نماز کو عشاء کہتے ہیں۔ اگر آپ رات کی نفل نماز پوچھ رہے ہیں تو اسے قیام اللیل کہتے ہیں؛ تہجد بھی رات کی نفل عبادت ہے۔"
+      },
+      "sources": [
+        {
+          "kind": "quran",
+          "surah": 24,
+          "number": 58
+        },
+        {
+          "kind": "quran",
+          "surah": 17,
+          "number": 79
+        },
+        {
+          "kind": "hadith",
+          "book": "bukhari",
+          "number": 990
+        },
+        {
+          "kind": "hadith",
+          "book": "nasai",
+          "number": 1763
+        },
+        {
+          "kind": "hadith",
+          "book": "bukhari",
+          "number": 560
+        }
+      ],
+      "questions": [
+        "raat ki namaz ko kya bolte hai",
+        "raat ki namaz ka naam kya hai",
+        "raat wali namaz kaun si hai",
+        "raat ki namaz kya hai",
+        "what is the night prayer called",
+        "what is the name of night prayer",
+        "रात की नमाज़ को क्या कहते हैं",
+        "رات کی نماز کو کیا کہتے ہیں",
+        "رات کی نماز کا نام کیا ہے"
+      ]
+    },
+    {
+      "id": "tahajjud_basics",
+      "answer": "Tahajjud raat ki nafl namaz hai. Raat ki namaz do-do rakaat karke padhi ja sakti hai. Fajr ka waqt qareeb ho to Witr se raat ki namaz mukammal karne ka zikr Hadith mein hai.",
+      "answers": {
+        "en": "Tahajjud is a voluntary night prayer. The night prayer can be offered in pairs of rakahs, with Witr to conclude when dawn approaches, as described in the Hadith.",
+        "hi": "तहज्जुद रात की नफ़्ल नमाज़ है। रात की नमाज़ दो-दो रकअत करके पढ़ी जा सकती है। फ़ज्र का वक़्त पास हो तो हदीस में वित्र से रात की नमाज़ पूरी करने का ज़िक्र है।",
+        "ur": "تہجد رات کی نفل نماز ہے۔ رات کی نماز دو دو رکعت ادا کی جا سکتی ہے۔ فجر کا وقت قریب ہو تو حدیث میں وتر سے رات کی نماز مکمل کرنے کا ذکر ہے۔"
+      },
+      "sources": [
+        {
+          "kind": "quran",
+          "surah": 17,
+          "number": 79
+        },
+        {
+          "kind": "hadith",
+          "book": "bukhari",
+          "number": 990
+        }
+      ],
+      "questions": [
+        "tahajjud kya hai",
+        "what is tahajjud",
+        "तहज्जुद क्या है",
+        "تہجد کیا ہے"
+      ]
     }
   ]
 }

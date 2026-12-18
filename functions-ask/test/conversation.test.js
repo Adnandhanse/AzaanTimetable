@@ -54,7 +54,7 @@ test('novel conversational answers need one logical generation and receive actua
  const history=[{role:'user',content:'How should I speak to my neighbours?'},{role:'assistant',content:'Be considerate.'}];
  const result=await answerConversation({question:'kindness neighbour',history,language:'en',docs,call:async req=>{
   calls++;assert.deepEqual(req.input.recentConversation,history);assert.equal(req.input.replyLanguage,'en');
-  assert.equal(req.maxAttempts,2);assert.equal(req.name,'islam_conversation_answer');
+  assert.equal(req.maxAttempts,1);assert.equal(req.name,'islam_conversation_answer');
   return envelope('Speak kindly and do not insult your neighbour.','en',[{source_id:exampleSource.id,quote:'Speak kindly to people.'}],[exampleSource.id]);
  }});
  assert.equal(calls,1);assert.equal(result.answer.text,'Speak kindly and do not insult your neighbour.');assert.equal(result.references.length,1);

@@ -3,7 +3,7 @@ const {test}=require('node:test');const assert=require('node:assert/strict');
 const {quickIntent,quickAnswer}=require('../quick-answer');
 const {runAsk,prepareCorpus}=require('../core');
 const data=require('../quick_answers.json');
-test('all 123 curated question examples and formatting variations resolve to the correct sourced topic',()=>{
+test('all bundled curated question examples and formatting variations resolve to the correct sourced topic',()=>{
  let count=0;
  for(const f of data.facts){assert.ok(f.questions.length>=4);assert.ok(f.hits.length);
   for(const q of f.questions)for(const variation of [q,q.toUpperCase()+' ???','  '+q.replace(/ /g,'   ')+'  ']){
@@ -11,7 +11,7 @@ test('all 123 curated question examples and formatting variations resolve to the
    const r=quickAnswer(variation,'all',data);assert.equal(r.answer.text,f.answer);assert.ok(r.answer.reference);count++;
   }
  }
- assert.equal(data.facts.length,28);assert.equal(count,369);
+ assert.ok(data.facts.length>=31);assert.equal(count,3*data.facts.reduce((n,f)=>n+f.questions.length,0));
 });
 test('synonyms, small spelling mistakes and changed word order work without collapsing qualifiers',()=>{
  for(const [q,id] of [

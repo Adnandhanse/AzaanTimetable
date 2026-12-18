@@ -2,6 +2,8 @@
 // Exact known words only. Unknown words and negation remain intact; no fuzzy
 // transliteration may erase a qualifier and turn a new ruling into a basic fact.
 const words={
+'इस्लाम':'islam','पाँच':'5','पांच':'5','स्तंभ':'pillar','स्तम्भ':'pillar','अरकान':'pillar','दिन':'din','रोज़':'daily','रोज':'daily','नामों':'naam','नमाज़ें':'namaz','नमाजें':'namaz','होती':'hoti','होते':'hote','रात':'raat','कहते':'naam','बोलते':'naam','तहज्जुद':'tahajjud','नफ़्ल':'nafl','इशा':'isha',
+'اسلام':'islam','پانچ':'5','ارکان':'pillar','ستون':'pillar','دن':'din','روز':'daily','نمازیں':'namaz','ہوتی':'hoti','ہوتے':'hote','رات':'raat','کہتے':'naam','تہجد':'tahajjud','نفل':'nafl','عشاء':'isha',
 'आदम':'adam','इदरीस':'idris','नूह':'nuh','हूद':'hud','सालेह':'salih','लूत':'lut','इस्माइल':'ismail','इस्माईल':'ismail','इसहाक':'ishaq','याकूब':'yaqub','यूसुफ':'yusuf','अय्यूब':'ayyub','शुऐब':'shuayb','मूसा':'musa','हारून':'harun','दाऊद':'dawud','सुलेमान':'sulayman','इलयास':'ilyas','यूनुस':'yunus','ज़करिया':'zakariya','यहया':'yahya','मरयम':'maryam',
 'वुजू':'wuzu','वुज़ू':'wuzu','हाथ':'haath','उठाना':'uthana','बाँधना':'baandhna','उंगली':'ungli','हिलाना':'hilana','रोजा':'roza','रोज़ा':'roza','दुआ':'dua','सोने':'sone','माता':'mother','माँ':'mother','पिता':'father','माँबाप':'parents','पड़ोसी':'padosi','सब्र':'sabr','किताब':'book',
 

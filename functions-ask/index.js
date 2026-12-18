@@ -23,9 +23,9 @@ const apiKey=defineSecret('ASK_GEMINI_API_KEY');
 const documents=createCorpusLoader(path.join(__dirname,'corpus.ndjson.gz'));
 // Atomic shared counters bound provider calls across instances. Store no
 // questions, audio or answers. This collection MUST be closed to client writes.
-async function reserve(uid) {
+async function reserve(uid,providerCalls=1) {
   const limit=(name,fallback) => Math.max(1,Math.min(5000,Number(process.env[name]) || fallback));
-  const reservation=await reserveQuota({db:getFirestore(),uid,timestamp:Timestamp.fromMillis,
+  const reservation=await reserveQuota({db:getFirestore(),uid,providerCalls,timestamp:Timestamp.fromMillis,
     userLimit:limit('ASK_USER_DAILY_LIMIT',5),globalLimit:Math.min(250,limit('ASK_GLOBAL_DAILY_LIMIT',250)),
     limited:reason=>new HttpsError('resource-exhausted',reason==='cooldown'?'Please wait 5 seconds before another AI search.':reason==='user'?'Daily personal AI limit reached.':'Daily project AI budget reached.',{supportCode:reason==='cooldown'?'AI-COOLDOWN':reason==='user'?'AI-USER-LIMIT':'AI-PROJECT-LIMIT'})});
   console.info('ask-quota-reserved',reservation.usage);
@@ -47,12 +47,12 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
       const store=()=>cached??=(privateCache({db:getFirestore(),secret:apiKey.value(),timestamp:Timestamp.fromMillis}));
       const handler=createAssistantHandler({quickData,stats,model:process.env.ASK_GEMINI_MODEL||DEFAULT_MODEL,
         key:()=>{stage='provider';return apiKey.value();},ram:answers,cache:{get:k=>store().get(k),put:(k,v)=>store().put(k,v)},
-        reserve:async uid=>{stage='quota';return reserve(uid);},
+        reserve:async (uid,providerCalls)=>{stage='quota';return reserve(uid,providerCalls);},
         documents:async()=>{
           stage='corpus';let timer;
-          try{return await Promise.race([documents(),new Promise((_,reject)=>{
+          try{const loaded=await Promise.race([documents(),new Promise((_,reject)=>{
             timer=setTimeout(()=>reject(Object.assign(Error('corpus-read-timeout'),{failureKind:'corpus'})),8000);
-          })]);}catch(error){error.failureKind='corpus';throw error;}finally{clearTimeout(timer);}
+          })]);stage='provider';return loaded;}catch(error){error.failureKind='corpus';throw error;}finally{clearTimeout(timer);}
         }});
       return await handler({uid:request.auth.uid,data});
     }
