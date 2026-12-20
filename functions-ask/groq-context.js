@@ -12,15 +12,15 @@ function estimatedTokens(value){
 }
 function compactGroqEvidence(evidence,terms=[]){
  const reduced=evidence.slice(0,8).map(d=>({id:d.id,kind:d.kind,title:d.title,
-  contentType:d.contentType,grades:d.grades||[],text:excerpt(d.text,terms,1100)}));
+  contentType:d.contentType,grades:d.grades||[],text:d.reviewedAnchor?d.text:excerpt(d.text,terms,1100)}));
  // First reduce long windows for all sources; do not drop a facet just because
  // it ranked later. Then drop only the lowest-priority sources if necessary.
  let window=1100;
  while(estimatedTokens(reduced)>2000&&window>350){
   window-=150;
-  for(let i=0;i<reduced.length;i++)reduced[i].text=excerpt(evidence[i].text,terms,window);
+  for(let i=0;i<reduced.length;i++)if(!evidence[i].reviewedAnchor)reduced[i].text=excerpt(evidence[i].text,terms,window);
  }
- while(reduced.length>1&&estimatedTokens(reduced)>2000)reduced.pop();
+ while(reduced.length>1&&estimatedTokens(reduced)>2000&&!evidence[reduced.length-1].reviewedAnchor)reduced.pop();
  return reduced;
 }
 function compactGroqHistory(history){

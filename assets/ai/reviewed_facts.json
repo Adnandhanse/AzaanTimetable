@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "facts": [
     {
       "id": "fajr_rakat",
@@ -782,6 +782,396 @@
         "what is tahajjud",
         "तहज्जुद क्या है",
         "تہجد کیا ہے"
+      ]
+    },
+    {
+      "id": "muhammad_last_wife",
+      "answer": "Nabi Muhammad ﷺ ne Ummul Momineen mein sabse aakhri nikah Hazrat Maimunah bint al-Harith (RA) se kiya tha. Tafseer Ibn Kathir mein Surah Al-Ahzab ki aayaat 28–29 ki tafseer mein is baat ka zikr hai.",
+      "sources": [
+        {
+          "kind": "tafsir",
+          "id": "tafsir:ar:33:28:13",
+          "quote": "وَتَزَوَّجَ رَسُولُ اللَّهِ ﷺ مَيْمُونَةَ بِنْتَ الْحَارِثِ الْهِلَالِيَّةَ، تَزَوَّجَهَا بسَرَف وَهُوَ عَلَى تِسْعَةِ أَمْيَالٍ مِنْ مَكَّةَ، وَهِيَ آخِرُ مَنْ تَزَوَّجَ مِنْ أُمَّهَاتِ الْمُؤْمِنِينَ"
+        }
+      ],
+      "questions": [
+        "aap saws ki aakhri biwi ka kya naam tha",
+        "nabi kareem ki akhri biwi kaun thi",
+        "muhammad ki last wife ka naam",
+        "who was the last wife of Prophet Muhammad",
+        "who was Muhammad last wife",
+        "muhammad aakhri biwi",
+        "prophet muhammad last spouse name",
+        "नबी करीम की आखिरी बीवी का नाम क्या था",
+        "نبی کریم کی آخری بیوی کا نام کیا تھا"
+      ],
+      "answers": {
+        "en": "Prophet Muhammad’s last marriage among the Mothers of the Believers was to Maymunah bint al-Harith (may Allah be pleased with her). This is recorded in Ibn Kathir’s commentary on Al-Ahzab 28–29.",
+        "hi": "नबी मुहम्मद ﷺ ने उम्महातुल मोमिनीन में आख़िरी निकाह हज़रत मैमूना बिन्त अल-हारिस (रज़ि.) से किया था। इसका उल्लेख तफ़सीर इब्न कसीर में सूरह अल-अहज़ाब की आयत 28–29 की व्याख्या में है।",
+        "ur": "نبی محمد ﷺ نے امہات المؤمنین میں آخری نکاح حضرت میمونہ بنت حارث رضی اللہ عنہا سے کیا تھا۔ تفسیر ابن کثیر میں سورۃ الاحزاب کی آیات 28–29 کی تفسیر میں اس کا ذکر ہے۔"
+      },
+      "anchorTokens": [
+        "muhammad",
+        "biwi",
+        "last"
+      ],
+      "anchorExclude": [
+        "death",
+        "maut",
+        "died",
+        "wafat",
+        "inteqal"
+      ]
+    },
+    {
+      "id": "muhammad_wife_count",
+      "answer": "Nabi Muhammad ﷺ ki 11 azwaaj-e-mutahharat aam taur par shumar ki jaati hain. Wafat ke waqt 9 biwiyan zinda thin; Hazrat Khadija (RA) aur Hazrat Zaynab bint Khuzayma (RA) ka inteqal aapki zindagi mein ho chuka tha. Yeh ginti un azwaaj ki hai jin ke saath aapki azdawaji zindagi rahi; doosre nikah ke aqd ki riwayaat ko is ginti mein shamil nahi kiya gaya.",
+      "sources": [
+        {
+          "kind": "tafsir",
+          "id": "tafsir:ar:33:28:5",
+          "quote": "تِسْعُ نِسْوَةٍ، خَمْسٌ مِنْ قُرَيْشٍ: عَائِشَةُ، وَحَفْصَةُ، وَأُمُّ حَبِيبَةَ، وَسَوْدَةُ، وَأُمُّ سَلَمَةَ، وَكَانَتْ تَحْتَهُ ﷺ صَفِيَّةُ بِنْتُ حُيَيّ النَّضَريَّة، وَمَيْمُونَةُ بِنْتُ الْحَارِثِ الْهِلَالِيَّةُ، وَزَيْنَبُ بِنْتُ جَحْشٍ الْأَسَدِيَّةُ، وَجُوَيْرِيَةُ بِنْتُ الْحَارِثِ الْمُصْطَلِقِيَّةُ، رَضِيَ اللَّهُ عَنْهُنَّ وَأَرْضَاهُنَّ.\n\n[وَلَمْ يَتَزَوَّجْ وَاحِدَةً مِنْهُنَّ، إِلَّا بَعْدَ أَنْ تُوُفِّيَتْ خَدِيجَةُ بِنْتُ خُوَيْلِدِ"
+        },
+        {
+          "kind": "tafsir",
+          "id": "tafsir:ar:33:28:12",
+          "quote": "لنَّبِيُّ ﷺ زَيْنَبَ بِنْتَ خُزَيْمَةَ الْهِلَالِيَّةَ، وَكَانَتْ تَحْتَ عَبْدِ اللَّهِ بْنِ جَحْشٍ، تَزَوَّجَهَا سَنَةَ ثَلَاثٍ مِنَ الْهِجْرَةِ، وَكَانَتْ تُسَمَّى أَمَّ الْمَسَاكِينِ، وَلَمْ تَلْبَثْ عِنْدَ رَسُولِ اللَّهِ ﷺ إِلَّا يَسِيرًا، شَهْرَيْنِ أَوْ ثَلَاثَةً، وَتُوُفِّيَتْ، رَضِيَ اللَّهُ عَنْهَا."
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:nasai:3197",
+          "quote": "When the Messenger of Allah died he had nine wives; he used to be intimate with all of them except one, who had given her day and night to 'Aishah"
+        }
+      ],
+      "questions": [
+        "nabi kareem ki kitni biwiyan thi",
+        "aap saws ki kitni biwi thi",
+        "muhammad total wives",
+        "how many wives did Prophet Muhammad have",
+        "muhammad ki biwiyon ki tadaad",
+        "muhammad kitni biwi",
+        "नबी करीम की कितनी बीवियाँ थीं",
+        "نبی کریم کی کتنی بیویاں تھیں"
+      ],
+      "answers": {
+        "en": "Eleven wives are conventionally counted among Prophet Muhammad’s established marital household. Nine were alive at his death; Khadijah and Zaynab bint Khuzaymah had died before him. This count distinguishes established marriages from reports of other marriage contracts.",
+        "hi": "नबी मुहम्मद ﷺ की 11 पत्नियाँ सामान्यतः गिनी जाती हैं। आपके इंतिक़ाल के समय 9 पत्नियाँ जीवित थीं; ख़दीजा (रज़ि.) और ज़ैनब बिन्त ख़ुज़ैमा (रज़ि.) का इंतिक़ाल आपके जीवन में हुआ था। यह गिनती उन पत्नियों की है जिनके साथ आपका वैवाहिक जीवन रहा।",
+        "ur": "نبی محمد ﷺ کی 11 ازواج مطہرات عموماً شمار کی جاتی ہیں۔ وفات کے وقت 9 ازواج حیات تھیں؛ حضرت خدیجہ اور حضرت زینب بنت خزیمہ رضی اللہ عنہما کا انتقال آپ کی حیات میں ہو چکا تھا۔ یہ گنتی ان ازواج کی ہے جن کے ساتھ ازدواجی زندگی رہی۔"
+      },
+      "anchorTokens": [
+        "muhammad",
+        "biwi",
+        "count"
+      ],
+      "anchorExclude": [
+        "died",
+        "death",
+        "wafat",
+        "inteqal",
+        "maut"
+      ]
+    },
+    {
+      "id": "muhammad_wives_at_death",
+      "answer": "Nabi Muhammad ﷺ ki wafat ke waqt 9 azwaaj zinda thin. Is tadaad ka zikr Sunan an-Nasai ki riwayat mein hai.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:nasai:3197",
+          "quote": "When the Messenger of Allah died he had nine wives; he used to be intimate with all of them except one, who had given her day and night to 'Aishah"
+        }
+      ],
+      "questions": [
+        "muhammad ki wafat ke waqt kitni biwi thi",
+        "nabi kareem ke inteqal ke waqt kitni biwiyan thi",
+        "how many wives did prophet muhammad have when he died",
+        "how many wives at muhammad death",
+        "muhammad ki maut ke waqt biwiyan kitni thi"
+      ],
+      "answers": {
+        "en": "Nine wives were alive when Prophet Muhammad died, as reported in Sunan an-Nasai.",
+        "hi": "नबी मुहम्मद ﷺ के इंतिक़ाल के समय 9 पत्नियाँ जीवित थीं। इसका ज़िक्र सुनन अन-नसाई की रिवायत में है।",
+        "ur": "نبی محمد ﷺ کی وفات کے وقت 9 ازواج حیات تھیں۔ اس تعداد کا ذکر سنن نسائی کی روایت میں ہے۔"
+      }
+    },
+    {
+      "id": "muhammad_first_wife",
+      "answer": "Nabi Muhammad ﷺ ki pehli biwi Hazrat Khadija bint Khuwaylid (RA) thin. Tafseer Ibn Kathir ke mutabiq unki zindagi mein aap ne kisi doosri aurat se nikah nahi kiya.",
+      "sources": [
+        {
+          "kind": "tafsir",
+          "id": "tafsir:ar:33:28:5",
+          "quote": "إِلَّا بَعْدَ أَنْ تُوُفِّيَتْ خَدِيجَةُ بِنْتُ خُوَيْلِدِ بْنِ أَسَدِ بْنِ عَبْدِ الْعُزَّى بْنِ قُصَيِّ بْنِ كِلَابٍ"
+        }
+      ],
+      "questions": [
+        "nabi kareem ki pehli biwi ka naam kya tha",
+        "aap saws ki pehli biwi kaun thi",
+        "who was the first wife of prophet muhammad",
+        "muhammad first wife name",
+        "muhammad pehli biwi"
+      ],
+      "answers": {
+        "en": "Prophet Muhammad’s first wife was Khadijah bint Khuwaylid (may Allah be pleased with her). Ibn Kathir records that he did not marry another woman during her lifetime.",
+        "hi": "नबी मुहम्मद ﷺ की पहली पत्नी हज़रत ख़दीजा बिन्त ख़ुवैलिद (रज़ि.) थीं। तफ़सीर इब्न कसीर के अनुसार उनके जीवन में आपने किसी दूसरी औरत से निकाह नहीं किया।",
+        "ur": "نبی محمد ﷺ کی پہلی زوجہ حضرت خدیجہ بنت خویلد رضی اللہ عنہا تھیں۔ ابن کثیر کے مطابق ان کی حیات میں آپ نے کسی دوسری عورت سے نکاح نہیں کیا۔"
+      },
+      "anchorTokens": [
+        "muhammad",
+        "biwi",
+        "first"
+      ]
+    },
+    {
+      "id": "zuhr_rakat",
+      "answer": "Zuhr (Zohar) ki namaz mein 4 farz rakaat hain. Mamool ki tartib: 4 Sunnah pehle, 4 farz, phir 2 Sunnah (10 rakaat). Iske baad 2 aur nafl padhna bhi jaiz hai; 4 rakaat baad mein padhne ki fazilat ki riwayat bhi maujood hai. Farz sirf 4 hain.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:bukhari:1089",
+          "quote": "four rak`at of Zuhr prayer with the Prophet (ﷺ) at Medina and two rak`at at Dhul-Hulaifa. (i.e. shortened the `Asr prayer)"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1699",
+          "quote": "Before the noon prayer, he used to pray four rak'ahs in my house; then would go out and lead the people in prayer; then come in and pray two rak'ahs."
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:nasai:1814",
+          "quote": "four rak'ahs before Zuhr and four after, Allah, the Mighty and Sublime, will forbid him from the Fire"
+        }
+      ],
+      "questions": [
+        "zuhr ki namaz me kitni rakate hoti hai",
+        "zuhr me kitni rakat",
+        "zuhr namaz total rakaat",
+        "how many rakahs in zuhr prayer",
+        "zuhr rakaat count",
+        "zuhr farz aur sunnat kitni hain"
+      ],
+      "answers": {
+        "en": "Zuhr has 4 obligatory rakahs. The usual sequence is 4 Sunnah before, 4 obligatory, and 2 Sunnah after (10 in total). Two further voluntary rakahs may be prayed; a narration mentions virtue in praying four after Zuhr. Only four are obligatory.",
+        "hi": "ज़ुहर की नमाज़ में 4 फ़र्ज़ रकअत हैं। आम क्रम: पहले 4 सुन्नत, 4 फ़र्ज़ और फिर 2 सुन्नत (कुल 10)। इसके बाद 2 और नफ़्ल पढ़ना भी जायज़ है; ज़ुहर के बाद 4 पढ़ने की फ़ज़ीलत की रिवायत भी है। फ़र्ज़ सिर्फ़ 4 हैं।",
+        "ur": "ظہر کی نماز میں 4 فرض رکعتیں ہیں۔ معمول کی ترتیب: پہلے 4 سنت، پھر 4 فرض اور بعد میں 2 سنت (کل 10)۔ مزید 2 نفل بھی پڑھ سکتے ہیں؛ ظہر کے بعد 4 پڑھنے کی فضیلت کی روایت بھی موجود ہے۔ فرض صرف 4 ہیں۔"
+      },
+      "anchorTokens": [
+        "zuhr",
+        "count",
+        "rakaat"
+      ],
+      "anchorExclude": [
+        "safar",
+        "travel",
+        "travelling",
+        "traveling",
+        "qasr",
+        "qaza",
+        "missed",
+        "nahi",
+        "nahin",
+        "not",
+        "never"
+      ]
+    },
+    {
+      "id": "zuhr_fard",
+      "answer": "Zuhr ki farz namaz 4 rakaat hai. Safar ke qasr ka hukm alag hai.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:bukhari:1089",
+          "quote": "four rak`at of Zuhr prayer with the Prophet (ﷺ) at Medina and two rak`at at Dhul-Hulaifa. (i.e. shortened the `Asr prayer)"
+        }
+      ],
+      "questions": [
+        "zuhr ki fard kitni rakaat hain",
+        "zuhr fard rakat count",
+        "how many fard rakahs in zuhr",
+        "zuhr namaz fard kitni hai"
+      ],
+      "answers": {
+        "en": "Zuhr has 4 obligatory rakahs for a resident; shortening during travel is a separate ruling.",
+        "hi": "ज़ुहर की 4 फ़र्ज़ रकअत हैं; सफ़र में क़स्र का हुक्म अलग है।",
+        "ur": "ظہر کی 4 فرض رکعتیں ہیں۔ سفر میں قصر کا حکم الگ ہے۔"
+      }
+    },
+    {
+      "id": "zuhr_sunnah",
+      "answer": "Zuhr se pehle 4 Sunnah aur farz ke baad 2 Sunnah padhi jaati hain; baad mein 2 aur nafl bhi padhe ja sakte hain.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1699",
+          "quote": "Before the noon prayer, he used to pray four rak'ahs in my house; then would go out and lead the people in prayer; then come in and pray two rak'ahs."
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:nasai:1814",
+          "quote": "four rak'ahs before Zuhr and four after, Allah, the Mighty and Sublime, will forbid him from the Fire"
+        }
+      ],
+      "questions": [
+        "zuhr ki sunnah kitni rakaat hain",
+        "zuhr sunnah rakat count",
+        "how many sunnah rakahs in zuhr",
+        "zuhr namaz sunnah kitni hai"
+      ],
+      "answers": {
+        "en": "The usual Zuhr Sunnah prayers are 4 rakahs before and 2 after the obligatory prayer; two further voluntary rakahs may also be prayed.",
+        "hi": "ज़ुहर से पहले 4 सुन्नत और फ़र्ज़ के बाद 2 सुन्नत पढ़ी जाती हैं; 2 और नफ़्ल भी पढ़ सकते हैं।",
+        "ur": "ظہر سے پہلے 4 سنت اور فرض کے بعد 2 سنت پڑھی جاتی ہیں؛ مزید 2 نفل بھی پڑھ سکتے ہیں۔"
+      }
+    },
+    {
+      "id": "asr_rakat",
+      "answer": "Asr ki farz namaz 4 rakaat hai. Isse pehle 4 nafl/Sunnah ghair-muakkadah padhne ki fazilat ki riwayat hai; yeh farz nahi hain.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1575",
+          "quote": "four rak'ahs when resident, two when travelling"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:abudawud:1964",
+          "quote": "the prayer (i.e. noon or afternoon prayer) essentially contained four rak'ahs"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:abudawud:1271",
+          "quote": "four rak'ahs before the afternoon prayer"
+        }
+      ],
+      "questions": [
+        "asr ki namaz me kitni rakate hoti hai",
+        "asr me kitni rakat",
+        "asr namaz total rakaat",
+        "how many rakahs in asr prayer",
+        "asr rakaat count",
+        "asr farz aur sunnat kitni hain"
+      ],
+      "answers": {
+        "en": "Asr has 4 obligatory rakahs. A narration recommends four voluntary rakahs before Asr; these are not obligatory.",
+        "hi": "अस्र में 4 फ़र्ज़ रकअत हैं। अस्र से पहले 4 नफ़्ल/ग़ैर-मुअक्कदा सुन्नत की फ़ज़ीलत की रिवायत है; ये फ़र्ज़ नहीं हैं।",
+        "ur": "عصر کی 4 فرض رکعتیں ہیں۔ عصر سے پہلے 4 نفل/غیر مؤکدہ سنت کی فضیلت کی روایت ہے؛ یہ فرض نہیں۔"
+      },
+      "anchorTokens": [
+        "asr",
+        "count",
+        "rakaat"
+      ],
+      "anchorExclude": [
+        "safar",
+        "travel",
+        "travelling",
+        "traveling",
+        "qasr",
+        "qaza",
+        "missed",
+        "nahi",
+        "nahin",
+        "not",
+        "never"
+      ]
+    },
+    {
+      "id": "maghrib_rakat",
+      "answer": "Maghrib ki farz namaz 3 rakaat hai. Uske baad 2 Sunnah padhi jaati hain (3 farz + 2 Sunnah).",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:3111",
+          "quote": "three rak'ahs of the sunset prayer and two rak'ahs of the 'Isha' prayer, and 'Abdullah (b. 'Umar) observed the prayers in this very manner (at Muzdalifa) until he met his Lord"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1699",
+          "quote": "He would then lead the people in the sunset prayer; then come in and pray two rak'ahs."
+        }
+      ],
+      "questions": [
+        "maghrib ki namaz me kitni rakate hoti hai",
+        "maghrib me kitni rakat",
+        "maghrib namaz total rakaat",
+        "how many rakahs in maghrib prayer",
+        "maghrib rakaat count",
+        "maghrib farz aur sunnat kitni hain"
+      ],
+      "answers": {
+        "en": "Maghrib has 3 obligatory rakahs, followed by 2 Sunnah rakahs.",
+        "hi": "मग़रिब की 3 फ़र्ज़ रकअत हैं और उसके बाद 2 सुन्नत हैं।",
+        "ur": "مغرب کی 3 فرض رکعتیں ہیں اور ان کے بعد 2 سنت ہیں۔"
+      },
+      "anchorTokens": [
+        "maghrib",
+        "count",
+        "rakaat"
+      ],
+      "anchorExclude": [
+        "safar",
+        "travel",
+        "travelling",
+        "traveling",
+        "qasr",
+        "qaza",
+        "missed",
+        "nahi",
+        "nahin",
+        "not",
+        "never"
+      ]
+    },
+    {
+      "id": "isha_rakat",
+      "answer": "Isha ki aam (ghair-safar) farz namaz 4 rakaat hai. Farz ke baad 2 Sunnah hain. Witr alag namaz hai; use Isha ke 4 farz mein shamil nahi kiya jata.",
+      "sources": [
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1571",
+          "quote": "completed (to four rak'ahs) at the place of residence, but was retained in the same position in journey as it was first made obligatory"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:3111",
+          "quote": "three rak'ahs of the sunset prayer and two rak'ahs of the 'Isha' prayer, and 'Abdullah (b. 'Umar) observed the prayers in this very manner (at Muzdalifa) until he met his Lord"
+        },
+        {
+          "kind": "hadith",
+          "id": "hadith:muslim:1699",
+          "quote": "Then he would lead the people in the 'Isha' prayer, and enter my house and pray two rak'ahs."
+        }
+      ],
+      "questions": [
+        "isha ki namaz me kitni rakate hoti hai",
+        "isha me kitni rakat",
+        "isha namaz total rakaat",
+        "how many rakahs in isha prayer",
+        "isha rakaat count",
+        "isha farz aur sunnat kitni hain"
+      ],
+      "answers": {
+        "en": "Isha has 4 obligatory rakahs for a resident, followed by 2 Sunnah rakahs. Witr is separate from the four obligatory rakahs.",
+        "hi": "इशा की सामान्य (ग़ैर-सफ़र) नमाज़ में 4 फ़र्ज़ रकअत हैं। उनके बाद 2 सुन्नत हैं। वित्र अलग नमाज़ है।",
+        "ur": "عشاء کی عام (غیر سفر) نماز میں 4 فرض رکعتیں ہیں۔ ان کے بعد 2 سنت ہیں۔ وتر الگ نماز ہے۔"
+      },
+      "anchorTokens": [
+        "isha",
+        "count",
+        "rakaat"
+      ],
+      "anchorExclude": [
+        "safar",
+        "travel",
+        "travelling",
+        "traveling",
+        "qasr",
+        "qaza",
+        "missed",
+        "nahi",
+        "nahin",
+        "not",
+        "never"
       ]
     }
   ]

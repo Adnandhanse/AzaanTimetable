@@ -1,0 +1,33 @@
+name: Ask AI - 20 Real Question Evaluation (No Deploy)
+on:
+  push:
+    branches: [ai-live-eval-20261219]
+    paths: ['.github/workflows/ask-ai-live-evaluation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild from repository app data
+        run: node --max-old-space-size=4096 functions-ask/build_corpus.js
+      - name: Ask 20 real questions using Groq
+        env:
+          ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
+        run: node --max-old-space-size=4096 functions-ask/live-question-evaluation.js
+      - name: Preserve actual answers and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-question-results
+          path: live-question-results.json
+          if-no-files-found: warn
+          retention-days: 7

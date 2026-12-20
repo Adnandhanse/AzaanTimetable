@@ -46,6 +46,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-quality-retrieval.js
       - name: Check model-planned search on the full app database
         run: node --max-old-space-size=4096 functions-ask/check-planned-retrieval.js
+      - name: Verify reported questions and multilingual reviewed evidence
+        run: node --max-old-space-size=4096 functions-ask/check-basic-coverage.js
       - name: Test AI orchestration and citation validation
         run: npm --prefix functions-ask test
       - name: Check selected provider access before deployment

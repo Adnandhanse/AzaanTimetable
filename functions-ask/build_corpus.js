@@ -96,9 +96,11 @@ async function build() {
   const reviewed=load('ai/reviewed_facts.json');
   const quick={facts:reviewed.facts.map(f=>({...f,hits:f.sources.map(ref=>{
     const r=typeof ref==='number'?{kind:'hadith',book:'bukhari',number:ref}:ref;
-    const d=docs.find(d=>d.kind===r.kind&&d.number===r.number&&(r.kind==='quran'?d.surah===r.surah:d.book===r.book));
-    if(!d)throw Error('Missing reviewed fact source');
-    const {normalized,...hit}=d;return hit;
+    const d=r.id?docs.find(d=>d.id===r.id&&d.kind===r.kind):docs.find(d=>d.kind===r.kind&&d.number===r.number&&(r.kind==='quran'?d.surah===r.surah:d.book===r.book));
+    if(!d)throw Error('Missing reviewed fact source: '+f.id+' / '+JSON.stringify(r));
+    if(r.quote&&(typeof r.quote!=='string'||!r.quote.trim()||![d.en,d.ur,d.ar,d.roman].some(v=>typeof v==='string'&&v.includes(r.quote))))
+      throw Error('Reviewed source quote no longer exists: '+f.id+' / '+d.id);
+    const {normalized,...hit}=d;return r.quote?{...hit,reviewedQuote:r.quote}:hit;
   })}))};
   const quickJson=JSON.stringify(quick);
   fs.writeFileSync(path.join(__dirname,'quick_answers.json'),quickJson);

@@ -3,7 +3,7 @@ const {normalize}=require('./core');
 const {romanQuestion}=require('./question-language');
 const entities=[
  ['ibrahim','ibraheem','abraham'],['musa','moses'],['isa','jesus'],['nuh','noah'],['adam'],['ismail','ishmael'],['ishaq','isaac'],['yaqub','jacob'],['yusuf','joseph'],['yunus','jonah'],['muhammad','mohammad'],['maryam','mary'],
- ['fajr','fajar'],['dhuhr','zuhr','zohar'],['asr','asar'],['maghrib','magrib'],['isha','esha'],['wudu','wuzu','wazu','wudhu'],['namaz','salah','prayer'],['roza','fasting'],['zakat','zakah']
+ ['fajr','fajar'],['zuhr','dhuhr','zohar','zohur','zuhur','duhr','zuhar'],['asr','asar'],['maghrib','magrib'],['isha','esha','ishaa'],['wudu','wuzu','wazu','wudhu'],['namaz','salah','prayer'],['roza','fasting'],['zakat','zakah']
 ];
 function focusQuestion(question,history=[]){
  let q=normalize(romanQuestion(question).replace(/\b(?:aap\s+(?:saw|saws|sawas)|saws|sawas)\b/gi,'Muhammad nabi')).replace(/\b(?:maa|ma|ammi)\s+(?:(?:aur|or|and)\s+)?(?:baap|abbu|walid)\b/g,'parents');

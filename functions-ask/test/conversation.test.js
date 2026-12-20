@@ -40,7 +40,8 @@ test('modifiers, new topics and malicious history do not inherit an unrelated re
 test('all existing reviewed facts have real translations and reference targets',()=>{
  for(const fact of facts.facts){
   for(const language of ['en','hi','ur'])assert.ok(fact.answers[language]?.length>8,fact.id);
-  for(const hit of fact.hits)assert.ok(hit.id&&hit.en?.length||hit.ur?.length);
+  for(const hit of fact.hits){assert.ok(hit.id&&(hit.en?.length||hit.ur?.length||hit.ar?.length||hit.roman?.length),fact.id);
+   if(hit.reviewedQuote)assert.ok([hit.en,hit.ur,hit.ar,hit.roman].some(v=>v?.includes(hit.reviewedQuote)),hit.id);}
  }
 });
 test('request contract bounds context and detects/overrides language without changing scripts',()=>{

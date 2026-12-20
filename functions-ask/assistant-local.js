@@ -22,8 +22,8 @@ function localResponse({question,history=[],language,quickData,stats}){
   const text=language==='roman'?fact.answer:fact.answers?.[language];
   if(!text)return null;
   // Existing reviewed records are reused, not new example-specific answers.
-  const refs=fact.hits.map(h=>({id:h.id,kind:h.kind,label:h.kind==='quran'?`Quran ${h.surah}:${h.number}`:`${h.title} · App edition ${h.number}`,
-   verified:true,basis:'reviewed-fact',source:h}));
+  const refs=fact.hits.map(h=>({id:h.id,kind:h.kind,label:h.kind==='quran'?`Quran ${h.surah}:${h.number}`:h.kind==='tafsir'?`Tafseer Ibn Kathir · ${h.surah}:${h.ayahs.join(',')} · ${h.edition} · part ${h.part}`:`${h.title} · App edition ${h.number}`,
+   verified:true,basis:'reviewed-fact',contentType:h.contentType||(h.kind==='story'?'editorial-retelling':'source-text'),...(h.reviewedQuote?{quote:h.reviewedQuote}:{}),source:h}));
   return {status:'answered',answerMode:'conversation-v1',language,
    statements:[{text,kind:'answer',sourceIds:refs.map(r=>r.id)}],references:refs,notices:[],
    answer:{text,reference:refs.map(r=>r.label).join('\n')},hits:fact.hits,route:'reviewed'};

@@ -15,9 +15,10 @@ test('generic last name, another prophet, qualifiers and negation cannot become 
  for(const q of ['last name kya hai','last naam kya hai','aakhri nabi ki biwi ka naam kya tha',
  'aakhri nabi nahi kaun tha','आखिरी नबी नहीं कौन था','آخری نبی نہیں کون تھا'])assert.equal(quickIntent(q,data),null,q);
 });
-test('Hindi and Urdu Fajr questions resolve while missed prayers and other prayers do not',()=>{
+test('Hindi and Urdu named prayers resolve correctly; missed prayer conditions do not',()=>{
  for(const q of ['फज्र में कितनी रकात है','फ़ज्र की कितनी रकातें हैं','فجر میں کتنی رکعتیں ہیں'])assert.equal(quickIntent(q,data),'fajr_rakat',q);
- for(const q of ['फज्र में कितनी कजा रकात हैं','फज्र की सुन्नत नहीं पढ़ी','عصر میں کتنی رکعتیں ہیں'])assert.equal(quickIntent(q,data),null,q);
+ assert.equal(quickIntent('عصر میں کتنی رکعتیں ہیں',data),'asr_rakat');
+ for(const q of ['फज्र में कितनी कजा रकात हैं','फज्र की सुन्नत नहीं पढ़ी','عصر کی قضا میں کتنی رکعتیں ہیں'])assert.equal(quickIntent(q,data),null,q);
 });
 test('selection outage returns clearly unverified source suggestions with canonical text only',async()=>{
  let calls=0;const source={id:'hadith:test:1',kind:'hadith',book:'bukhari',number:1,title:'Test',en:'He placed the right hand over the left forearm during prayer.',ur:'',ar:''};

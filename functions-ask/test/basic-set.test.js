@@ -23,7 +23,7 @@ test('synonyms, small spelling mistakes and changed word order work without coll
 });
 test('additional conditions, negation, different entities and unknown topics require library search',()=>{
  for(const q of ['fajr ki sunnat chhoot gayi to kya karein','fajr ki farz nahi padhi kitni rakaat qaza karein',
-  'isha me kitni rakate hai','musa ki biwi ka naam','ibrahim ki biwi ki dua ka naam',
+  'isha safar me kitni rakate hai','musa ki biwi ka naam','ibrahim ki biwi ki dua ka naam',
   'quran kis zaban mein nazil nahi hua','parents ke saath business kaise karein','safar mein fajr kitni rakaat',
   'fajr mein 8 farz rakate hoti hain kya','salam ka jawab toilet mein kaise dein'])assert.equal(quickIntent(q,data),null,q);
 });

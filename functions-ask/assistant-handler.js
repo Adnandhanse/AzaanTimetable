@@ -8,7 +8,7 @@ const {planSearch}=require('./search-planner');
 const {geminiJson}=require('./gemini-client');
 const {optionalCache}=require('./shared-answer-cache');
 const {cleanDebugHistory}=require('./debug-trace');
-const VERSION='conversation-v2.0-planned-library';
+const VERSION='conversation-v2.1-reviewed-retrieval';
 
 function cacheKey({uid,question,language,model,version}){
  return createHash('sha256').update(JSON.stringify([VERSION,uid,question.normalize('NFKC').trim().replace(/\s+/g,' '),language,model,version])).digest('hex');
