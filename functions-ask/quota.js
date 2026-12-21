@@ -1,7 +1,7 @@
 'use strict';
 const {createHash}=require('node:crypto');
 async function reserveQuota({db,uid,now=Date.now(),userLimit=10,globalLimit=250,providerCalls=1,timestamp,limited}) {
-  if(![1,2].includes(providerCalls))throw Error('invalid-provider-budget');
+  if(![1,2,3].includes(providerCalls))throw Error('invalid-provider-budget');
   const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now)), hash=createHash('sha256').update(uid).digest('hex');
   const user=db.collection('_askAiUsage').doc(`${date}-success-v2-${hash}`), global=db.collection('_askAiUsage').doc(`${date}-global`);
   const usage=await db.runTransaction(async tx=>{

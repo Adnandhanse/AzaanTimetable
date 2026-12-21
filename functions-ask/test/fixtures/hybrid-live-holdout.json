@@ -1,0 +1,22 @@
+[
+ {"id":"U01","kind":"hadith","question":"Hadees ke mutabiq ruku se uthne par kya padhna chahiye?","expected":["hadith:bukhari:789","hadith:bukhari:799","hadith:bukhari:804"],"signal":"sami|sami'a|rabbana|hamd"},
+ {"id":"U02","kind":"quran","question":"Quran me Allah ne apne bandon ke kareeb hone aur dua sunne ke baare me kya kaha hai?","expected":["quran:2:186"],"signal":"qareeb|kareeb|nazdeek|near"},
+ {"id":"U03","kind":"quran","question":"Quran ke mutabiq agar qarzdaar mushkil mein ho to uske saath kya karna chahiye?","expected":["quran:2:280"],"signal":"mohlat|muhlat|waqt|intezar|delay|respite"},
+ {"id":"U04","kind":"quran","question":"Quran mein ghaib ka ilm kis ke paas bataya gaya hai?","expected":["quran:27:65","quran:6:59"],"signal":"allah"},
+ {"id":"U05","kind":"quran","question":"Jab musibat aa jaye to Quran mein kya kehne ki talqeen hai?","expected":["quran:2:156"],"signal":"inna|innā|raji|raaj|raaji|laut|return"},
+ {"id":"U06","kind":"quran","question":"What does the Quran say about being mindful of Allah to the best of one's ability?","expected":["quran:64:16"],"signal":"ability|able|can|possible|capacity"},
+ {"id":"U07","kind":"quran","question":"कुरआन में इंसान को उसकी कोशिश का फल मिलने के बारे में क्या कहा गया है?","expected":["quran:53:39","quran:53:40","quran:53:41"],"signal":"प्रयास|कोशिश|मेहनत|कर्म|कमाई"},
+ {"id":"U08","kind":"quran","question":"قرآن میں معاف کرنا اور درگزر کرنے کے بارے میں کیا تعلیم ہے؟","expected":["quran:24:22","quran:42:40","quran:3:134"],"signal":"معاف|درگزر|بخش|رحم"},
+ {"id":"U09","kind":"quran","question":"What two things does the Quran tell believers to seek help through?","expected":["quran:2:45","quran:2:153"],"signal":"(?=.*patience)(?=.*prayer)"},
+ {"id":"U10","kind":"quran","question":"Quran mein kaunsi namaz ki tilawat ko mashhood kaha gaya hai?","expected":["quran:17:78"],"signal":"fajr|subah|dawn"},
+ {"id":"U11","kind":"hadith","question":"Hadees mein raste se takleef dene wali cheez hataana iman ka hissa hai kya?","expected":["hadith:nasai:5005"],"signal":"rasta|raasta|road|path|hata"},
+ {"id":"U12","kind":"hadith","question":"Hadees ke mutabiq jab imam Ameen kahe to namazi ko kya karna chahiye?","expected":["hadith:bukhari:780","hadith:bukhari:782","hadith:bukhari:6402"],"signal":"ameen|amin|aameen|amen"},
+ {"id":"U13","kind":"hadith","question":"Safar mein namaz qasr karne ka zikr sahih hadees mein kis tarah hai?","expected":["hadith:bukhari:1080","hadith:bukhari:4297","hadith:bukhari:4299","hadith:bukhari:1089"],"signal":"qasr|kam|chhot|mukhtasar|short"},
+ {"id":"U14","kind":"hadith","question":"What does hadith say if someone merely doubts they passed wind during prayer?","expected":["hadith:bukhari:137","hadith:bukhari:177"],"signal":"(?=.*(?:hear|sound))(?=.*(?:smell|odor|odour))"},
+ {"id":"U15","kind":"dua","question":"Khana shuru karte waqt ki dua aur agar bhool jayein toh kya kehna hai?","expected":["dua:69:178"],"signal":"bismill|bismil|bismi"},
+ {"id":"U16","kind":"dua","question":"سفر شروع کرنے کی دعا میں سواری کے متعلق کیا کہا جاتا ہے؟","expected":["dua:96:207"],"signal":"سوار|مسخر|قابو|پاک"},
+ {"id":"U17","kind":"story","question":"Nuh alaihis salam apni qaum ke darmiyan kitni muddat rahe?","expected":["story:nuh:nuh_lambi_muddat","quran:29:14"],"signal":"950|nine hundred and fifty|nau sau pachaas|nau so pachas|no sau pachas"},
+ {"id":"U18","kind":"story","question":"Ibrahim AS ne dil ka itminan hasil karne ke liye Allah se kya dikhane ko kaha tha?","expected":["story:ibrahim:ibrahim_dil_ka_itminan","quran:2:260"],"signal":"murda|murdon|dead|zinda|revive"},
+ {"id":"U19","kind":"tafsir","question":"What does Tafseer Ibn Kathir explain about Quran 93:3?","expected":["tafsir:93:3"],"signal":"forsaken|abandoned|deserted|left|hates|hate"},
+ {"id":"U20","kind":"quran","question":"Hazrat Luqman ne apne bete ko shirk ke baare me Quran mein kya naseehat di?","expected":["quran:31:13"],"signal":"shirk|saajhi|shareek|partner"}
+]

@@ -1,0 +1,875 @@
+{
+  "originalRun": "50566489237",
+  "revision": "650664b4cf78bc2a3378bfa2f4d1042d56476a24",
+  "cases": [
+    {
+      "number": 1,
+      "question": "aap saws ki aakhri biwi ka kya naam tha ?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "last wife of muhammad",
+              "final wife of the prophet",
+              "muhammad s last spouse",
+              "final spouse of prophet muhammad"
+            ],
+            [
+              "umm salama",
+              "hind bint abi umayya",
+              "umm salamah",
+              "umm al mu minin hind"
+            ],
+            [
+              "prophet muhammad",
+              "nabi muhammad",
+              "peace be upon him",
+              "صلی الله علیه وسلم"
+            ]
+          ],
+          "boost": [
+            "prophet muhammad",
+            "umm salama",
+            "final wife",
+            "last marriage",
+            "hind bint abi umayya"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "tafsir:ar:33:28:13"
+      ]
+    },
+    {
+      "number": 2,
+      "question": "zohar ki namaz me kitni rakate hoti hai ?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "tahajjud",
+              "qiyam al layl",
+              "night prayer",
+              "صلاة اللیل",
+              "قیام اللیل"
+            ],
+            [
+              "rak ah",
+              "rak ah s",
+              "unit s of prayer",
+              "رکعة",
+              "رکعات"
+            ],
+            [
+              "how many",
+              "number of",
+              "kitni",
+              "क तन",
+              "کتنی"
+            ]
+          ],
+          "boost": [
+            "mandatory",
+            "recommended",
+            "voluntary",
+            "sunnah",
+            "obligatory"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "hadith:bukhari:1089",
+        "hadith:muslim:1699"
+      ]
+    },
+    {
+      "number": 3,
+      "question": "nabi kareem ki kitni biwiyan thi",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "wives",
+              "spouses",
+              "marriages",
+              "زوجات",
+              "زوجه"
+            ],
+            [
+              "prophet muhammad",
+              "muhammad",
+              "nabi kareem",
+              "نبی کریم",
+              "نبی محمد"
+            ]
+          ],
+          "boost": [
+            "how many wives",
+            "count of wives",
+            "number of spouses",
+            "عدد الزوجات",
+            "क तन ब व य"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "tafsir:ar:33:28:5",
+        "tafsir:ar:33:28:12",
+        "hadith:nasai:3197"
+      ]
+    },
+    {
+      "number": 4,
+      "question": "fajr ki farz namaz mein kitni rakaat hoti hain?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "fajr",
+              "subh",
+              "dawn prayer",
+              "صلاة الفجر",
+              "سبحة الفجر"
+            ],
+            [
+              "farz",
+              "obligatory",
+              "wajib",
+              "فرض",
+              "فرضی"
+            ],
+            [
+              "namaz",
+              "prayer",
+              "صلاة",
+              "نماز"
+            ],
+            [
+              "rak ah",
+              "rakaat",
+              "unit",
+              "رکعة"
+            ]
+          ],
+          "boost": [
+            "two rak ahs",
+            "mandatory two units",
+            "fajr farz rakaat count",
+            "صلاة الفجر فرض عدد الرکعات",
+            "fajr prayer obligatory rak ah number"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "hadith:bukhari:663"
+      ]
+    },
+    {
+      "number": 5,
+      "question": "wazu karne ka tarika quran me kya bataya gaya hai?",
+      "plan": [],
+      "expectedSourceIds": [
+        "quran:5:6"
+      ]
+    },
+    {
+      "number": 6,
+      "question": "kisi ki peeth piche burai karna quran me kaisa hai?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "backbiting",
+              "slander",
+              "defamation",
+              "speaking ill of someone",
+              "malicious gossip"
+            ],
+            [
+              "qur an",
+              "quranic verses",
+              "islamic scripture"
+            ]
+          ],
+          "boost": [
+            "غیبة",
+            "بغیبة",
+            "پشت پیچھے برا بولا جانا",
+            "پشت پیچھے برائی"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:49:12"
+      ]
+    },
+    {
+      "number": 7,
+      "question": "maa baap se kis tarah pesh aana chahiye quran ke mutabiq?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "parents",
+              "father",
+              "mother",
+              "parents rights",
+              "family elders"
+            ],
+            [
+              "respect",
+              "kindness",
+              "good conduct",
+              "obedience",
+              "honor"
+            ],
+            [
+              "qur an",
+              "surah al isra",
+              "surah luqman",
+              "آیت 23",
+              "آیت 14"
+            ]
+          ],
+          "boost": [
+            "qur an verses on parents",
+            "islamic etiquette toward parents",
+            "respect for mother and father",
+            "parents rights in islam"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:17:23",
+        "quran:17:24",
+        "quran:31:14",
+        "quran:4:36"
+      ]
+    },
+    {
+      "number": 8,
+      "question": "ramzan me roza rakhna quran ke mutabiq kyun zaroori hai?",
+      "plan": [],
+      "expectedSourceIds": [
+        "quran:2:183",
+        "quran:2:185"
+      ]
+    },
+    {
+      "number": 9,
+      "question": "bimar ya safar me roza na rakhne par kya hukm hai?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "illness",
+              "sick",
+              "disease",
+              "bimar",
+              "marz"
+            ],
+            [
+              "fasting exemption",
+              "exempt from fast",
+              "not keep fast",
+              "roza na rakhna",
+              "صوم"
+            ],
+            [
+              "obligation",
+              "duty",
+              "hukum",
+              "حکم",
+              "ruling"
+            ]
+          ],
+          "boost": [
+            "fasting while ill",
+            "sick person exemption from ramadan",
+            "قواعد الصوم للمرضی"
+          ]
+        },
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "travel",
+              "journey",
+              "safar",
+              "سفر",
+              "رحلة"
+            ],
+            [
+              "fasting exemption",
+              "not keep fast",
+              "roza na rakhna",
+              "صوم",
+              "إفطار"
+            ],
+            [
+              "obligation",
+              "duty",
+              "hukum",
+              "حکم",
+              "ruling"
+            ]
+          ],
+          "boost": [
+            "fasting while traveling",
+            "travel exemption ramadan",
+            "قواعد الصوم للمسافر"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:2:184",
+        "quran:2:185"
+      ]
+    },
+    {
+      "number": 10,
+      "question": "What did the Prophet compare the five daily prayers to?",
+      "plan": [
+        {
+          "kind": "quran",
+          "groups": [
+            [
+              "prayer",
+              "salat",
+              "صلاة",
+              "نماز"
+            ],
+            [
+              "compare",
+              "like",
+              "as",
+              "مثل",
+              "کی طرح"
+            ],
+            [
+              "river",
+              "water",
+              "stream",
+              "نهر",
+              "آب"
+            ],
+            [
+              "light",
+              "illumination",
+              "نور",
+              "روشنی"
+            ]
+          ],
+          "boost": []
+        }
+      ],
+      "expectedSourceIds": [
+        "hadith:bukhari:528",
+        "hadith:muslim:1523",
+        "hadith:muslim:1522"
+      ]
+    },
+    {
+      "number": 11,
+      "question": "gussa aane par asli taqatwar insan kaun hai hadees ke mutabiq?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "strong",
+              "powerful",
+              "mighty",
+              "قوی",
+              "تاکتوار"
+            ],
+            [
+              "anger",
+              "gussa",
+              "wrath",
+              "غضب",
+              "غصہ"
+            ],
+            [
+              "person",
+              "human",
+              "individual",
+              "انسان",
+              "شخص"
+            ],
+            [
+              "hadith",
+              "prophetic tradition",
+              "narration",
+              "حدیث"
+            ]
+          ],
+          "boost": [
+            "who is strongest when angry",
+            "قوة فی الغضب"
+          ]
+        },
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "control",
+              "restrain",
+              "suppress",
+              "کابو",
+              "قابو"
+            ],
+            [
+              "anger",
+              "gussa",
+              "غضب",
+              "غصہ"
+            ],
+            [
+              "strength",
+              "power",
+              "might",
+              "قوة",
+              "طاقت"
+            ],
+            [
+              "hadith",
+              "prophetic saying",
+              "نبی کا قول"
+            ]
+          ],
+          "boost": [
+            "who is truly powerful in anger",
+            "صاحب صبر"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "hadith:bukhari:6114",
+        "hadith:muslim:6643"
+      ]
+    },
+    {
+      "number": 12,
+      "question": "ghar se nikalte waqt konsi dua padhi jati hai?",
+      "plan": [
+        {
+          "kind": "dua",
+          "groups": [
+            [
+              "dua when leaving home",
+              "supplication for exiting house",
+              "prayer before stepping out",
+              "leaving house dua",
+              "dua for departure"
+            ],
+            [
+              "دعاء خروج من المنزل",
+              "دعاء الخروج",
+              "دعاء عند الخروج"
+            ],
+            [
+              "home departure",
+              "leaving house",
+              "going out",
+              "exiting home"
+            ]
+          ],
+          "boost": [
+            "most authentic",
+            "commonly recited",
+            "short text",
+            "includes arabic and translation"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "dua:10:16",
+        "dua:10:17"
+      ]
+    },
+    {
+      "number": 13,
+      "question": "sone se pehle ki dua aur uska matlab batao",
+      "plan": [
+        {
+          "kind": "dua",
+          "groups": [
+            [
+              "sleep before",
+              "before sleeping",
+              "before sleep",
+              "at night",
+              "before bedtime"
+            ],
+            [
+              "supplication",
+              "dua",
+              "prayer",
+              "invocation",
+              "ask allah"
+            ],
+            [
+              "meaning",
+              "translation",
+              "explanation",
+              "interpretation",
+              "tafsir of dua"
+            ]
+          ],
+          "boost": [
+            "sleep dua",
+            "night supplication",
+            "dua before sleep meaning",
+            "arabic text of bedtime dua",
+            "urdu translation bedtime dua"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "dua:28:105",
+        "dua:28:102"
+      ]
+    },
+    {
+      "number": 14,
+      "question": "Tafseer Ibn Kathir 2:255 mein Allah ke baare mein kya samjhaya gaya hai?",
+      "plan": [],
+      "expectedSourceIds": [
+        "tafsir:en:2:255:1",
+        "tafsir:en:2:255:2",
+        "tafsir:en:2:255:3"
+      ]
+    },
+    {
+      "number": 15,
+      "question": "Yusuf alaihis salam ne jail mein do qaidi ko kya dawat di?",
+      "plan": [
+        {
+          "kind": "story",
+          "groups": [
+            [
+              "yusuf",
+              "joseph",
+              "prophet yusuf",
+              "prophet joseph",
+              "یوسف"
+            ],
+            [
+              "prisoners",
+              "two prisoners",
+              "two inmates",
+              "قیدی",
+              "سجین"
+            ],
+            [
+              "invitation",
+              "offered a meal",
+              "gave food",
+              "dined together",
+              "دعوت"
+            ]
+          ],
+          "boost": [
+            "yusuf and the prisoners",
+            "joseph s invitation in jail",
+            "story of yusuf s hospitality"
+          ]
+        },
+        {
+          "kind": "tafsir",
+          "groups": [
+            [
+              "yusuf",
+              "prophet yusuf",
+              "یوسف"
+            ],
+            [
+              "prisoners",
+              "two prisoners",
+              "قیدی",
+              "سجین"
+            ],
+            [
+              "invitation",
+              "دعوت",
+              "طعام",
+              "عشاء"
+            ]
+          ],
+          "boost": [
+            "tafsir ibn kathir yusuf prison",
+            "exegesis on yusuf and the prisoners"
+          ]
+        },
+        {
+          "kind": "hadith",
+          "groups": [
+            [
+              "yusuf",
+              "prophet yusuf",
+              "یوسف"
+            ],
+            [
+              "prisoners",
+              "قیدی",
+              "سجین"
+            ],
+            [
+              "invitation",
+              "دعوت",
+              "طعام"
+            ]
+          ],
+          "boost": [
+            "hadith on yusuf in prison",
+            "narration of yusuf s kindness to prisoners"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "story:yusuf:yusuf_qaid_mein_dawat",
+        "quran:12:39",
+        "quran:12:40"
+      ]
+    },
+    {
+      "number": 16,
+      "question": "Yunus alaihis salam ne andhere mein kya dua mangi thi?",
+      "plan": [],
+      "expectedSourceIds": [
+        "quran:21:87"
+      ]
+    },
+    {
+      "number": 17,
+      "question": "Nabi Muhammad par sabse pehli wahi mein kya kaha gaya?",
+      "plan": [
+        {
+          "kind": "quran",
+          "groups": [
+            [
+              "first revelation",
+              "initial revelation",
+              "first verses revealed",
+              "first ayah",
+              "first verses of the qur an"
+            ],
+            [
+              "read",
+              "iqra",
+              "اقرأ",
+              "اقرأ transliteration"
+            ],
+            [
+              "surah al alaq",
+              "sura al alaq",
+              "al alaq",
+              "سورة العلق",
+              "سورة العلق arabic"
+            ]
+          ],
+          "boost": [
+            "first revelation",
+            "first verses",
+            "iqra",
+            "surah al alaq",
+            "الوحی الأول"
+          ]
+        },
+        {
+          "kind": "hadith",
+          "groups": [
+            [
+              "first revelation",
+              "initial revelation",
+              "first verses revealed",
+              "first ayah",
+              "first revelation incident"
+            ],
+            [
+              "angel gabriel",
+              "jibril",
+              "جبریل",
+              "angel"
+            ],
+            [
+              "prophet muhammad",
+              "muhammad",
+              "محمد",
+              "nabi muhammad"
+            ]
+          ],
+          "boost": [
+            "first revelation hadith",
+            "angel gabriel first revelation",
+            "nabi muhammad first revelation"
+          ]
+        },
+        {
+          "kind": "tafsir",
+          "groups": [
+            [
+              "first revelation",
+              "initial revelation",
+              "first verses revealed",
+              "first ayah"
+            ],
+            [
+              "al alaq",
+              "سورة العلق",
+              "الوحی الأول"
+            ],
+            [
+              "ibn kathir",
+              "tafsir ibn kathir",
+              "تفسیر ابن کثیر"
+            ]
+          ],
+          "boost": [
+            "first revelation ibn kathir",
+            "surah al alaq tafsir",
+            "الوحی الأول تفسیر"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:96:1",
+        "story:muhammad:muhammad_hira_mein_pehli_wahi"
+      ]
+    },
+    {
+      "number": 18,
+      "question": "Quran mein zakat kin logon ko dene ka zikr hai?",
+      "plan": [
+        {
+          "kind": "all",
+          "groups": [
+            [
+              "zakat",
+              "al zakat",
+              "obligatory charity",
+              "زکاة"
+            ],
+            [
+              "recipients",
+              "beneficiaries",
+              "those who receive",
+              "المستحقون",
+              "مستفیدون"
+            ],
+            [
+              "poor",
+              "needy",
+              "faqir",
+              "مساکین",
+              "محتاجون"
+            ]
+          ],
+          "boost": [
+            "zakat recipients",
+            "quran verses on zakat",
+            "who receives zakat",
+            "those entitled to zakat"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:9:60"
+      ]
+    },
+    {
+      "number": 19,
+      "question": "कुरआन के अनुसार ईमान वालों के आपसी रिश्ते कैसे होने चाहिए?",
+      "plan": [
+        {
+          "kind": "quran",
+          "groups": [
+            [
+              "brotherhood",
+              "brotherly ties",
+              "fraternity",
+              "mu ahhadhah",
+              "اخوة"
+            ],
+            [
+              "kindness",
+              "goodness",
+              "mawaddah",
+              "محبة",
+              "محبت"
+            ],
+            [
+              "forgiveness",
+              "pardon",
+              "afw",
+              "عفو"
+            ]
+          ],
+          "boost": [
+            "relationship between believers",
+            "mutual love among muslims",
+            "unity of the faithful"
+          ]
+        },
+        {
+          "kind": "hadith",
+          "groups": [
+            [
+              "believers as brothers",
+              "muslim brothers",
+              "اخوان فی الدین",
+              "بھائی چارہ"
+            ],
+            [
+              "help one another",
+              "assist each other",
+              "مساعدة بعض",
+              "ایک دوسرے کی مدد"
+            ]
+          ],
+          "boost": [
+            "prophetic guidance on mu ahhadhah",
+            "sunnah of brotherly conduct"
+          ]
+        },
+        {
+          "kind": "tafsir",
+          "groups": [
+            [
+              "interpretation of brotherhood verse",
+              "tafsir of ayat al ikhwah",
+              "تفسیر الأخوة"
+            ],
+            [
+              "social etiquette of believers",
+              "آداب المؤمنین"
+            ]
+          ],
+          "boost": [
+            "ibn kathir on believers relations",
+            "exegesis of mutual kindness"
+          ]
+        }
+      ],
+      "expectedSourceIds": [
+        "quran:49:10"
+      ]
+    },
+    {
+      "number": 20,
+      "question": "قرآن کے مطابق اللہ کسی جان پر اس کی طاقت سے زیادہ بوجھ ڈالتا ہے؟",
+      "plan": [],
+      "expectedSourceIds": [
+        "quran:2:286"
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTo
  fetcher=fetch,timeoutMs=13500,totalTimeoutMs=timeoutMs,now=Date.now,trace,log=(event,fields)=>console.info(event,fields)}){
  if(model!==DEFAULT_MODEL)throw Error('unsupported-groq-model');
  if(!key)throw Object.assign(Error('missing-groq-key'),{failureKind:'provider-auth',status:401});
- const phase=name==='islam_conversation_answer'?'answer':name==='islam_search_plan'?'plan':'check';
+ const phase=name==='islam_conversation_answer'?'answer':name==='islam_search_plan'?'plan':name==='islam_grounding_review'?'review':'check';
  const started=now(),budget=Math.max(1,Math.floor(Math.min(13500,timeoutMs,totalTimeoutMs)));
  const body={model,messages:[{role:'system',content:instructions},{role:'user',content:JSON.stringify(input)}],
   reasoning_effort:'low',include_reasoning:false,
@@ -19,8 +19,14 @@ async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTo
   trace?.record('groq_request',{phase,model,attempt:1,timeoutMs:budget,body});
   const response=await fetcher(ENDPOINT,{method:'POST',signal:AbortSignal.timeout(budget),
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!response.ok)throw Object.assign(Error('groq-unavailable'),{status:response.status,
-   failureKind:[401,403].includes(response.status)?'provider-auth':response.status===429?'quota':'provider'});
+  if(!response.ok){
+   let providerCode=null;
+   try{const errorBody=await response.json(),code=errorBody?.error?.code;
+    if(typeof code==='string'&&/^[a-z0-9_.-]{1,80}$/i.test(code))providerCode=code;
+   }catch{}
+   throw Object.assign(Error('groq-unavailable'),{status:response.status,providerCode,
+    failureKind:[401,403].includes(response.status)?'provider-auth':response.status===429?'quota':'provider'});
+  }
   reading=true;
   const payload=await response.json(),choice=payload.choices?.[0],message=choice?.message;
   const returnedText=typeof message?.content==='string'?message.content:'';
@@ -37,7 +43,7 @@ async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTo
  }catch(error){
   error.failureKind=error.failureKind||(['TimeoutError','AbortError'].includes(error.name)?'timeout':
    error instanceof SyntaxError||reading?'parse':'network');
-  const fields={phase,model,attempt:1,durationMs:now()-started,type:error.name,httpStatus:error.status||null,kind:error.failureKind,retry:false};
+  const fields={phase,model,attempt:1,durationMs:now()-started,type:error.name,httpStatus:error.status||null,kind:error.failureKind,providerCode:error.providerCode||null,retry:false};
   trace?.record('groq_failure',fields);log('groq-request-failed',fields);throw error;
  }
 }

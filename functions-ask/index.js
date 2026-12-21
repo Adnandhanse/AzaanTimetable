@@ -57,14 +57,14 @@ exports.askIslamConnect=onCall({region:'us-central1',secrets:[apiKey],timeoutSec
       }
       let cached;
       const store=()=>cached??=(privateCache({db:getFirestore(),secret:apiKey.value(),timestamp:Timestamp.fromMillis}));
-      const handler=createAssistantHandler({quickData,stats,model:DEFAULT_MODEL,call:groqJson,usePlanner:true,
+      const handler=createAssistantHandler({quickData,stats,model:DEFAULT_MODEL,call:groqJson,usePlanner:true,groundingReview:true,hybrid:true,
         authorizeProvider:()=>{if(data.providerNotice!=='groq-v1'&&debug.kind!=='trace')throw new HttpsError('failed-precondition','Update the app to accept the Groq AI notice.',{supportCode:'AI-PROVIDER-NOTICE'});},
         key:()=>{stage='provider';return apiKey.value();},ram:answers,cache:{get:k=>store().get(k),put:(k,v)=>store().put(k,v)},
         reserve:async (uid,providerCalls)=>{stage='quota';return reserve(uid,providerCalls);},
         documents:async()=>{
           stage='corpus';let timer;
           try{const loaded=await Promise.race([documents(),new Promise((_,reject)=>{
-            timer=setTimeout(()=>reject(Object.assign(Error('corpus-read-timeout'),{failureKind:'corpus'})),8000);
+            timer=setTimeout(()=>reject(Object.assign(Error('corpus-read-timeout'),{failureKind:'corpus'})),10000);
           })]);stage='provider';return loaded;}catch(error){error.failureKind='corpus';throw error;}finally{clearTimeout(timer);}
         }});
       const response=await handler({uid:request.auth.uid,data,trace,fresh:debug.fresh===true});

@@ -1,0 +1,949 @@
+[
+  {
+    "id": 1,
+    "kind": "quran",
+    "question": "What does the Quran say about writing an agreement when borrowing money?",
+    "translation": "recording a debt write it down fixed term debt contract",
+    "expected": [
+      "quran:2:282"
+    ]
+  },
+  {
+    "id": 2,
+    "kind": "quran",
+    "question": "Quran me tol mein beimani karne ke baare me kya kaha hai?",
+    "translation": "give full measure weight cheating when weighing goods",
+    "expected": [
+      "quran:83:1",
+      "quran:83:2",
+      "quran:83:3",
+      "quran:17:35"
+    ]
+  },
+  {
+    "id": 3,
+    "kind": "quran",
+    "question": "Quran ke mutabiq agar koi gunehgar khabar laaye to kya karna chahiye?",
+    "translation": "wicked disobedient person brings news verify information",
+    "expected": [
+      "quran:49:6"
+    ]
+  },
+  {
+    "id": 4,
+    "kind": "quran",
+    "question": "Quran ke hisab se yateem ke saath kaisa sulook karna chahiye?",
+    "translation": "treatment kindness to orphan do not oppress orphan",
+    "expected": [
+      "quran:93:9",
+      "quran:2:83",
+      "quran:4:36"
+    ]
+  },
+  {
+    "id": 5,
+    "kind": "quran",
+    "question": "What does the Quran teach about lowering one's voice?",
+    "translation": "lower voice be moderate in walking speech",
+    "expected": [
+      "quran:31:19"
+    ]
+  },
+  {
+    "id": 6,
+    "kind": "quran",
+    "question": "Kya Quran mein gareeb ko chupke se sadqa dene ka zikr hai?",
+    "translation": "conceal charity privately give to poor",
+    "expected": [
+      "quran:2:271"
+    ]
+  },
+  {
+    "id": 7,
+    "kind": "quran",
+    "question": "What sign does the Quran mention about bees?",
+    "translation": "bee honey drink sign hive",
+    "expected": [
+      "quran:16:68",
+      "quran:16:69"
+    ]
+  },
+  {
+    "id": 8,
+    "kind": "quran",
+    "question": "Quran mein jail ke do qaidi ne khwab kiske samne bataye?",
+    "translation": "two prisoners companions dreams prophet in prison",
+    "expected": [
+      "quran:12:36",
+      "quran:12:37",
+      "quran:12:41"
+    ]
+  },
+  {
+    "id": 9,
+    "kind": "quran",
+    "question": "Paani na mile to Quran ke mutabiq paaki kaise hasil karein?",
+    "translation": "cannot find water purification clean earth prayer",
+    "expected": [
+      "quran:4:43",
+      "quran:5:6"
+    ]
+  },
+  {
+    "id": 10,
+    "kind": "quran",
+    "question": "Does Quran forbid insulting the things people worship?",
+    "translation": "insult those invoke besides Allah worship abuse",
+    "expected": [
+      "quran:6:108"
+    ]
+  },
+  {
+    "id": 11,
+    "kind": "quran",
+    "question": "Quran me ghamand mein logon se munh pherne ka kya hukm hai?",
+    "translation": "turn cheek face away from people arrogance pride",
+    "expected": [
+      "quran:31:18"
+    ]
+  },
+  {
+    "id": 12,
+    "kind": "quran",
+    "question": "قرآن میں دوسروں کے گھر میں داخل ہونے سے پہلے کیا کرنا چاہیے؟",
+    "translation": "enter houses other than your own seek permission greet inhabitants",
+    "expected": [
+      "quran:24:27",
+      "quran:24:28"
+    ]
+  },
+  {
+    "id": 13,
+    "kind": "quran",
+    "question": "कुरआन में खाने पीने में फिजूलखर्ची के बारे में क्या कहा है?",
+    "translation": "eat drink do not waste excess extravagance",
+    "expected": [
+      "quran:7:31"
+    ]
+  },
+  {
+    "id": 14,
+    "kind": "quran",
+    "question": "Quran mein tijarat aur sood mein kya farq bataya gaya hai?",
+    "translation": "trade permitted usury interest forbidden distinction",
+    "expected": [
+      "quran:2:275"
+    ]
+  },
+  {
+    "id": 15,
+    "kind": "quran",
+    "question": "Which mountains are mentioned as symbols of Allah in the Quran?",
+    "translation": "two mountains symbols signs pilgrimage",
+    "expected": [
+      "quran:2:158"
+    ]
+  },
+  {
+    "id": 16,
+    "kind": "quran",
+    "question": "Quran mein kisne kaha mujhe mera Rabb ilm mein badhaye?",
+    "translation": "my lord increase me knowledge supplication",
+    "expected": [
+      "quran:20:114"
+    ]
+  },
+  {
+    "id": 17,
+    "kind": "quran",
+    "question": "قرآن کے مطابق اللہ کی رحمت سے مایوس ہونا چاہیے؟",
+    "translation": "despair not mercy of Allah forgiveness sins",
+    "expected": [
+      "quran:39:53"
+    ]
+  },
+  {
+    "id": 18,
+    "kind": "quran",
+    "question": "Quran mein raat aur din ke badalne mein kis ke liye nishani hai?",
+    "translation": "alternation night day signs people understanding",
+    "expected": [
+      "quran:3:190",
+      "quran:2:164",
+      "quran:10:6"
+    ]
+  },
+  {
+    "id": 19,
+    "kind": "quran",
+    "question": "What does the Quran say about people mocking each other?",
+    "translation": "people ridicule mock each other offensive nicknames",
+    "expected": [
+      "quran:49:11"
+    ]
+  },
+  {
+    "id": 20,
+    "kind": "quran",
+    "question": "कुरआन के अनुसार किसी का हक मारकर माल खाना कैसा है?",
+    "translation": "consume wealth unjustly wrongfully property bribery",
+    "expected": [
+      "quran:2:188",
+      "quran:4:29"
+    ]
+  },
+  {
+    "id": 21,
+    "kind": "quran",
+    "question": "How should one respond to evil according to the Quran?",
+    "translation": "repel evil with better good deed enemy close friend",
+    "expected": [
+      "quran:41:34",
+      "quran:23:96"
+    ]
+  },
+  {
+    "id": 22,
+    "kind": "quran",
+    "question": "Quran ke mutabiq qasam todne ka kaffara kya hai?",
+    "translation": "expiation broken oaths feed poor fasting",
+    "expected": [
+      "quran:5:89"
+    ]
+  },
+  {
+    "id": 23,
+    "kind": "quran",
+    "question": "قرآن میں مقررہ وقت پر نماز کے متعلق کیا کہا گیا ہے؟",
+    "translation": "prayer prescribed at fixed times believers",
+    "expected": [
+      "quran:4:103"
+    ]
+  },
+  {
+    "id": 24,
+    "kind": "quran",
+    "question": "Quran ke mutabiq koi kisi doosre ke gunah ka bojh uthayega?",
+    "translation": "no bearer of burdens bear burden of another sin",
+    "expected": [
+      "quran:6:164",
+      "quran:17:15",
+      "quran:35:18",
+      "quran:39:7",
+      "quran:53:38"
+    ]
+  },
+  {
+    "id": 25,
+    "kind": "quran",
+    "question": "What does the Quran say about the lifespan of worldly life compared with the hereafter?",
+    "translation": "worldly life enjoyment short hereafter better everlasting",
+    "expected": [
+      "quran:4:77",
+      "quran:87:16",
+      "quran:87:17",
+      "quran:29:64"
+    ]
+  },
+  {
+    "id": 26,
+    "kind": "quran",
+    "question": "Quran mein maa ke pait se nikalte waqt insan kya jaanta tha?",
+    "translation": "brought out wombs mothers knowing nothing hearing sight",
+    "expected": [
+      "quran:16:78"
+    ]
+  },
+  {
+    "id": 27,
+    "kind": "quran",
+    "question": "Which directions of facing are mentioned when Allah speaks about righteousness in Quran?",
+    "translation": "righteousness turn faces toward east west",
+    "expected": [
+      "quran:2:177"
+    ]
+  },
+  {
+    "id": 28,
+    "kind": "quran",
+    "question": "Quran kehta hai logon ko religion mein majboor kar sakte hain?",
+    "translation": "no compulsion religion right course error",
+    "expected": [
+      "quran:2:256"
+    ]
+  },
+  {
+    "id": 29,
+    "kind": "quran",
+    "question": "कुरआन में असहाय मुसाफिर को उसका हक देने के बारे में क्या है?",
+    "translation": "give relative needy wayfarer his right",
+    "expected": [
+      "quran:17:26",
+      "quran:30:38"
+    ]
+  },
+  {
+    "id": 30,
+    "kind": "quran",
+    "question": "Why does Quran say people were made into nations and tribes?",
+    "translation": "nations tribes know one another honor righteous",
+    "expected": [
+      "quran:49:13"
+    ]
+  },
+  {
+    "id": 31,
+    "kind": "quran",
+    "question": "Quran me jaddo-jahd ke baad aasani ki kya umeed batayi hai?",
+    "translation": "with hardship ease difficulty relief",
+    "expected": [
+      "quran:94:5",
+      "quran:94:6"
+    ]
+  },
+  {
+    "id": 32,
+    "kind": "quran",
+    "question": "What is the Quranic command about keeping promises and covenants?",
+    "translation": "fulfil covenant promise questioned",
+    "expected": [
+      "quran:17:34",
+      "quran:5:1"
+    ]
+  },
+  {
+    "id": 33,
+    "kind": "quran",
+    "question": "Quran ke mutabiq talaq ke baad bachche ko doodh pilane ki muddat kya hai?",
+    "translation": "mothers suckle breastfeed children two full years divorce",
+    "expected": [
+      "quran:2:233"
+    ]
+  },
+  {
+    "id": 34,
+    "kind": "quran",
+    "question": "Quran mein pathar dil ka example kaise diya gaya hai?",
+    "translation": "hearts hardened like stones rocks water",
+    "expected": [
+      "quran:2:74"
+    ]
+  },
+  {
+    "id": 35,
+    "kind": "quran",
+    "question": "قرآن میں عہد توڑنے والوں کے متعلق کیا ذکر ہے؟",
+    "translation": "break covenant after confirmation sever what joined",
+    "expected": [
+      "quran:2:27",
+      "quran:13:25"
+    ]
+  },
+  {
+    "id": 36,
+    "kind": "quran",
+    "question": "Which Quran verse mentions not despairing of the help of Allah in the story of Jacob?",
+    "translation": "Jacob sons seek Joseph despair relief mercy Allah",
+    "expected": [
+      "quran:12:87"
+    ]
+  },
+  {
+    "id": 37,
+    "kind": "quran",
+    "question": "Quran mein kis nabi ke liye aag ko thanda kiya gaya?",
+    "translation": "prophet fire be cool and safe",
+    "expected": [
+      "quran:21:68",
+      "quran:21:69",
+      "quran:21:70"
+    ]
+  },
+  {
+    "id": 38,
+    "kind": "quran",
+    "question": "What does Quran say about those who hoard gold and silver?",
+    "translation": "hoard gold silver do not spend way punishment",
+    "expected": [
+      "quran:9:34",
+      "quran:9:35"
+    ]
+  },
+  {
+    "id": 39,
+    "kind": "quran",
+    "question": "कुरआन में अंधे और देखने वाले की मिसाल किस तरह है?",
+    "translation": "blind seeing not equal example darkness light",
+    "expected": [
+      "quran:35:19",
+      "quran:13:16",
+      "quran:40:58"
+    ]
+  },
+  {
+    "id": 40,
+    "kind": "quran",
+    "question": "Quran me baarish ke zariye murda zameen zinda hone ka zikr?",
+    "translation": "rain revives dead earth after death vegetation",
+    "expected": [
+      "quran:30:24",
+      "quran:30:50",
+      "quran:35:9",
+      "quran:7:57",
+      "quran:22:5",
+      "quran:41:39",
+      "quran:43:11"
+    ]
+  },
+  {
+    "id": 41,
+    "kind": "quran",
+    "question": "What does the Quran say about asking permission at three private times?",
+    "translation": "permission three times before dawn noon after night prayer",
+    "expected": [
+      "quran:24:58"
+    ]
+  },
+  {
+    "id": 42,
+    "kind": "quran",
+    "question": "Quran mein Hazrat Maryam ke paas rizq kahaan se aata tha?",
+    "translation": "Mary sanctuary provision Zechariah food from Allah",
+    "expected": [
+      "quran:3:37"
+    ]
+  },
+  {
+    "id": 43,
+    "kind": "quran",
+    "question": "What was the sign given to Zechariah that a son would be born, according to Quran?",
+    "translation": "Zechariah sign not speak people three days nights",
+    "expected": [
+      "quran:3:41",
+      "quran:19:10"
+    ]
+  },
+  {
+    "id": 44,
+    "kind": "quran",
+    "question": "Quran mein Bani Israel ko gaye zibh karne par kaisa rang poocha gaya?",
+    "translation": "children Israel cow sacrifice color",
+    "expected": [
+      "quran:2:67",
+      "quran:2:69"
+    ]
+  },
+  {
+    "id": 45,
+    "kind": "quran",
+    "question": "कुरआन में शराब और जुए से बचने के बारे में क्या है?",
+    "translation": "intoxicants gambling avoid abomination",
+    "expected": [
+      "quran:5:90",
+      "quran:5:91",
+      "quran:2:219"
+    ]
+  },
+  {
+    "id": 46,
+    "kind": "quran",
+    "question": "What does Quran say about a kind word and forgiveness compared to charity that hurts?",
+    "translation": "kind speech forgiveness better charity followed injury",
+    "expected": [
+      "quran:2:263"
+    ]
+  },
+  {
+    "id": 47,
+    "kind": "quran",
+    "question": "Quran ke mutabiq musafir aur gareeb ke haq mein kharch kisse karna hai?",
+    "translation": "spend good wealth parents relatives orphans needy traveler",
+    "expected": [
+      "quran:2:215"
+    ]
+  },
+  {
+    "id": 48,
+    "kind": "quran",
+    "question": "Quran mein mitti se insan banaye jane ka zikr kahan hai?",
+    "translation": "create human clay dust origin",
+    "expected": [
+      "quran:15:26",
+      "quran:23:12",
+      "quran:32:7",
+      "quran:38:71",
+      "quran:55:14",
+      "quran:3:59"
+    ]
+  },
+  {
+    "id": 49,
+    "kind": "quran",
+    "question": "قرآن کے مطابق قیامت کے دن ذرہ برابر عمل کا کیا ہوگا؟",
+    "translation": "atom weight good evil deeds see resurrection",
+    "expected": [
+      "quran:99:7",
+      "quran:99:8"
+    ]
+  },
+  {
+    "id": 50,
+    "kind": "quran",
+    "question": "What does Quran teach about a tree with roots firm and branches in the sky?",
+    "translation": "good word good tree firm roots branches sky",
+    "expected": [
+      "quran:14:24",
+      "quran:14:25"
+    ]
+  },
+  {
+    "id": 51,
+    "kind": "hadith",
+    "question": "Hadees ke mutabiq amal ka ajr kis cheez par depend karta hai?",
+    "translation": "reward deeds intentions every person intended",
+    "expected": [
+      "hadith:bukhari:1"
+    ]
+  },
+  {
+    "id": 52,
+    "kind": "hadith",
+    "question": "Which people did the Prophet call the best in connection with learning scripture?",
+    "translation": "best learn Quran teach others",
+    "expected": [
+      "hadith:bukhari:5027"
+    ]
+  },
+  {
+    "id": 53,
+    "kind": "hadith",
+    "question": "हदीस के मुताबिक ईमान वाला अपने भाई के लिए क्या पसंद करे?",
+    "translation": "believes loves brother what loves himself",
+    "expected": [
+      "hadith:tirmidhi:2515"
+    ]
+  },
+  {
+    "id": 54,
+    "kind": "hadith",
+    "question": "Hadees mein zubaan aur haath se dusro ko nuqsan na dene ke baare mein?",
+    "translation": "Muslim avoids harming Muslims tongue hands",
+    "expected": [
+      "hadith:bukhari:10"
+    ]
+  },
+  {
+    "id": 55,
+    "kind": "hadith",
+    "question": "Sahih Muslim ki hadees mein safai ko iman ka kitna hissa kaha?",
+    "translation": "cleanliness purity half faith",
+    "expected": [
+      "hadith:muslim:534"
+    ]
+  },
+  {
+    "id": 56,
+    "kind": "hadith",
+    "question": "Hadith mein khana khate waqt bachche ko kya adab sikhaya gaya?",
+    "translation": "mention name eat right hand nearer dish",
+    "expected": [
+      "hadith:bukhari:5376"
+    ]
+  },
+  {
+    "id": 57,
+    "kind": "hadith",
+    "question": "According to hadith, what are a Muslim's six rights upon another?",
+    "translation": "six rights muslim another greeting invitation sneeze sick funeral",
+    "expected": [
+      "hadith:muslim:5651"
+    ]
+  },
+  {
+    "id": 58,
+    "kind": "hadith",
+    "question": "Hadees mein sharm o haya ka iman se kya rishta hai?",
+    "translation": "modesty haya part branch faith",
+    "expected": [
+      "hadith:bukhari:9"
+    ]
+  },
+  {
+    "id": 59,
+    "kind": "hadith",
+    "question": "What does hadith say about a strong believer compared with a weak one?",
+    "translation": "strong believer better lovable weak believer good everyone",
+    "expected": [
+      "hadith:muslim:6774"
+    ]
+  },
+  {
+    "id": 60,
+    "kind": "hadith",
+    "question": "صحت اور فارغ وقت کے بارے میں حدیث میں کون سی دو نعمتیں ہیں؟",
+    "translation": "two blessings people lose health free time",
+    "expected": [
+      "hadith:bukhari:6412"
+    ]
+  },
+  {
+    "id": 61,
+    "kind": "hadith",
+    "question": "Hadees me is duniya ko momin ke liye kaisi jagah bataya hai?",
+    "translation": "world prison house believer paradise non believer",
+    "expected": [
+      "hadith:muslim:7417"
+    ]
+  },
+  {
+    "id": 62,
+    "kind": "hadith",
+    "question": "Hadith ke mutabiq jo logon par reham nahi karta uska kya anjam?",
+    "translation": "does not show mercy people Allah mercy",
+    "expected": [
+      "hadith:tirmidhi:1922"
+    ]
+  },
+  {
+    "id": 63,
+    "kind": "hadith",
+    "question": "What did the Prophet say about the man who urinated in the mosque?",
+    "translation": "bedouin urinated mosque pour water make things easy",
+    "expected": [
+      "hadith:bukhari:220"
+    ]
+  },
+  {
+    "id": 64,
+    "kind": "hadith",
+    "question": "Can one eat with the left hand according to hadith?",
+    "translation": "do not eat left hand Satan eats left",
+    "expected": [
+      "hadith:muslim:5264"
+    ]
+  },
+  {
+    "id": 65,
+    "kind": "hadith",
+    "question": "Hadees me maa ke bulane par ibadat karte Juraij ka waqia kya tha?",
+    "translation": "Juraij mother calling son hermitage offering prayer",
+    "expected": [
+      "hadith:bukhari:1206"
+    ]
+  },
+  {
+    "id": 66,
+    "kind": "hadith",
+    "question": "Sahih Muslim mein mareez ko milne jane ke baare me qiyamat ki hadees kya hai?",
+    "translation": "on day resurrection son Adam sick did not visit me",
+    "expected": [
+      "hadith:muslim:6556"
+    ]
+  },
+  {
+    "id": 67,
+    "kind": "hadith",
+    "question": "Which report describes the first divine inspiration beginning with true dreams?",
+    "translation": "commencement divine inspiration good dreams seclusion cave",
+    "expected": [
+      "hadith:bukhari:3"
+    ]
+  },
+  {
+    "id": 68,
+    "kind": "hadith",
+    "question": "Hadith mein gareeb logon ne ameer logon ke zyada ajr ke baare mein kya poocha?",
+    "translation": "poor people wealthy higher grades pray fast hajj charity",
+    "expected": [
+      "hadith:bukhari:843"
+    ]
+  },
+  {
+    "id": 69,
+    "kind": "hadith",
+    "question": "What did the Prophet say about saying there is no deity except Allah alone with no partner one hundred times?",
+    "translation": "one hundred times no partner dominion praises reward slaves",
+    "expected": [
+      "hadith:bukhari:3293"
+    ]
+  },
+  {
+    "id": 70,
+    "kind": "hadith",
+    "question": "हदीस में अल्लाह की रहमत पाने के लिए लोगों के साथ कैसा व्यवहार करना चाहिए?",
+    "translation": "mercy people whoever shows no mercy",
+    "expected": [
+      "hadith:tirmidhi:1922"
+    ]
+  },
+  {
+    "id": 71,
+    "kind": "dua",
+    "question": "Ghar ke andar dakhil hote waqt kaunsi dua hai?",
+    "translation": "supplication entering home in name enter leave trust",
+    "expected": [
+      "dua:11:18"
+    ]
+  },
+  {
+    "id": 72,
+    "kind": "dua",
+    "question": "Masjid jate waqt roshni wali dua ka matlab batao.",
+    "translation": "invocation going mosque place light heart tongue ears eyes",
+    "expected": [
+      "dua:12:19"
+    ]
+  },
+  {
+    "id": 73,
+    "kind": "dua",
+    "question": "Masjid se nikalte waqt Allah se kya maangte hain?",
+    "translation": "supplication leaving mosque ask Allah favour",
+    "expected": [
+      "dua:14:21"
+    ]
+  },
+  {
+    "id": 74,
+    "kind": "dua",
+    "question": "What should one say in response to the call to prayer?",
+    "translation": "what to say upon hearing athan repeat caller",
+    "expected": [
+      "dua:15:22"
+    ]
+  },
+  {
+    "id": 75,
+    "kind": "dua",
+    "question": "Bura khwab dekhne par Hisn al-Muslim mein kya hidayat hai?",
+    "translation": "bad dream nightmare seek refuge",
+    "expected": [
+      "dua:31:114"
+    ]
+  },
+  {
+    "id": 76,
+    "kind": "dua",
+    "question": "Witr ki namaz mein Qunut ki dua ka kya mafhoom hai?",
+    "translation": "invocations qunut witr guide pardon",
+    "expected": [
+      "dua:32:116"
+    ]
+  },
+  {
+    "id": 77,
+    "kind": "dua",
+    "question": "Witr ke salam ke baad kya zikr karna chahiye?",
+    "translation": "immediately following witr king holy three times",
+    "expected": [
+      "dua:33:119"
+    ]
+  },
+  {
+    "id": 78,
+    "kind": "dua",
+    "question": "Pareshaani aur gham mein Allah se kaunsi dua karte hain?",
+    "translation": "invocations worry grief depression servant forelock",
+    "expected": [
+      "dua:34:120"
+    ]
+  },
+  {
+    "id": 79,
+    "kind": "dua",
+    "question": "What supplication does the dua collection give for visiting someone sick?",
+    "translation": "invocation visiting sick purification Allah wills",
+    "expected": [
+      "dua:49:147"
+    ]
+  },
+  {
+    "id": 80,
+    "kind": "dua",
+    "question": "بارش ہونے کے بعد کی دعا کیا ہے؟",
+    "translation": "supplication after rain grace mercy",
+    "expected": [
+      "dua:65:173"
+    ]
+  },
+  {
+    "id": 81,
+    "kind": "dua",
+    "question": "Koi apni daulat ka hissa offer kare to usko kya dua dein?",
+    "translation": "invocation someone offers share wealth bless family",
+    "expected": [
+      "dua:90:201"
+    ]
+  },
+  {
+    "id": 82,
+    "kind": "dua",
+    "question": "Musafir jab kisi ko peeche chhodta hai to uski dua kya hai?",
+    "translation": "traveler invocation one leaves behind trust",
+    "expected": [
+      "dua:100:211"
+    ]
+  },
+  {
+    "id": 83,
+    "kind": "dua",
+    "question": "نیند میں ڈر لگے تو کون سی دعا ہے؟",
+    "translation": "afraid sleep lonely depressed seek refuge perfect words",
+    "expected": [
+      "dua:30:113"
+    ]
+  },
+  {
+    "id": 84,
+    "kind": "dua",
+    "question": "Wuzu mukammal karne ke baad ki dua batao.",
+    "translation": "completing ablution bear witness no right worship",
+    "expected": [
+      "dua:9:13"
+    ]
+  },
+  {
+    "id": 85,
+    "kind": "dua",
+    "question": "रात में नींद खुलने पर कौन सा ज़िक्र पढ़ें?",
+    "translation": "invocation stir in night",
+    "expected": [
+      "dua:29:112"
+    ]
+  },
+  {
+    "id": 86,
+    "kind": "story",
+    "question": "Adam (AS) ke do beton ki qurbani ka waqia app ki story ke mutabiq kya tha?",
+    "translation": "Adam two sons offering sacrifice accepted",
+    "expected": [
+      "story:adam:adam_do_beton_ki_qurbani"
+    ]
+  },
+  {
+    "id": 87,
+    "kind": "story",
+    "question": "What lesson about burial is in the story of Adam's sons?",
+    "translation": "Adam sons burial earth crow learn",
+    "expected": [
+      "story:adam:adam_zameen_aur_dafan_ki_seekh"
+    ]
+  },
+  {
+    "id": 88,
+    "kind": "story",
+    "question": "Nuh AS ke bete ne kashti mein aane ki jagah kya socha?",
+    "translation": "Noah son ark mountain refuge flood",
+    "expected": [
+      "story:nuh:nuh_beta_aur_pahad"
+    ]
+  },
+  {
+    "id": 89,
+    "kind": "story",
+    "question": "Hud AS ki qaum par kis tarah ka azaab aaya story mein?",
+    "translation": "Hud people Aad cloud violent wind",
+    "expected": [
+      "story:hud:hud_badal_aur_tez_hawa"
+    ]
+  },
+  {
+    "id": 90,
+    "kind": "story",
+    "question": "Salih AS ki qaum Thamud ne pahaadon mein kya banaya tha?",
+    "translation": "Salih Thamud mountain carved houses",
+    "expected": [
+      "story:salih:salih_thamud_aur_pahari_ghar"
+    ]
+  },
+  {
+    "id": 91,
+    "kind": "story",
+    "question": "Ibrahim AS ne sitara chand aur suraj ko dekh kar kya samjhaya?",
+    "translation": "Abraham star moon sun proof lord setting",
+    "expected": [
+      "story:ibrahim:ibrahim_sitara_chand_aur_suraj"
+    ]
+  },
+  {
+    "id": 92,
+    "kind": "story",
+    "question": "ज़करिया अलैहिस्सलाम के संकेत और तस्बीह के बारे में कहानी क्या बताती है?",
+    "translation": "Zechariah sign remembrance praise speak",
+    "expected": [
+      "story:zakariya:zakariya_nishani_aur_tasbeeh"
+    ]
+  },
+  {
+    "id": 93,
+    "kind": "story",
+    "question": "What does the story say about Yahya's wisdom while he was a child?",
+    "translation": "Yahya John wisdom childhood receive scripture",
+    "expected": [
+      "story:yahya:yahya_bachpan_mein_hikmat"
+    ]
+  },
+  {
+    "id": 94,
+    "kind": "story",
+    "question": "Isa AS ke hawariyon ne aasman se dastarkhwan kyun maanga?",
+    "translation": "Jesus disciples table spread from heaven request",
+    "expected": [
+      "story:isa:isa_aasmani_dastarkhwan_ki_darkhwast"
+    ]
+  },
+  {
+    "id": 95,
+    "kind": "story",
+    "question": "Nabi ﷺ ko pehli wahi ke baad Khadija RA ne kaise tasalli di?",
+    "translation": "Muhammad Khadija reassurance after first revelation",
+    "expected": [
+      "story:muhammad:muhammad_khadija_ki_tasalli"
+    ]
+  },
+  {
+    "id": 96,
+    "kind": "tafsir",
+    "question": "Ibn Kathir ki tafseer mein Surah Fatiha ke pehle ayat ki kya wazahat hai?",
+    "translation": "Tafsir first verse Fatiha exegesis",
+    "expected": [
+      "tafsir:1:1"
+    ]
+  },
+  {
+    "id": 97,
+    "kind": "tafsir",
+    "question": "Tafseer Ibn Kathir 2:255 mein Allah ke sifat kaise samjhate hain?",
+    "translation": "commentary throne verse attributes ever living",
+    "expected": [
+      "tafsir:2:255"
+    ]
+  },
+  {
+    "id": 98,
+    "kind": "tafsir",
+    "question": "इब्न कसीर की तफ़सीर 114:4 में किस चीज से पनाह मांगी जाती है?",
+    "translation": "commentary whisperer withdraws",
+    "expected": [
+      "tafsir:114:4"
+    ]
+  },
+  {
+    "id": 99,
+    "kind": "tafsir",
+    "question": "What is Ibn Kathir's explanation of Quran 103:2?",
+    "translation": "commentary mankind loss time",
+    "expected": [
+      "tafsir:103:2"
+    ]
+  },
+  {
+    "id": 100,
+    "kind": "tafsir",
+    "question": "Tafseer Ibn Kathir 112:1 ki tauheed ke baare mein tafseel batao.",
+    "translation": "commentary oneness of Allah Ikhlas",
+    "expected": [
+      "tafsir:112:1"
+    ]
+  }
+]

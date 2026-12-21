@@ -24,6 +24,9 @@ const words={
 function romanQuestion(text){
  return String(text).normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\p{L}\p{M}\p{N}]+/gu,w=>words[w]||w)
   .replace(/\b(?:aap|ap)\s+(?:saws?|sawas|pbuh)\b|\b(?:nabi|nabee)\s+(?:e\s+)?(?:kareem|karim|paak|pak|akram)\b|\b(?:rasoo?lullah|rasoolallah|rasulallah|rasoo?l\s+ullah|rasoo?l\s+allah|messenger of allah)\b|\b(?:huzoor|huzur)\s+(?:paak|pak|akram)\b/gi,'muhammad nabi')
+  .replace(/\b(?:hamare|humare|hamara|humara|hamari|our)\s+(?:nabi|nabee|prophet)\b|\b(?:nabi|nabee)\s+(?:saws?|sawas|pbuh)\b/gi,'muhammad nabi')
+  .replace(/\b(?:sbse|sab se)\b/gi,'sabse')
+  .replace(/\bkon\b/gi,'kaun')
   .replace(/\b(?:mohammad|mohammed|muhammed|muhamad)\b/gi,'muhammad')
   .replace(/\b(?:sallallahu\s+alaihi\s+wa\s+sallam|saws|sawas|pbuh)\b|ﷺ/gi,' ');
 }

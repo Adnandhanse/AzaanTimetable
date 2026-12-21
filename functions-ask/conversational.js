@@ -7,6 +7,7 @@ const {message,scriptMatches}=require('./assistant-contract');
 const {supportsGrades}=require('./grade-evidence');
 const {focusQuestion}=require('./question-focus');
 const {planSearch,plannedEvidence,mergeEvidence}=require('./search-planner');
+const grounded=require('./grounding-review');
 const SCHEMA={type:'object',additionalProperties:false,required:['status','language','statements','citations','uncertainty'],properties:{
  status:{type:'string',enum:['answered','clarify','insufficient','out_of_scope']},language:{type:'string',enum:['roman','hi','ur','en']},
  statements:{type:'array',items:{type:'object',additionalProperties:false,required:['text','kind','source_ids'],properties:{
@@ -98,7 +99,7 @@ function validateAnswer(raw,{language,index,exact,allowedIds,shownEvidence,trace
  const answer={text:statements.map(s=>s.text).join('\n\n'),reference:refs.map(r=>r.label).join('\n')};
  return {status,answerMode:'conversation-v1',language,statements,references:refs,notices:[...new Set(notices)],answer,hits:refs.map(r=>r.source)};
 }
-async function answerConversation({question,history=[],language,docs,key,model=DEFAULT_MODEL,call=geminiJson,now=Date.now,usePlanner=false,deadlineMs,preparedPlan,trace}){
+async function answerConversation({question,history=[],language,docs,key,model=DEFAULT_MODEL,call=geminiJson,now=Date.now,usePlanner=false,deadlineMs,preparedPlan,trace,groundingReview=false}){
  const started=now(),deadline=deadlineMs??started+19000;
  const {index,evidence:original,exact}=retrieveEvidence(question,history,docs);
  const focus=focusQuestion(question,history);
@@ -124,6 +125,7 @@ async function answerConversation({question,history=[],language,docs,key,model=D
   }
  }
  const isGroq=model===GROQ_MODEL;
+ const review=isGroq&&groundingReview;
  if(isGroq)evidence=compactGroqEvidence(evidence,queryGroups(question,history).flat());
  const sentHistory=isGroq?compactGroqHistory(history):history;
  trace?.record('evidence_selected',{evidence});
@@ -135,9 +137,22 @@ async function answerConversation({question,history=[],language,docs,key,model=D
  if(!evidence.length){trace?.record('answer_fallback',{reason:'no-evidence-retrieved'});return fallback();}
  const remaining=deadline-now();
  if(remaining<500){trace?.record('answer_fallback',{reason:'deadline-exhausted-before-generation',remainingMs:remaining});throw Object.assign(new DOMException('answer-budget-exhausted','TimeoutError'),{failureKind:'timeout'});}
- let raw;try{raw=await call({key,model,schema:SCHEMA,name:'islam_conversation_answer',instructions:PROMPT,
+ let raw;try{raw=await call({key,model,schema:review?grounded.schema:SCHEMA,name:'islam_conversation_answer',instructions:review?grounded.generationPrompt:PROMPT,
   input:{question,focusedQuestion:focus.query,recentConversation:sentHistory,replyLanguage:language,evidence,referencePolicy:'Cite a relevant verified source on each factual answer. If unavailable, explain the limitation.',exactReferenceRequested:exact.requested,exactReferenceFound:exact.requested?!!exact.doc:null},
-  maxTokens:detailed?2200:1600,maxAttempts:1,timeoutMs:Math.min(13500,remaining),totalTimeoutMs:Math.min(13500,remaining)});}catch(error){trace?.record('generation_failed',{kind:error.failureKind||'unknown',status:error.status||null});console.warn('ask-generation-fallback',{kind:error.failureKind||'unknown'});if(error.failureKind||error.name==='TimeoutError'||error.name==='AbortError')throw error;return fallback();}
+  maxTokens:detailed?2200:1600,maxAttempts:1,timeoutMs:Math.min(review?8500:13500,remaining),totalTimeoutMs:Math.min(review?8500:13500,remaining)});}catch(error){trace?.record('generation_failed',{kind:error.failureKind||'unknown',status:error.status||null});console.warn('ask-generation-fallback',{kind:error.failureKind||'unknown'});if(error.failureKind||error.name==='TimeoutError'||error.name==='AbortError')throw error;return fallback();}
+ if(review){
+  // No unreviewed draft can reach the app. Reserve time for independent source
+  // checking; on quota/network/timeout report that failure, not a fake answer.
+  const reviewRemaining=deadline-now();
+  if(reviewRemaining<800)throw Object.assign(new DOMException('review-budget-exhausted','TimeoutError'),{failureKind:'timeout'});
+  const final=await call({key,model,schema:grounded.schema,name:'islam_grounding_review',instructions:grounded.reviewPrompt,
+   input:{question,replyLanguage:language,evidence,draft:raw,exactReferenceRequested:exact.requested},maxTokens:1800,
+   timeoutMs:Math.min(9500,reviewRemaining),totalTimeoutMs:Math.min(9500,reviewRemaining)});
+  trace?.record('grounding_review',{draftStatus:raw?.status,finalStatus:final?.status,finalStatements:final?.statements});
+  // No generated quote is accepted; the server attaches a contiguous source excerpt.
+  raw=grounded.normalizeReviewed(final,evidence,index);
+  if(raw?.status!=='answered'&&raw?.statements?.length===1&&!raw.statements[0].text)return fallback();
+ }
  let result;try{result=validateAnswer(raw,{language,index,exact,allowedIds:new Set(evidence.map(d=>d.id)),shownEvidence:new Map(evidence.map(d=>[d.id,d.text])),trace});}catch(error){trace?.record('generation_validation_failed',{kind:error.failureKind||'parse'});console.warn('ask-generation-invalid',{kind:error.failureKind||'parse'});throw error;}
  console.info('ask-answer-complete',{route:'conversation',durationMs:now()-started,sourceCount:result.references.length,status:result.status,language});
  return result;

@@ -19,19 +19,19 @@ function entry(provider,env={},traceSink){
   }
  });return module.exports.askIslamConnect;
 }
-test('actual callable stays on Groq and answers reported question before quota/database/provider access',async()=>{
+test('actual callable stays on Groq and computes library metadata before quota/database/provider access',async()=>{
  for(const provider of ['gemini','openai','groq']){
   const f=entry(provider);assert.equal(f.options.secrets[0].name,'ASK_GROQ_API_KEY');
-  for(const question of ['aakhri nabi ka kya naam tha','आखिरी नबी का क्या नाम था']){
+  for(const question of ['quran me total kitni surah hai','How many surahs are there in the Quran?']){
    const result=await f.handler({auth:{uid:'test-only'},data:{protocol:2,question,kind:'all'}});
-   assert.match(result.answer.text,/Muhammad|मुहम्मद|मुहम्मद|मुहम्मद/);assert.match(result.answer.reference,/33:40/);
+   assert.match(result.answer.text,/114/);assert.equal(result.route,'metadata');
   }
  }
 });
-test('new conversation protocol resolves reviewed questions before secrets or database access',async()=>{
+test('new conversation protocol computes Quran metadata before secrets or database access',async()=>{
  const f=entry('gemini');
- const r=await f.handler({auth:{uid:'test-only'},data:{protocol:2,question:'फ़ज्र में कितनी रकअत हैं?',kind:'all',history:[]}});
- assert.equal(r.answerMode,'conversation-v1');assert.equal(r.language,'hi');assert.ok(r.answer.text.includes('2'));
+ const r=await f.handler({auth:{uid:'test-only'},data:{protocol:2,question:'कुरान में कितनी सूरह हैं?',kind:'all',history:[]}});
+ assert.equal(r.answerMode,'conversation-v1');assert.equal(r.language,'hi');assert.ok(r.answer.text.includes('114'));assert.equal(r.route,'metadata');
 });
 test('deployment stays on Groq even if a stale provider environment value exists',()=>assert.equal(entry('other').options.secrets[0].name,'ASK_GROQ_API_KEY'));
 
@@ -39,9 +39,9 @@ test('callable permits only its own identity command and server-allowlisted trac
  const logs=[],f=entry('gemini',{ASK_AI_DEBUG_UID:'owner',ASK_AI_DEBUG_UNTIL_MS:String(Date.now()+60000)},logs);
  const ask=(uid,question)=>f.handler({auth:{uid},data:{protocol:2,question,kind:'all',replyLanguage:'roman'}});
  const own=await ask('owner','/debug-id');assert.match(own.answer.text,/Your session UID: owner/);
- const denied=await ask('stranger','/rca Islam ke pillars kya hai?');assert.match(denied.answer.text,/not enabled/);assert.equal(logs.length,0);
- const ordinary=await ask('owner','Islam ke pillars kya hai?');assert.equal(ordinary.status,'answered');assert.equal(logs.length,0);
- const debug=await ask('owner','/rca Islam ke pillars kya hai?');assert.equal(debug.status,'answered');
+ const denied=await ask('stranger','/rca Quran me total kitni surah hai?');assert.match(denied.answer.text,/not enabled/);assert.equal(logs.length,0);
+ const ordinary=await ask('owner','Quran me total kitni surah hai?');assert.equal(ordinary.status,'answered');assert.equal(logs.length,0);
+ const debug=await ask('owner','/rca Quran me total kitni surah hai?');assert.equal(debug.status,'answered');
  assert.equal(debug.traceId,'RCA-0123456789abcdef');assert.match(debug.answer.text,/RCA Trace ID/);
  assert.ok(logs.some(e=>e.stage==='app_request'));assert.ok(logs.some(e=>e.stage==='final_response'));
  assert.equal(logs.some(e=>e.stage==='groq_request'),false);
@@ -51,5 +51,7 @@ test('callable permits only its own identity command and server-allowlisted trac
 });
 test('old APK cannot cause any external Groq request without updated notice',async()=>{
  const f=entry('groq');
- await assert.rejects(f.handler({auth:{uid:'test-only'},data:{protocol:2,question:'What does Quran say about backbiting another person?',kind:'all'}}),e=>e.code==='failed-precondition'&&/accept the Groq/.test(e.message));
+ for(const question of ['What does Quran say about backbiting another person?','aakhri nabi ka kya naam tha']){
+  await assert.rejects(f.handler({auth:{uid:'test-only'},data:{protocol:2,question,kind:'all'}}),e=>e.code==='failed-precondition'&&/accept the Groq/.test(e.message));
+ }
 });

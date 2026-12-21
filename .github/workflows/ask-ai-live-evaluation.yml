@@ -1,15 +1,15 @@
-name: Ask AI - 20 Real Question Evaluation (No Deploy)
+name: Ask AI - Hybrid RAG Quality & Speed (No Deploy)
 on:
-  push:
-    branches: [ai-live-eval-20261219]
-    paths: ['.github/workflows/ask-ai-live-evaluation.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ask-ai-live-provider
+  cancel-in-progress: false
 jobs:
-  live-evaluation:
+  benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,17 +17,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Rebuild from repository app data
-        run: node --max-old-space-size=4096 functions-ask/build_corpus.js
-      - name: Ask 20 real questions using Groq
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install reproducible offline index builder dependencies
+        run: python -m pip install --requirement functions-ask/requirements-hybrid.txt
+      - name: Build index from the current repository app library
+        env:
+          OPENBLAS_NUM_THREADS: '3'
+          OMP_NUM_THREADS: '3'
+        run: |
+          node --max-old-space-size=4096 functions-ask/build_corpus.js
+          python functions-ask/build_hybrid_index.py
+      - name: Backend code and provider-contract tests
+        run: npm --prefix functions-ask test
+      - name: 100-question offline retrieval and latency benchmark
+        run: node --max-old-space-size=4096 functions-ask/check-hybrid-retrieval.js
+      - name: Replay actual prior provider search plans (diagnostic, not live answers)
+        run: node --max-old-space-size=4096 functions-ask/check-hybrid-replay.js
+      - name: Verify production hybrid orchestration against actual corpus
+        run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
+      - name: 23 actual Groq questions (20 holdout plus 3 regressions)
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
-        run: node --max-old-space-size=4096 functions-ask/live-question-evaluation.js
-      - name: Preserve actual answers and diagnostics
+        run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
+      - name: Preserve retrieval, actual answers, references and RCA
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-question-results
-          path: live-question-results.json
+          name: hybrid-ai-evaluation
+          path: |
+            hybrid-offline-results.json
+            hybrid-replay-results.json
+            live-question-results.json
           if-no-files-found: warn
           retention-days: 7

@@ -1,0 +1,229 @@
+'use strict';
+// General library search: no question IDs, fixed answer table, or topic-to-
+// verse mapping. BM25 + local corpus-trained latent semantic similarity.
+// The build index contains existing app data only.
+const fs=require('node:fs'),path=require('node:path'),{gunzipSync}=require('node:zlib');
+const {createHash}=require('node:crypto');
+const {normalize,excerpt}=require('./core');
+const {romanQuestion}=require('./question-language');
+const {exactLookup,queryGroups}=require('./assistant-retrieval');
+const VERSION='ic-hybrid-v2';
+const cache=new WeakMap();
+const kinds=new Set(['quran','hadith','tafsir','story','dua']);
+function stem(w){
+ if(!/^[a-z]+$/.test(w))return w;
+ if(w.length>5&&w.endsWith('ness'))w=w.slice(0,-4);
+ if(w.length>4&&w.endsWith('our'))w=w.slice(0,-3)+'or';
+ if(w.length>6&&w.endsWith('ours'))w=w.slice(0,-4)+'ors';
+ if(w.length>6&&w.endsWith('ly'))w=w.slice(0,-2);
+ if(w.length>4&&w.endsWith('ies'))return w.slice(0,-3)+'y';
+ if(w.length>6&&w.endsWith('ing')||w.length>5&&w.endsWith('ed')){
+  let r=w.slice(0,w.endsWith('ing')?-3:-2);
+  if(r.length>3&&r.at(-1)===r.at(-2)&&!/[lsz]/.test(r.at(-1)))r=r.slice(0,-1);
+  return r;
+ }
+ if(w.length>4&&w.endsWith('s')&&!/(ss|us|is)$/.test(w))return w.slice(0,-1);
+ return w;
+}
+const foldLatin=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bqur[’‘'ʼʾʻ\s-]+an\b/gi,'quran');
+const tokenize=(s,stop)=>normalize(foldLatin(s)).split(' ').filter(w=>w.length>=2&&w.length<=48&&!stop.has(w)&&!/^\p{N}+$/u.test(w)).map(stem);
+function loadHybridIndex(docs,{file=path.join(__dirname,'hybrid-index.bin.gz'),manifest=require('./corpus_manifest.json')}={}){
+ if(cache.has(docs))return cache.get(docs);
+ const raw=gunzipSync(fs.readFileSync(file),{maxOutputLength:160*1024*1024});
+ if(raw.subarray(0,6).toString()!=='ICHS1\0')throw Error('hybrid-index-format');
+ const hsize=raw.readUInt32LE(6);
+ if(hsize<100||hsize>40*1024*1024)throw Error('hybrid-header-size');
+ const h=JSON.parse(raw.toString('utf8',10,10+hsize));
+ const actualIdSha=createHash('sha256').update(docs.map(d=>d.id).join('\n')+'\n').digest('hex');
+ if(h.version!==VERSION||h.corpusSha!==manifest.sha256||h.idSha!==actualIdSha||h.count!==docs.length||h.dim<1||h.dim>128)
+  throw Error('hybrid-index-corpus-mismatch');
+ let offset=10+hsize;
+ const lengthOffset=offset;offset+=h.count*2;
+ const docVectors=new Int8Array(raw.buffer,raw.byteOffset+offset,h.count*h.dim);offset+=h.count*h.dim;
+ const termVectors=new Int8Array(raw.buffer,raw.byteOffset+offset,h.semanticRows*h.dim);offset+=h.semanticRows*h.dim;
+ const scaleOffset=offset;offset+=h.semanticRows*4;
+ if(offset+h.postingsBytes!==raw.length)throw Error('hybrid-index-size');
+ const post=raw.subarray(offset);
+ const byId=new Map(),byKind=new Map();
+ docs.forEach(d=>{if(!kinds.has(d.kind))throw Error('hybrid-source-kind');byId.set(d.id,d);if(!byKind.has(d.kind))byKind.set(d.kind,[]);byKind.get(d.kind).push(d);});
+ const index={docs,byId,byKind,header:h,stop:new Set(h.stop),docVectors,termVectors,
+  docLength:i=>raw.readUInt16LE(lengthOffset+i*2),termScale:i=>raw.readFloatLE(scaleOffset+i*4),post};
+ cache.set(docs,index);return index;
+}
+function readVarint(buf,pos){let n=0,shift=0,b;do{if(pos>=buf.length||shift>28)throw Error('hybrid-posting-corrupt');b=buf[pos++];n+=(b&127)*2**shift;shift+=7;}while(b&128);return [n,pos];}
+function termMeta(index,w){return Object.hasOwn(index.header.terms,w)?index.header.terms[w]:null;}
+function topScores(scores,limit,filter){const hits=[];for(let i=0;i<scores.length;i++)if(scores[i]>0&&filter(i))hits.push([i,scores[i]]);hits.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);return hits.slice(0,limit);}
+function rankTerms(index,query,kind='all',limit=48){
+ const {header:h,stop,docs}=index;
+ const words=[];
+ for(const w of tokenize(query,stop)){
+  if(termMeta(index,w))words.push(w);
+  // Arabic conjunctions/articles are attached to words in the library. A
+  // search written without the clitic still needs to find that passage.
+  if(/^[\u0600-\u06ff]{3,}$/u.test(w)){
+   for(const variant of ['و'+w,'ف'+w,'ال'+w,'وال'+w,'بال'+w])if(termMeta(index,variant))words.push(variant);
+  }
+ }
+ const qfreq=new Map();for(const w of words)qfreq.set(w,(qfreq.get(w)||0)+1);
+ if(!qfreq.size)return {keyword:[],semantic:[],terms:[]};
+ const bm=new Float32Array(h.count),vec=new Float32Array(h.dim);
+ const accepts=i=>kind==='all'||docs[i].kind===kind;
+ // Raw BM25. Each unique word contributes at most once plus a small TF boost.
+ // Do NOT require every query token to appear: natural questions rarely do.
+ for(const [w,tf] of qfreq){
+  const [start,df,row]=termMeta(index,w),weight=1+Math.log(tf);
+  const idf=Math.log(1+(h.count-df+.5)/(df+.5));
+  if(idf>.015){
+   let pos=start,id=0;
+   for(let j=0;j<df;j++){
+    let v;[v,pos]=readVarint(index.post,pos);id+=v;[v,pos]=readVarint(index.post,pos);
+    if(id>=h.count)throw Error('hybrid-doc-id');
+    if(!accepts(id))continue;
+    const norm=.60+.40*index.docLength(id)/Math.max(1,h.avgLength);
+    bm[id]+=weight*idf*v*2.2/(v+1.2*norm);
+   }
+  }
+  if(row>=0){const s=index.termScale(row)*weight;for(let k=0;k<h.dim;k++)vec[k]+=s*index.termVectors[row*h.dim+k];}
+ }
+ const keyword=topScores(bm,limit,accepts);
+ const norm=Math.hypot(...vec);
+ if(!norm)return {keyword,semantic:[],terms:[...qfreq.keys()]};
+ for(let k=0;k<h.dim;k++)vec[k]/=norm;
+ const cos=new Float32Array(h.count);
+ for(let i=0;i<h.count;i++){
+  if(!accepts(i))continue;
+  let sum=0;const off=i*h.dim;for(let k=0;k<h.dim;k++)sum+=vec[k]*index.docVectors[off+k];
+  const sim=sum/127;
+  // Weak correlations alone must not populate a completely irrelevant search.
+  if(sim>.13)cos[i]=sim;
+ }
+ return {keyword,semantic:topScores(cos,limit,accepts),terms:[...qfreq.keys()]};
+}
+function explicitKind(question){
+ // Only constrain an explicit source request. A mere word such as "dua" in
+ // a question about a prophet does not exclude Quran or Hadith.
+ const q=normalize(romanQuestion(question));
+ const taf=/\b(?:tafsir|tafseer|tafsیر|ibn kathir|commentary)\b|تفسیر|तफस/u.test(q);
+ const h=/\b(?:hadith|hadees|hadis|bukhari|sahih(?: al)? muslim|tirmidhi|narration)\b|حدیث|हद/u.test(q);
+ if(/\bhisn(?: al)? muslim\b|حصن مسلم/u.test(q))return 'dua';
+ const c=/\b(?:quran|quraan|kuran|koran|qur an)\b|قرآن|कुरआन/u.test(q);
+ if(taf&&!h)return 'tafsir';if(h&&!c&&!taf)return 'hadith';if(c&&!h&&!taf)return 'quran';
+ return 'all';
+}
+function resolveExact(question,index){
+ const original=exactLookup(question,index),kind=explicitKind(question),q=normalize(foldLatin(romanQuestion(question)));
+ if(kind==='tafsir'&&original.requested&&original.doc?.kind==='quran'){
+  const d=original.doc,docs=(index.byKind.get('tafsir')||[]).filter(x=>x.surah===d.surah&&x.ayahs?.includes(d.number));
+  return {requested:true,doc:docs[0],docs};
+ }
+ if(original.requested)return original;
+ // Named Surah + verse ordinal is ordinary bibliographic lookup. The names
+ // come from the actual app dataset, not from a list of questions or answers.
+ if(!['quran','tafsir'].includes(kind)&&!/(?:^| )surah(?: |$)/.test(q))return original;
+ const match=q.match(/(?:ayat|ayah|verse) (\d{1,3})\b|\b(\d{1,3}) (?:ayat|ayah|verse)\b|\b(first|second|third|pehli|pehla|pehle|dusri|doosri|teesri) (?:ayat|ayah|verse)\b/);
+ if(!match)return original;
+ const ordinal={first:1,pehli:1,pehla:1,pehle:1,second:2,dusri:2,doosri:2,third:3,teesri:3};
+ const verse=Number(match[1]||match[2]||ordinal[match[3]]);
+ const compact=x=>normalize(foldLatin(x)).replace(/^al /,'').replace(/[^a-z]/g,'').replace(/([aeiou])\1+/g,'$1').replace(/h$/,'');
+ const names=[];
+ for(const d of index.byKind.get('quran')||[])if(d.number===1)names.push({surah:d.surah,name:compact(d.title)});
+ const words=q.split(' '),variants=new Set();
+ for(let i=0;i<words.length;i++)for(let n=1;n<=3&&i+n<=words.length;n++)variants.add(compact(words.slice(i,i+n).join(' ')));
+ const found=names.filter(n=>n.name.length>=3&&variants.has(n.name));
+ if(found.length!==1)return original;
+ const surah=found[0].surah;
+ if(kind==='tafsir'){
+  const docs=(index.byKind.get('tafsir')||[]).filter(d=>d.surah===surah&&d.ayahs?.includes(verse));
+  return {requested:true,doc:docs[0],docs};
+ }
+ const id='quran:'+surah+':'+verse;return {requested:true,doc:index.byId.get(id),id};
+}
+function evidenceFor(doc,queryTerms,stop,language){
+ const keys=['en','ur','roman','ar'].filter(k=>typeof doc[k]==='string'&&doc[k].trim());
+ let best=keys[0],bestScore=-Infinity;
+ const terms=new Set(queryTerms);
+ for(const key of keys){
+  const overlap=new Set(tokenize(doc[key],stop));
+  let score=[...terms].filter(t=>overlap.has(t)).length;
+  if(key==='en')score+=.8;
+  if(key==='ur'&&language==='ur')score+=.7;
+  if(key==='roman'&&language==='roman')score+=.7;
+  if(score>bestScore){best=key;bestScore=score;}
+ }
+ const body=doc[best]||'';
+ const max=doc.kind==='tafsir'?1200:doc.kind==='quran'?1600:1200;
+ return {id:doc.id,kind:doc.kind,title:doc.title,chapter:doc.chapter||doc.context||'',surah:doc.surah,number:doc.number,ayahs:doc.ayahs,edition:doc.edition,
+  contentType:doc.contentType||(doc.kind==='story'?'editorial-retelling':'source-text'),grades:doc.grades||[],sources:doc.sources||[],
+  text:excerpt(body,queryTerms.slice(0,25),max),language:best,hybrid:true};
+}
+function fuse(index,queries,kind){
+ const map=new Map(),terms=new Set();
+ for(const spec of queries){
+  const result=rankTerms(index,spec.text,kind);
+  result.terms.forEach(t=>terms.add(t));
+  // Reciprocal rank fusion makes lexical relevance and latent similarity
+  // complementary rather than comparing incompatible raw score scales.
+  for(const [rows,weight] of [[result.keyword,1],[result.semantic,.50]]){
+   for(let r=0;r<rows.length;r++){
+    const [id,score]=rows[r],v=map.get(id)||{id,score:0,lex:0,sem:0};
+    v.score+=spec.weight*weight/(8+r+1);
+    if(rows===result.keyword)v.lex=Math.max(v.lex,score);else v.sem=Math.max(v.sem,score);
+    map.set(id,v);
+   }
+  }
+ }
+ return {ranked:[...map.values()].sort((a,b)=>b.score-a.score||a.id-b.id),terms:[...terms]};
+}
+function searchHybrid({index,question,history=[],plan=[],understood='',language='roman',limit=12}){
+ const exact=resolveExact(question,index);
+ if(exact.requested){
+  return {index,exact,evidence:(exact.docs||[exact.doc]).filter(Boolean).slice(0,limit).map(d=>evidenceFor(d,tokenize(question,index.stop),index.stop,language)),diagnostics:{mode:'exact'}};
+ }
+ const constraint=explicitKind(question);
+ const raw=romanQuestion(question).replace(constraint==='quran'?/\b(?:quran|quraan|kuran|koran)\b/gi:constraint==='hadith'?/\b(?:hadith|hadees|hadis)\b/gi:/$^/,' ');
+ const allFacets=[];
+ // The unconstrained original query is always an independent signal. The
+ // planner cannot erase terms or replace the question with an invented answer.
+ const variantGroups=queryGroups(question,history).filter(g=>!g.some(t=>['quran','hadith','tafsir'].includes(t)));
+ const synonyms=variantGroups.flatMap(g=>g.filter(t=>/^[a-z ]+$/.test(t)).slice(0,7).concat(g.filter(t=>/[\u0600-\u06ff]/u.test(t)).slice(0,3))).slice(0,70);
+ const originalQueries=[{text:raw,weight:1}];
+ if(synonyms.length)originalQueries.push({text:synonyms.join(' '),weight:1.15});
+ if(understood)originalQueries.push({text:understood,weight:1.5});
+ const original=fuse(index,originalQueries,constraint);
+ if(original.ranked.length)allFacets.push({...original,planned:false});
+ for(const f of plan.slice(0,3)){
+  const kind=constraint==='all'?f.kind:constraint;
+  const queries=[];
+  for(const q of f.queries||[])if(typeof q==='string'&&q.trim())queries.push({text:q,weight:1.15});
+  const synonyms=(f.groups||[]).flat();if(synonyms.length)queries.push({text:synonyms.join(' '),weight:.55});
+  if(f.boost?.length)queries.push({text:(f.groups||[]).flat().concat(f.boost).join(' '),weight:.75});
+  if(!queries.length)continue;
+  const found=fuse(index,queries.slice(0,6),kinds.has(kind)?kind:'all');
+  if(found.ranked.length)allFacets.push({...found,planned:true});
+  // A model's suggested collection is a search preference, not a hard
+  // exclusion unless the user explicitly named the collection.
+  if(constraint==='all'&&kind!=='all'&&queries.length){
+   const broad=fuse(index,queries.slice(0,2),'all');
+   if(broad.ranked.length)allFacets.push({...broad,planned:false});
+  }
+ }
+ // Merge independent facets fairly. Keep top documents from the semantic/
+ // lexical planner before the raw query's weak Hinglish lexical matches.
+ const ordered=allFacets.sort((a,b)=>Number(b.planned)-Number(a.planned));
+ const merged=new Map(),bodySeen=new Set(),counts=new Map();
+ for(let r=0;r<30&&merged.size<limit;r++){
+  for(const facet of ordered){
+   const row=facet.ranked[r];if(!row||merged.has(row.id)||merged.size>=limit)continue;
+   const d=index.docs[row.id],body=d.en||d.ur||d.roman||d.ar||'';
+   if(!body.trim()||bodySeen.has(body))continue;
+   if(d.kind==='hadith'&&body.length<450&&/same (?:chain|hadith|meaning|words)|as (?:mentioned|narrated|reported) (?:above|before)/i.test(body))continue;
+   // An LSA-only neighbor can be useful, but weak similarity is not evidence.
+   if(!row.lex&&row.sem<.32)continue;
+   const c=counts.get(d.kind)||0;
+   if(constraint==='all'&&c>=Math.ceil(limit*.8)&&ordered.length>1)continue;
+   merged.set(row.id,evidenceFor(d,facet.terms,index.stop,language));bodySeen.add(body);counts.set(d.kind,c+1);
+  }
+ }
+ return {index,exact,evidence:[...merged.values()],diagnostics:{mode:'hybrid',facets:ordered.length,keywordAndSemantic:true}};
+}
+module.exports={VERSION,loadHybridIndex,searchHybrid,rankTerms,tokenize,stem,explicitKind,resolveExact,evidenceFor};
