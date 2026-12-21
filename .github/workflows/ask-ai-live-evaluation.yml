@@ -9,7 +9,7 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,9 +35,11 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-retrieval.js
       - name: Replay actual prior provider search plans (diagnostic, not live answers)
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-replay.js
+      - name: Replay actual 23-question plans from failed run (diagnostic)
+        run: node --max-old-space-size=4096 functions-ask/check-actual-plan-replay.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
-      - name: 23 actual Groq questions (20 holdout plus 3 regressions)
+      - name: 29 actual Groq questions (23 regressions plus 6 new holdout)
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
@@ -49,6 +51,7 @@ jobs:
           path: |
             hybrid-offline-results.json
             hybrid-replay-results.json
+            actual-plan-replay-results.json
             live-question-results.json
           if-no-files-found: warn
           retention-days: 7

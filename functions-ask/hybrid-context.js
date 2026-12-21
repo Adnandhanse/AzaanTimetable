@@ -4,8 +4,8 @@ const {estimatedTokens}=require('./groq-context');
 // Keep each retrieved facet represented with a context budget. Prefer complete
 // short Quran/dua passages over arbitrary fixed character clipping.
 function packEvidence(evidence,terms=[],maxTokens=2900){
- const reduced=evidence.slice(0,12).map(d=>({id:d.id,kind:d.kind,title:d.title,chapter:d.chapter,
-  contentType:d.contentType,grades:d.grades||[],text:d.text}));
+ const reduced=evidence.slice(0,15).map(d=>({id:d.id,kind:d.kind,title:d.title,chapter:d.chapter,
+  surah:d.surah,number:d.number,ayahs:d.ayahs,edition:d.edition,contentType:d.contentType,grades:d.grades||[],text:d.text}));
  // Long windows are already centered at actual search terms. Shrink in place
  // without repeatedly moving the anchor of earlier excerpts.
  let window=1100;

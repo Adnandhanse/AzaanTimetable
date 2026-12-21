@@ -17,7 +17,7 @@ async function checkProvider({provider='gemini',key,model,check=checkGemini,slee
  for(let attempt=1;attempt<=attempts;attempt++){
   try{
    await check({key,model:model||(provider==='groq'?GROQ_MODEL:provider==='openai'?OPENAI_MODEL:DEFAULT_MODEL),
-     ...(provider==='groq'?{call:groqJson}:provider==='openai'?{call:openaiJson}:{})});
+     ...(provider==='groq'?{call:groqJson,safeSchema:true}:provider==='openai'?{call:openaiJson}:{})});
    log('provider-check-passed',{provider,attempt});
    return;
   }catch(error){

@@ -8,9 +8,9 @@ const fixture=require('./test/fixtures/hybrid-holdout.json');
 const expectedSource=(doc,expected)=>!!doc&&expected.some(ref=>ref===doc.id||(/^tafsir:\d+:\d+$/.test(ref)&&doc.kind==='tafsir'&&doc.surah===Number(ref.split(':')[1])&&doc.ayahs?.includes(Number(ref.split(':')[2]))));
 function percentile(nums,p){const a=[...nums].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.ceil(a.length*p)-1)]||0;}
 function evaluate(index,question,plan,expected){
- const t=performance.now(),r=searchHybrid({index,question,plan,language:languageOf(question),limit:14});
+ const t=performance.now(),r=searchHybrid({index,question,plan,language:languageOf(question),limit:18});
  const terms=plan.flatMap(f=>f.queries||[]).join(' ').toLowerCase().split(/\s+/);
- const sent=packEvidence(r.evidence,terms,2200);
+ const sent=packEvidence(r.evidence,terms,2900);
  return {candidate:r.evidence.some(e=>expectedSource(index.byId.get(e.id),expected)),
   sent:sent.some(e=>expectedSource(index.byId.get(e.id),expected)),ids:sent.map(e=>e.id),ms:Math.round(performance.now()-t)};
 }

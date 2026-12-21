@@ -1,10 +1,10 @@
 'use strict';
 // One constant smoke request; never log API keys, provider bodies or user data.
 const {geminiJson,DEFAULT_MODEL}=require('./gemini-client');
-async function checkGemini({key,model=DEFAULT_MODEL,call=geminiJson}) {
+async function checkGemini({key,model=DEFAULT_MODEL,call=geminiJson,safeSchema=false}) {
  if(!key)throw Error('missing-key');
  const result=await call({key,model,instructions:'Return the JSON object {"ok":true}.',
-  input:{test:'deployment compatibility check'},maxTokens:512,
+  input:{test:'deployment compatibility check'},maxTokens:512,...(safeSchema?{safeSchema:true}:{}),
   schema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok'],additionalProperties:false}});
  if(result?.ok!==true)throw Error('invalid-smoke-output');
 }
