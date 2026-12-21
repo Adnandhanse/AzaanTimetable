@@ -1,0 +1,1046 @@
+{
+  "originalRun": 50786783417,
+  "revision": "ea110255b26c3505ff0b00d2ee11c8c295321754",
+  "questions": [
+    {
+      "id": "U01",
+      "question": "Hadees ke mutabiq ruku se uthne par kya padhna chahiye?",
+      "language": "roman",
+      "expected": [
+        "hadith:bukhari:789",
+        "hadith:bukhari:799",
+        "hadith:bukhari:804"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "According to hadith, what supplication or verse should be recited when rising from ruku (the bowing position) in prayer?",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "hadith recitation after rising from ruku",
+              "what to read when standing up from ruku according to hadith"
+            ],
+            "groups": [
+              [
+                "supplication",
+                "du'a",
+                "invocation"
+              ],
+              [
+                "ruku",
+                "bowing",
+                "bow position"
+              ],
+              [
+                "rise",
+                "standing up",
+                "uthana"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U02",
+      "question": "Quran me Allah ne apne bandon ke kareeb hone aur dua sunne ke baare me kya kaha hai?",
+      "language": "roman",
+      "expected": [
+        "quran:2:186"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks what the Qur'an says regarding Allah's nearness to His servants and His hearing of their supplications.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Allah near to His servants verse Qur'an",
+              "Qur'an verse closeness of Allah to believers"
+            ],
+            "groups": [
+              [
+                "near",
+                "close",
+                "nearby",
+                "proximity"
+              ],
+              [
+                "servants",
+                "believers",
+                "people",
+                "creation"
+              ]
+            ],
+            "boost": []
+          },
+          {
+            "kind": "quran",
+            "queries": [
+              "Qur'an verse Allah hears supplication",
+              "Qur'an verse hearing du'a"
+            ],
+            "groups": [
+              [
+                "hear",
+                "listen",
+                "answer",
+                "respond"
+              ],
+              [
+                "supplication",
+                "du'a",
+                "prayer",
+                "invocation"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U03",
+      "question": "Quran ke mutabiq agar qarzdaar mushkil mein ho to uske saath kya karna chahiye?",
+      "language": "roman",
+      "expected": [
+        "quran:2:280"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "According to the Qur'an, what actions should be taken toward a debtor who is in difficulty?",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Qur'an debtor difficulty what to do",
+              "Qur'an handling of a debtor in hardship"
+            ],
+            "groups": [
+              [
+                "debtor",
+                "borrower",
+                "qarzdaar"
+              ],
+              [
+                "difficulty",
+                "hardship",
+                "mushkil"
+              ],
+              [
+                "what to do",
+                "action",
+                "treatment"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U04",
+      "question": "Quran mein ghaib ka ilm kis ke paas bataya gaya hai?",
+      "language": "roman",
+      "expected": [
+        "quran:27:65",
+        "quran:6:59"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks: In the Quran, whose knowledge of the unseen (ghayb) is mentioned?",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "knowledge of the unseen belongs to Allah Quran",
+              "Allah ghayb ilm Quran verses"
+            ],
+            "groups": [
+              [
+                "unseen",
+                "ghayb",
+                "knowledge",
+                "ilm"
+              ],
+              [
+                "Allah",
+                "God",
+                "the Most High"
+              ],
+              [
+                "Quran",
+                "Koran",
+                "Qur'an"
+              ]
+            ],
+            "boost": [
+              "Allah knowledge of ghaib",
+              "Quran verse ghayb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U05",
+      "question": "Jab musibat aa jaye to Quran mein kya kehne ki talqeen hai?",
+      "language": "roman",
+      "expected": [
+        "quran:2:156"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks what verses or recommended statements in the Quran are to be recited when one faces difficulty or adversity.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Quran verses for seeking refuge during hardship",
+              "Quranic supplications when in trouble"
+            ],
+            "groups": [
+              [
+                "hardship",
+                "difficulty",
+                "adversity",
+                "trouble"
+              ],
+              [
+                "supplication",
+                "dua",
+                "prayer",
+                "seeking refuge"
+              ]
+            ],
+            "boost": []
+          },
+          {
+            "kind": "hadith",
+            "queries": [
+              "Hadith about what to say in times of distress",
+              "Prophetic sayings for hardship"
+            ],
+            "groups": [
+              [
+                "distress",
+                "trouble",
+                "affliction"
+              ],
+              [
+                "say",
+                "recite",
+                "utter",
+                "make dua"
+              ]
+            ],
+            "boost": []
+          },
+          {
+            "kind": "all",
+            "queries": [
+              "Islamic sources recommended words for calamity",
+              "What to say in Quran and Sunnah during calamities"
+            ],
+            "groups": [
+              [
+                "calamity",
+                "misfortune",
+                "crisis"
+              ],
+              [
+                "recommended words",
+                "duas",
+                "verses",
+                "prayers"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U06",
+      "question": "What does the Quran say about being mindful of Allah to the best of one's ability?",
+      "language": "en",
+      "expected": [
+        "quran:64:16"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user wants Quranic references that discuss being mindful of Allah and striving to do so to the fullest ability.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Quran verse mindfulness of Allah with utmost effort",
+              "Quran about remembering Allah and doing it to the best of one's ability"
+            ],
+            "groups": [
+              [
+                "mindful",
+                "mindfulness",
+                "remembrance",
+                "dhikr"
+              ],
+              [
+                "best ability",
+                "utmost effort",
+                "full capacity",
+                "to the best of one's power"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U07",
+      "question": "कुरआन में इंसान को उसकी कोशिश का फल मिलने के बारे में क्या कहा गया है?",
+      "language": "hi",
+      "expected": [
+        "quran:53:39",
+        "quran:53:40",
+        "quran:53:41"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks what the Qur'an says about a person receiving the outcome or reward of his/her effort or striving.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Qur'an verses about reward for effort",
+              "Qur'an verses on receiving the fruit of one's deeds"
+            ],
+            "groups": [
+              [
+                "reward",
+                "blessing",
+                "outcome"
+              ],
+              [
+                "effort",
+                "striving",
+                "endeavor",
+                "hard work"
+              ],
+              [
+                "Qur'an",
+                "Quran",
+                "Koran",
+                "قرآن"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U08",
+      "question": "قرآن میں معاف کرنا اور درگزر کرنے کے بارے میں کیا تعلیم ہے؟",
+      "language": "ur",
+      "expected": [
+        "quran:24:22",
+        "quran:42:40",
+        "quran:3:134"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "What does the Qur'an teach about forgiveness and overlooking (forgiving and letting go of sins)?",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Qur'an verses on forgiveness and overlooking",
+              "Qur'an teaching about maaf karna aur dargazr karna"
+            ],
+            "groups": [
+              [
+                "forgiveness",
+                "maafi",
+                "pardon",
+                "forgive"
+              ],
+              [
+                "overlook",
+                "dar gazar",
+                "let go",
+                "ignore"
+              ]
+            ],
+            "boost": [
+              "Qur'an",
+              "Surah",
+              "ayah"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U09",
+      "question": "What two things does the Quran tell believers to seek help through?",
+      "language": "en",
+      "expected": [
+        "quran:2:45",
+        "quran:2:153"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "Identify the two things that the Quran instructs believers to seek help through.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Quran verse seek help through patience and prayer",
+              "Qur'an ayah ask for aid by patience and salah"
+            ],
+            "groups": [
+              [
+                "patience",
+                "sabr",
+                "steadfastness"
+              ],
+              [
+                "prayer",
+                "salah",
+                "namaz"
+              ]
+            ],
+            "boost": [
+              "Quran",
+              "Ayah",
+              "Surah"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U10",
+      "question": "Quran mein kaunsi namaz ki tilawat ko mashhood kaha gaya hai?",
+      "language": "roman",
+      "expected": [
+        "quran:17:78"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks which specific prayer recitation is described as 'mashhood' in the Quran.",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "Quran reference mashhood prayer recitation",
+              "mashhood mentioned in Quran prayer verses"
+            ],
+            "groups": [
+              [
+                "mashhood",
+                "mentioned",
+                "described"
+              ],
+              [
+                "prayer",
+                "salat",
+                "namaz",
+                "salah"
+              ],
+              [
+                "Quran",
+                "Qur'an",
+                "قرآن"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U11",
+      "question": "Hadees mein raste se takleef dene wali cheez hataana iman ka hissa hai kya?",
+      "language": "roman",
+      "expected": [
+        "hadith:nasai:5005"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks whether removing a harmful object from a road is considered part of faith (iman) according to hadith.",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "removing harmful object from road as part of iman hadith",
+              "hadith on clearing obstacles that cause injury on the way"
+            ],
+            "groups": [
+              [
+                "remove",
+                "clear",
+                "eliminate",
+                "take away"
+              ],
+              [
+                "harmful",
+                "dangerous",
+                "injurious",
+                "obstacle"
+              ],
+              [
+                "faith",
+                "iman",
+                "belief",
+                "piety"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U12",
+      "question": "Hadees ke mutabiq jab imam Ameen kahe to namazi ko kya karna chahiye?",
+      "language": "roman",
+      "expected": [
+        "hadith:bukhari:780",
+        "hadith:bukhari:782",
+        "hadith:bukhari:6402"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "According to hadith, what is the correct action for a worshipper when the Imam says “Ameen” during prayer?",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "Imam says Ameen what should worshipper do hadith",
+              "when Imam says Ameen response of the follower according to hadith"
+            ],
+            "groups": [
+              [
+                "Imam",
+                "prayer leader",
+                "imam"
+              ],
+              [
+                "Ameen",
+                "amen"
+              ],
+              [
+                "response",
+                "action",
+                "what to do",
+                "should do"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U13",
+      "question": "Safar mein namaz qasr karne ka zikr sahih hadees mein kis tarah hai?",
+      "language": "roman",
+      "expected": [
+        "hadith:bukhari:1080",
+        "hadith:bukhari:4297",
+        "hadith:bukhari:4299",
+        "hadith:bukhari:1089"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user wants to know how the shortening of the prayer (qasr) during travel is mentioned in authentic hadith literature.",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "shortening prayer during travel authentic hadith",
+              "qasr namaz safar sahih hadith reference"
+            ],
+            "groups": [
+              [
+                "qasar",
+                "qasr",
+                "shortening",
+                "travel prayer"
+              ],
+              [
+                "sahih",
+                "authentic",
+                "reliable",
+                "sound"
+              ],
+              [
+                "hadith",
+                "narration",
+                "prophetic tradition"
+              ]
+            ],
+            "boost": [
+              "Qur'an",
+              "Sahih Bukhari",
+              "Sahih Muslim"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U14",
+      "question": "What does hadith say if someone merely doubts they passed wind during prayer?",
+      "language": "en",
+      "expected": [
+        "hadith:bukhari:137",
+        "hadith:bukhari:177"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks for hadith that address the situation where a person only suspects that they may have passed wind (break of wudu) during the prayer.",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "hadith doubt passing wind during prayer",
+              "hadith on suspicion of flatulence in salah"
+            ],
+            "groups": [
+              [
+                "ghas",
+                "wind",
+                "flatulence",
+                "breaking wudu"
+              ],
+              [
+                "doubt",
+                "suspect",
+                "uncertainty",
+                "question"
+              ],
+              [
+                "prayer",
+                "salah",
+                "namaz",
+                "salat"
+              ]
+            ],
+            "boost": [
+              "hadith",
+              "sahih",
+              "bukhari"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U15",
+      "question": "Khana shuru karte waqt ki dua aur agar bhool jayein toh kya kehna hai?",
+      "language": "roman",
+      "expected": [
+        "dua:69:178"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks for the supplication (dua) to recite when starting to eat and what to say if they forget it.",
+        "facets": [
+          {
+            "kind": "dua",
+            "queries": [
+              "dua before eating",
+              "supplication when beginning a meal"
+            ],
+            "groups": [
+              [
+                "dua",
+                "supplication",
+                "invocation",
+                "prayer"
+              ],
+              [
+                "eating",
+                "meal",
+                "food",
+                "dining"
+              ]
+            ],
+            "boost": [
+              "forgotten",
+              "if missed"
+            ]
+          },
+          {
+            "kind": "dua",
+            "queries": [
+              "what to say if the eating dua is forgotten",
+              "reminder phrase after missing the meal supplication"
+            ],
+            "groups": [
+              [
+                "forgot",
+                "missed",
+                "overlooked",
+                "neglected"
+              ],
+              [
+                "duaa",
+                "dua",
+                "supplication",
+                "invocation"
+              ]
+            ],
+            "boost": [
+              "after forgetting",
+              "correction"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U16",
+      "question": "سفر شروع کرنے کی دعا میں سواری کے متعلق کیا کہا جاتا ہے؟",
+      "language": "ur",
+      "expected": [
+        "dua:96:207"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks for the part of the travel‑starting supplication that mentions the vehicle or mode of transport.",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "travel start supplication vehicle reference",
+              "dua for beginning a journey mention of transport"
+            ],
+            "groups": [
+              [
+                "dua",
+                "supplication",
+                "invocation"
+              ],
+              [
+                "travel",
+                "journey",
+                "safar"
+              ],
+              [
+                "vehicle",
+                "transport",
+                "mount",
+                "riding"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U17",
+      "question": "Nuh alaihis salam apni qaum ke darmiyan kitni muddat rahe?",
+      "language": "roman",
+      "expected": [
+        "story:nuh:nuh_lambi_muddat",
+        "quran:29:14"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "How many years did Prophet Nuh (peace be upon him) spend among his people before the flood?",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "Prophet Noah duration of preaching among his people years",
+              "Nuh alaihis salam muddat qaum darmiyan kitni saal"
+            ],
+            "groups": [
+              [
+                "Prophet Nuh",
+                "Noah",
+                "Nuh"
+              ],
+              [
+                "preaching period",
+                "daur-e-dawah",
+                "duration"
+              ],
+              [
+                "years",
+                "saal",
+                "time span"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U18",
+      "question": "Ibrahim AS ne dil ka itminan hasil karne ke liye Allah se kya dikhane ko kaha tha?",
+      "language": "roman",
+      "expected": [
+        "story:ibrahim:ibrahim_dil_ka_itminan",
+        "quran:2:260"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks what Prophet Ibrahim (AS) requested Allah to show in order to attain peace of heart.",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "Ibrahim asked Allah to show what for heart reassurance",
+              "Prophet Abraham request to Allah for peace of heart what did he ask to be shown"
+            ],
+            "groups": [
+              [
+                "Ibrahim",
+                "Prophet Ibrahim",
+                "Abraham",
+                "آبراہیم"
+              ],
+              [
+                "heart reassurance",
+                "peace of heart",
+                "itminan al‑qalb",
+                "دل کا اطمینان"
+              ],
+              [
+                "request",
+                "asked",
+                "demanded",
+                "kaha"
+              ]
+            ],
+            "boost": []
+          },
+          {
+            "kind": "quran",
+            "queries": [
+              "Quran verse Ibrahim asked Allah to show for heart peace",
+              "Surah Ibrahim heart reassurance request"
+            ],
+            "groups": [
+              [
+                "Quran",
+                "Qur'an",
+                "القرآن"
+              ],
+              [
+                "Ibrahim",
+                "Prophet Ibrahim",
+                "آبراہیم"
+              ],
+              [
+                "heart peace",
+                "itminan al‑qalb",
+                "دل کا اطمینان"
+              ]
+            ],
+            "boost": []
+          },
+          {
+            "kind": "hadith",
+            "queries": [
+              "Hadith Ibrahim request to see what for heart reassurance",
+              "Sahih narration Ibrahim asked Allah to show something for peace of heart"
+            ],
+            "groups": [
+              [
+                "Hadith",
+                "Sahih",
+                "حديث"
+              ],
+              [
+                "Ibrahim",
+                "Prophet Ibrahim",
+                "آبراہیم"
+              ],
+              [
+                "heart reassurance",
+                "itminan al‑qalb",
+                "دل کا اطمینان"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "U19",
+      "question": "What does Tafseer Ibn Kathir explain about Quran 93:3?",
+      "language": "en",
+      "expected": [
+        "tafsir:93:3"
+      ],
+      "plan": {}
+    },
+    {
+      "id": "U20",
+      "question": "Hazrat Luqman ne apne bete ko shirk ke baare me Quran mein kya naseehat di?",
+      "language": "roman",
+      "expected": [
+        "quran:31:13"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks for the advice that Prophet Luqman gave to his son regarding shirk as mentioned in the Quran.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "Luqman advice to his son about shirk Quran",
+              "Quran Luqman son warning shirk"
+            ],
+            "groups": [
+              [
+                "Luqman",
+                "Luqman ibn",
+                "Luḳmān"
+              ],
+              [
+                "shirk",
+                "associating partners with Allah",
+                "polytheism"
+              ],
+              [
+                "son",
+                "bete",
+                "sonship",
+                "offspring"
+              ]
+            ],
+            "boost": [
+              "Quran 31:12-15",
+              "Qur'an verse Luqman son shirk"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1",
+      "question": "hamare nabi kon hai ?",
+      "language": "roman",
+      "expected": [
+        "quran:33:40"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks who is the prophet referred to as \"nabi\" in Islam, specifically identifying Muhammad as the prophet.",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "Prophet Muhammad identity",
+              "Who is the Prophet in Islam"
+            ],
+            "groups": [
+              [
+                "Muhammad",
+                "Mohammad",
+                "محمد"
+              ],
+              [
+                "prophet",
+                "nabi",
+                "nabee",
+                "paigambar"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "R2",
+      "question": "sbse pehle nabi kon the ?",
+      "language": "roman",
+      "expected": [
+        "tafsir:ur:4:163:2"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks: Who was the first prophet in Islam?",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "first prophet in Islam",
+              "who was the first nabi"
+            ],
+            "groups": [
+              [
+                "first",
+                "earliest",
+                "initial"
+              ],
+              [
+                "prophet",
+                "nabi",
+                "messenger",
+                "apostle"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "R3",
+      "question": "nabi saws ko nabuat kab mili ?",
+      "language": "roman",
+      "expected": [
+        "hadith:bukhari:3902",
+        "hadith:bukhari:3851",
+        "story:muhammad:muhammad_hira_mein_pehli_wahi"
+      ],
+      "plan": {
+        "intent": "search",
+        "understood": "When did Prophet Muhammad (peace be upon him) receive prophethood?",
+        "facets": [
+          {
+            "kind": "all",
+            "queries": [
+              "Prophet Muhammad received prophethood year",
+              "Muhammad nabuwat start date"
+            ],
+            "groups": [
+              [
+                "Muhammad",
+                "Prophet",
+                "Nabi"
+              ],
+              [
+                "prophethood",
+                "nabuwat",
+                "revelation",
+                "commission"
+              ],
+              [
+                "year",
+                "date",
+                "age",
+                "time"
+              ]
+            ],
+            "boost": []
+          }
+        ]
+      }
+    }
+  ]
+}

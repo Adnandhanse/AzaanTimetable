@@ -1,0 +1,8 @@
+[
+ {"id":"N01","kind":"quran","question":"Kisi ne mujhe salam kiya to Quran ke mutabiq jawab kaisa dena chahiye?","expected":["quran:4:86"],"signal":"(?=.*(?:behtar|achha|acha|better))(?=.*(?:barabar|waisa|utna|equal|same))"},
+ {"id":"N02","kind":"quran","question":"What approach does the Quran teach for inviting people to the way of God and discussing differences?","expected":["quran:16:125"],"signal":"(?=.*wisdom)(?=.*(?:kind|better|good|fair|gentle))"},
+ {"id":"N03","kind":"quran","question":"खर्च करने में फिजूलखर्ची और कंजूसी के बीच कुरआन क्या सिखाता है?","expected":["quran:25:67"],"signal":"संतुलन|मध्यम|बीच|मध्‍यम|मियाना|मध्यमार्ग"},
+ {"id":"N04","kind":"quran","question":"قرآن میں زمین پر تکبر کے ساتھ چلنے کے متعلق کیا کہا گیا ہے؟","expected":["quran:17:37"],"signal":"تکبر|اکڑ|غرور"},
+ {"id":"N05","kind":"hadith","question":"Hadees ki roshni mein asal taqatwar insaan kise kehte hain, kushti jeetne wale ko ya kisi aur ko?","expected":["hadith:bukhari:6114"],"signal":"(?=.*(?:gussa|ghussa|ghusa|anger))(?=.*(?:qaboo|qabu|control|rok|sambhal))"},
+ {"id":"N06","kind":"hadith","question":"What does the hadith say about a believer's speech, their neighbour and their guest?","expected":["hadith:bukhari:6018","hadith:bukhari:6136","hadith:bukhari:6475"],"signal":"(?=.*(?:silent|silence|quiet))(?=.*(?:neighbor|neighbour))(?=.*guest)"}
+]
