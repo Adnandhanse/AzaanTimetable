@@ -14,29 +14,28 @@ const valid=(text,ids,input)=>({status:'answered',language:'en',uncertainty:'non
   phases.push(args.name);
   if(args.name==='islam_search_plan')return {intent:'search',facets:[{kind:'quran',queries:['enter houses other than your own ask permission greet inhabitants'],groups:[],boost:[]}]};
   seen.push(args.input.evidence.map(e=>e.id));
-  if(args.name==='islam_conversation_answer')return valid('You may enter any house without permission.',['quran:24:27']);
   assert.equal(args.input.draft,undefined);return valid('Seek permission and greet the inhabitants before entering houses other than your own.',['quran:24:27'],args.input);
  };
  const h=createAssistantHandler({quickData:require('./quick_answers.json'),stats:require('./database_stats.json'),documents:async()=>docs,
   reserve:async(_,n)=>{assert.equal(n,3);return {};},key:()=> 'test',call,model:DEFAULT_MODEL,usePlanner:true,hybrid:true,groundingReview:true,log:()=>{}});
  const answer=await h({uid:'test',data:{protocol:2,question,replyLanguage:'en'}});
- assert.deepEqual(phases,['islam_search_plan','islam_conversation_answer','islam_grounding_review']);
+ assert.deepEqual(phases,['islam_search_plan','islam_grounding_review']);
  assert.ok(seen.every(ids=>ids.includes('quran:24:27')));
  assert.equal(answer.status,'answered');assert.match(answer.answer.text,/Seek permission/);
  assert.doesNotMatch(answer.answer.text,/without permission/);assert.ok(answer.references.every(r=>r.verified&&index.byId.has(r.id)));
  // A bad/empty first plan can be recovered through new evidence queries
- // from the draft without a fourth provider call or a fixed question mapping.
+ // from the first grounded review without a fourth provider call or a fixed question mapping.
  const repairedPhases=[];
  const repair=await answerHybridConversation({question:'Quran mein anaaj ya cheez tolne mein beimani kaise dekhi jati hai?',language:'en',docs,index,key:'test',model:DEFAULT_MODEL,
   call:async({name,input})=>{
    repairedPhases.push(name);
    if(name==='islam_search_plan')return {intent:'search',understood:'',facets:[]};
-   if(name==='islam_conversation_answer')return {status:'insufficient',language:'en',uncertainty:'insufficient_evidence',statements:[],repair_queries:[{kind:'quran',query:'give full measure weight cheating weighing goods'}]};
+   if(repairedPhases.length===2)return {status:'insufficient',language:'en',uncertainty:'insufficient_evidence',statements:[],repair_queries:[{kind:'quran',query:'give full measure weight cheating weighing goods'}]};
    assert.ok(input.evidence.some(e=>['quran:83:1','quran:83:2','quran:83:3','quran:17:35'].includes(e.id)));
    const ref=input.evidence.find(e=>['quran:83:1','quran:83:2','quran:83:3','quran:17:35'].includes(e.id));
    return valid('Give full measure and weight honestly.',[ref.id],input);
   }});
- assert.equal(repair.status,'answered');assert.deepEqual(repairedPhases,['islam_search_plan','islam_conversation_answer','islam_grounding_review']);
+ assert.equal(repair.status,'answered');assert.deepEqual(repairedPhases,['islam_search_plan','islam_grounding_review','islam_grounding_review']);
  // Explicit exact-reference queries don't substitute other source IDs.
  const exact=await answerHybridConversation({question:'Explain Quran 24:27',language:'en',docs,index,key:'test',model:DEFAULT_MODEL,
   call:async({name,input})=>{assert.notEqual(name,'islam_search_plan');assert.ok(input.evidence.every(e=>e.id==='quran:24:27'));return valid('Seek permission before entering houses other than your own.',['quran:24:27'],input);}});

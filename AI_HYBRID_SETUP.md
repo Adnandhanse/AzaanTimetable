@@ -1,77 +1,66 @@
-# Islam Connect AI — evidence pipeline v3.1
-Patch for the existing Hybrid RAG update (main commit ea110255b26c3505ff0b00d2ee11c8c295321754).
-Replace only the files in this ZIP, keeping folder paths including .github.
-No Islamic book dataset, APK, website, Firestore rules or API secret changes.
+# Islam Connect AI — v3.2 quota-aware hybrid patch
+Incremental changes for GitHub main revision 0df05b4568a9bdf8e96829e70c8e3d01f9c70707.
+Keep exact folder paths including .github; do not replace the entire repo.
 
-## Actual failed-run RCA
-GitHub Actions run 50786783417, 23 real Groq questions:
-8 automatic passes, 9 failed checks, 6 errors. Automatic passes are not
-necessarily religiously accurate. U10 altered mashhood to mashhoor; U11
-gave an incorrect count. Old model replies had warm latency ~1.2–2.5 s.
-Three ERROR rows had disallowed inline source-reference output flags (U02,
-U13, U19); malformed/double-escaped JSON was also observed in actual
-provider responses. U04 and U17 returned HTTP 400 json_validate_failed.
-U18 hit HTTP 429 after an earlier 400. R3 had wrong language, wrong passage
-and wrong chronology. Several other initial passages did not answer the
-question. The earlier offline 94/100 retrieval result used human-written
-reformulations and did not measure real model accuracy.
+## Observed real test failure
+GitHub Actions run 50968128828: 29 cases, 3 auto checks passed, 5 answer
+checks failed, 5 HTTP 429 failures in islam_grounding_review, 16 not run.
+For U01 the planner consumed 1,659 and the draft 3,667 tokens before the
+third call was rejected. The earlier QA delay ran BETWEEN questions only.
+The provider model's free tier has account/organization rate limits.
+See https://console.groq.com/docs/rate-limits (actual account limits may differ).
+Some answer failures are independent of quota: bad or missing evidence
+(e.g. U05), schema/length problems in planning, or invalid supporting
+quotes (e.g. U02/U07). U08 may have a valid alternate citation and needs
+manual evaluation rather than changing the expected answers to force a pass.
 
 ## Changes
-- Generic source-aware query cleanup, reduced generic term noise, improved
-  lexical weighting, collection diversity, reusable local index. 65,993
-  existing app passages; no external religious corpus.
-- Model produces possible passage wording / source locators dynamically as
-  SEARCH HINTS, not as facts. The actual database must contain the candidate;
-  only retrieved source text is supplied to answer stages. No new prepared
-  answers or question-to-reference mapping in production.
-- Existing Groq GPT-OSS-120B, medium reasoning for planning, evidence coverage
-  and independent review. The first draft is not supplied to the final model,
-  so a bad draft cannot anchor it. A weak draft triggers alternate retrieval;
-  final result requires precise model-selected supporting quotes confirmed
-  against both the shown excerpt and original app text. This is evidence
-  validation, not a guarantee that the model interprets theological meaning
-  correctly. For insufficient evidence the app still gives a limited answer.
-- Groq JSON object mode with explicit complete schema and strict local
-  field validation, limited repair of observed double-escaped quote syntax.
-  No fabricated/truncated fields accepted, no blind retry or unreviewed draft.
-  Known matched inline Quran references may be rendered by the server rather
-  than triggering parsing error. Unknown inline citations are still rejected.
-  Roman language checks reject clearly English-only answers.
-- Maximum 3 model calls, 22-second request budget, existing quota unchanged.
-  More reasoning and wider evidence may cost extra tokens and latency; actual
-  deployed latency must be measured. No claim of faster end-to-end answers.
-- Cache release version changed to prevent using old answers.
+- Normal questions use dynamic query planning and one grounded answer/review,
+  instead of plan + draft + review. Exact references use one review.
+  An incomplete/invalid answer can request alternate search phrases and one
+  bounded repair review. Never return an unverified draft. No fixed question
+  mappings or external religious evidence added.
+- Compact planner schema, precise source-language queries, short literal
+  supporting excerpts, maximum two concise statements, smaller evidence budget.
+  Existing validation, language checks and source verification remain.
+- QA rate pacing before EVERY provider request using a rolling minute ledger,
+  conservative token estimation and actual observed usage, provider quota
+  headers, limited retry after HTTP 429, with bounded daily usage. Long or
+  exhausted quotas still stop the run and are not reported as passes.
+  Deliberate QA waits do not count as active processing milliseconds; the
+  report separately records wall-clock and pacing time. No such long wait
+  is added to the mobile request path. Concurrent users sharing the same
+  provider organization can still encounter rate limits.
+- Maximum 3 production calls (usually 2), prior 22-second deadline retained,
+  cache version bumped; conservative user quota reservation unchanged.
+- Deployment gate remains exactly as before. No API key, database, UI, APK,
+  website, Firebase rules or dataset changes.
 
-## Validation
-134/134 Node tests passed. Actual full-corpus mock integration passed,
-including exact references, evidence repair, unsupported quote rejection
-and valid/invalid source-hint handling. 100-question offline benchmark
-with human translations: 96/100 final expected-source hits; 97/100
-candidate hits; warm retrieval p95 271 ms. Old 23 real provider plan replay:
-13/23 expected selected sources (no new hints in those captured old plans).
-It remains a diagnostic, not a live success. Preflight: all references for
-29 actual live questions exist. No new live Groq request executed locally;
-the secret is in GitHub. The new planner/reviewer effectiveness and latency
-are UNVERIFIED until real QA. 23 regression questions + six new questions
-are tested without providing expected IDs/answer signals to the model.
-The QA checks for observed wrong answers are stronger, not relaxed.
+## Verification
+137/137 local Node tests passed (including QA pacing and retry tests).
+Actual full-corpus integration with mocked provider passed.
+100-question offline retrieval benchmark: 65,993 existing records,
+95/100 expected-source hits in packed evidence using human-written
+reformulations, 97/100 candidate hits, warm search p95 189ms on test host.
+Previous evidence budget had 96/100 expected-source hits; reduced context
+trades one offline hit for fewer tokens. These are retrieval metrics, NOT
+final answer accuracy or deployed response time. Preflight confirms 29/29
+QA cases have existing expected sources. No real new Groq calls were made
+locally because the API secret is held by GitHub Actions. 29-case live answer
+success, real latency and actual quota behavior still need verification.
 
 ## Run
-1. Extract this incremental patch to existing repo root, overwrite files;
-   commit and push to main (do not commit generated index/corpus or secrets).
-2. GitHub Actions -> Ask AI - Hybrid RAG Quality & Speed (No Deploy) -> Run.
-   Free-tier pacing is intentional; the whole 29-question run may take
-   tens of minutes. App answers do not use this QA pause.
-3. Review hybrid-ai-evaluation artifact and live-question-results.json,
-   specifically actual responses, quotations, error codes and latency;
-   do not rely only on AUTO_CHECK_PASS.
-4. Only on successful real QA AND manual answer review, run Deploy Ask
-   Islam Connect AI (OpenAI via Groq) on the same commit and check
-   answers_reviewed. Existing deployment gate remains in place.
-   Do not deploy the failed revision or bypass the gate.
-No new APK is needed if your existing app already uses the protocol-2 Groq
-notice; backend-only update. No production Firebase changes were made here.
-
-Reference provider documentation:
-https://console.groq.com/docs/structured-outputs
-https://console.groq.com/docs/api-reference
+1. Extract this ZIP into the existing repo root, overwriting only the
+   included files. Include hidden .github path and both scripts/tests when
+   committing all files. Do not commit generated JSON reports or API keys.
+2. Push to main; run GitHub Actions -> Ask AI - Hybrid RAG Quality & Speed
+   (No Deploy) on that new commit. Avoid concurrent live evaluations using
+   the same Groq organization. The run deliberately pauses between provider
+   calls and may take tens of minutes; monitor QA_RATE_PACING log events.
+   If daily limits are exhausted, wait for quota reset and rerun.
+3. Download hybrid-ai-evaluation artifact; review the actual answers,
+   citations, failure reasons, active latency and wall latency.
+   AUTO_CHECK_PASS is an automated check, not human theological review.
+4. Only if live QA succeeds AND the answers are manually reviewed, run
+   Deploy Ask Islam Connect AI on the same commit with answers_reviewed
+   enabled. Do not rerun the old failed commit or bypass the gate.

@@ -1,0 +1,37 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');
+const {createQaPacer,durationMs}=require('../qa-groq-rate-limit');
+const headers=o=>({get:k=>o[k]??null});
+function rig(options={}){
+ let t=100000;const waits=[];
+ const p=createQaPacer({now:()=>t,delay:async ms=>{waits.push(ms);t+=ms;},...options});
+ return {p,waits};
+}
+test('individual stage reservations honor rolling token budget',async()=>{
+ const {p,waits}=rig();
+ (await p.before(2000))(1659);(await p.before(4000))(3667);
+ a.deepEqual(waits,[]);(await p.before(3300))(3100);
+ a.deepEqual(waits,[61000]);a.equal(p.stats().requests,3);
+});
+test('provider rate headers and retry-after control pacing',async()=>{
+ const {p,waits}=rig();
+ (await p.before(2000))(1900);
+ p.observe(headers({'x-ratelimit-remaining-tokens':'1000','x-ratelimit-reset-tokens':'7.5s'}),200);
+ (await p.before(2000))(1900);
+ a.deepEqual(waits,[8500]);
+ p.observe(headers({'retry-after':'10','x-ratelimit-reset-tokens':'2s'}),429);
+ a.equal(await p.retry({failureKind:'quota'}),true);a.equal(waits.at(-1),11000);
+ a.equal(await p.retry({failureKind:'provider-auth'}),false);
+});
+test('stop when daily budget is exhausted and never retry long resets',async()=>{
+ const {p}=rig({maxRequests:1});
+ (await p.before(100))(100);
+ await a.rejects(()=>p.before(100),e=>e.qaStop===true);
+ const r=rig().p;
+ r.observe(headers({'x-ratelimit-remaining-requests':'0','retry-after':'1h'}),429);
+ a.equal(await r.retry({failureKind:'quota'}),false);
+ await a.rejects(()=>r.before(100),e=>e.qaStop===true);
+ const long=rig().p;long.observe(headers({'retry-after':'300'}),429);
+ await a.rejects(()=>long.retry({failureKind:'quota'}),e=>e.qaStop===true);
+ a.equal(durationMs('1m2.5s'),62500);
+});
