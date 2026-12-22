@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),{gunzipSync}=require('node
 const {createHash}=require('node:crypto');
 const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
+const {lexicalVariants,canonicalPhrase}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
 const VERSION='ic-hybrid-v2';
 const cache=new WeakMap();
@@ -15,7 +16,13 @@ const kinds=new Set(['quran','hadith','tafsir','story','dua']);
 // containing Quran/book/narration from dominating the results.
 const queryStop=new Set(('quran quraan koran kuran hadith hadees hadis hadeeth narration narrated tafsir tafseer reference references verse verses ayat ayah surah sahih authentic authenticity source sources literature islam islamic teaching teachings teach teaches teaching explain explanation explanation mentioned mention mentions discuss discussing regarding related according about pertaining passage passages detail details user ask asks question questions answer answers identify correct action information know meaning context wording words quote quoted book books prophetical scripture scriptural translation translations bukhari tirmidhi nasai ibn majah mutabiq baare bare talqeen zikr kaha kehta bataya batate bayan bataye karo chahiye karna sabse kon kaun kitni kitne kitna mutalliq alaihis alayhis salam sallallahu saws pbuh hazrat کریم قرآن حدیث تفسیر آیت آیات سورہ مطابق حوالہ بتائیں سوال कुरआन कुरान हदीस बताइए अनुसार').split(' '));
 function queryText(q){return foldLatin(romanQuestion(q)).replace(/\b(?:quran|quraan|koran|kuran|hadith|hadees|hadis|tafseer|tafsir)\s*\d{1,4}(?::\d{1,3})?\b/gi,' ');}
-function queryTokens(q,stop){return tokenize(queryText(q),stop).filter(w=>!queryStop.has(w));}
+function queryTokens(q,stop){
+ const normalized=tokenize(queryText(q),stop);
+ // Keep the original Urdu/Arabic script too: a romanized query must not
+ // silently erase the matching words from Urdu-only source records.
+ const extra=/[\u0600-\u06ff]/u.test(q)?[...new Set(tokenize(q,stop))].filter(t=>!normalized.includes(t)):[];
+ return [...normalized,...extra].filter(w=>!queryStop.has(w));
+}
 function stem(w){
  if(!/^[a-z]+$/.test(w))return w;
  if(w.length>5&&w.endsWith('ness'))w=w.slice(0,-4);
@@ -161,7 +168,7 @@ function evidenceFor(doc,queryTerms,stop,language){
  const max=doc.kind==='tafsir'?1200:doc.kind==='quran'?1600:1200;
  return {id:doc.id,kind:doc.kind,title:doc.title,chapter:doc.chapter||doc.context||'',surah:doc.surah,number:doc.number,ayahs:doc.ayahs,edition:doc.edition,
   contentType:doc.contentType||(doc.kind==='story'?'editorial-retelling':'source-text'),grades:doc.grades||[],sources:doc.sources||[],
-  text:excerpt(body,queryTerms.slice(0,25),max),language:best,hybrid:true};
+  text:excerpt(body,queryTerms.slice(0,25),max),focusTerms:queryTerms.slice(0,25),language:best,hybrid:true};
 }
 function fuse(index,queries,kind){
  const map=new Map(),terms=new Set();
@@ -196,12 +203,18 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  const originalQueries=[{text:raw,weight:1}];
  if(synonyms.length)originalQueries.push({text:synonyms.join(' '),weight:.55});
  if(understood)originalQueries.push({text:understood,weight:1.5});
+ const literalQueries=(language==='en'?[]:lexicalVariants(question)).map(text=>({text,weight:1.3}));
+ const lexical=literalQueries.length?fuse(index,literalQueries,constraint):null;
  const original=fuse(index,originalQueries,constraint);
  if(original.ranked.length)allFacets.push({...original,planned:false});
+ if(lexical?.ranked.length)allFacets.push({...lexical,planned:true});
  for(const f of plan.slice(0,3)){
   const kind=constraint==='all'?f.kind:constraint;
   const queries=[];
-  for(const q of f.queries||[])if(typeof q==='string'&&q.trim())queries.push({text:q,weight:1.15});
+  for(const q of f.queries||[])if(typeof q==='string'&&q.trim()){
+   queries.push({text:q,weight:1.15});
+   const canonical=canonicalPhrase(q);if(canonical!==q)queries.push({text:canonical,weight:1.1});
+  }
   const synonyms=(f.groups||[]).flat();if(synonyms.length)queries.push({text:synonyms.join(' '),weight:.40});
   if(f.boost?.length)queries.push({text:(f.groups||[]).flat().concat(f.boost).join(' '),weight:.25});
   if(!queries.length)continue;
@@ -221,7 +234,8 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  if(constraint==='all'){
   const pool=plan.flatMap(f=>(f.queries||[]).slice(0,1).map(q=>({text:q,weight:1.15}))).slice(0,2);if(!pool.length)pool.push({text:understood||raw,weight:1});
   for(const kind of ['quran','story','dua','hadith','tafsir']){
-   const ranked=fuse(index,pool,kind);
+   const kindQueries=kind==='dua'?[...pool,...literalQueries].slice(0,4):pool;
+   const ranked=fuse(index,kindQueries,kind);
    if(ranked.ranked.length)allFacets.push({...ranked,planned:false,collection:true});
   }
  }
@@ -236,6 +250,26 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  };
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
+ if(lexical?.ranked.length){
+  for(const i of [0,1]){const row=lexical.ranked[i];if(row)add(index.docs[row.id],lexical.terms);}
+ }
+ // A request for the wording of a supplication should consider the small
+ // dedicated dua collection rather than letting long hadith crowd it out.
+ if(constraint==='all'&&/\b(?:dua|duaa|duas|supplication|invocation)\b|دعا|दुआ/iu.test(question)){
+  const directDua=fuse(index,[{text:question,weight:1.4},...literalQueries], 'dua');
+  if(directDua.ranked.length)add(index.docs[directDua.ranked[0].id],directDua.terms);
+ }
+ // Cross-language hypotheses also search Urdu-only commentary. Limit this
+ // route to one verified record and keep original source constraints.
+ if(constraint==='all'&&language!=='en'){
+  const alternate=sourceHints.concat(plan.flatMap(f=>(f.queries||[]).map(query=>({query}))))
+   .flatMap(h=>lexicalVariants(h.query||'')).find(q=>/[\u0600-\u06ff]/u.test(q)&&q.split(' ').length>=3);
+  if(alternate){
+   const ranked=rankTerms(index,alternate,'tafsir',16);
+   const row=ranked.keyword.slice(0,6).find(([i])=>index.docs[i].ur&&!index.docs[i].en);
+   if(row)add(index.docs[row[0]],[alternate,...ranked.terms]);
+  }
+ }
  for(const hint of sourceHints.slice(0,4)){
   if(constraint!=='all'&&hint.kind!=='all'&&hint.kind!==constraint)continue;
   const terms=queryTokens(hint.query||understood||raw,index.stop);

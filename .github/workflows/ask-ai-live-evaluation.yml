@@ -37,6 +37,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-replay.js
       - name: Replay actual 23-question plans from failed run (diagnostic)
         run: node --max-old-space-size=4096 functions-ask/check-actual-plan-replay.js
+      - name: Replay 29 actual v3.2 search plans and validate immutable spans
+        run: node --max-old-space-size=4096 functions-ask/check-v32-actual-replay.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
       - name: 29 actual Groq questions (23 regressions plus 6 new holdout)
@@ -52,6 +54,7 @@ jobs:
             hybrid-offline-results.json
             hybrid-replay-results.json
             actual-plan-replay-results.json
+            v32-actual-replay-results.json
             live-question-results.json
           if-no-files-found: warn
           retention-days: 7

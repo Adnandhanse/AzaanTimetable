@@ -7,7 +7,7 @@ const statement=baseSchema.properties.statements.items;
 const reviewSchema={...baseSchema,properties:{...baseSchema.properties,statements:{type:'array',items:{
  ...statement,required:[...statement.required,'support'],properties:{...statement.properties,support:{type:'array',items:{type:'object',additionalProperties:false,required:['source_id','quote'],properties:{source_id:{type:'string'},quote:{type:'string'}}}}}
 }}}};
-const romanWords=/\b(?:hai|hain|tha|thi|ko|ki|ke|ka|se|mein|liye|jaye|kare|karna|hota|hoti|aur|nahi|nahin|chahiye|saal|umar)\b/gi;
+const romanWords=/\b(?:hai|hain|tha|thi|ko|ki|ke|ka|se|mein|liye|jaye|kare|karna|hota|hoti|aur|nahi|nahin|chahiye|saal|umar|apna|apne|apni|hamare|humare|unka|unke|unhein|unhe|farmaya)\b/gi;
 function languageOK(text,lang){
  return scriptMatches(text,lang)&&(lang!=='roman'||(String(text).match(romanWords)||[]).length>=1);
 }

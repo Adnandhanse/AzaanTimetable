@@ -5,7 +5,8 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {readCorpus}=require('./corpus-loader'),{loadHybridIndex}=require('./hybrid-retrieval');
 const {answerHybridConversation}=require('./hybrid-conversation'),{createAssistantHandler}=require('./assistant-handler');
 const {DEFAULT_MODEL}=require('./groq-client');
-const valid=(text,ids,input)=>({status:'answered',language:'en',uncertainty:'none',statements:[{kind:'answer',text,source_ids:ids,support:ids.map(id=>({source_id:id,quote:(input?.evidence.find(e=>e.id===id)?.text||'no supporting passage').split('[later text omitted]')[0].replace('[earlier text omitted]','').trim().slice(0,400)}))}]});
+const valid=(text,ids,input)=>({status:'answered',language:'en',uncertainty:'none',repair_queries:[],statements:[{kind:'answer',text,support:ids.map(id=>({source_id:id,span:input?.evidence.find(e=>e.id===id)?.spans[0]?.span||999}))}]});
+
 (async()=>{
  const docs=await readCorpus(path.join(__dirname,'corpus.ndjson.gz')),index=loadHybridIndex(docs);
  const seen=[],phases=[];
@@ -40,6 +41,10 @@ const valid=(text,ids,input)=>({status:'answered',language:'en',uncertainty:'non
  const exact=await answerHybridConversation({question:'Explain Quran 24:27',language:'en',docs,index,key:'test',model:DEFAULT_MODEL,
   call:async({name,input})=>{assert.notEqual(name,'islam_search_plan');assert.ok(input.evidence.every(e=>e.id==='quran:24:27'));return valid('Seek permission before entering houses other than your own.',['quran:24:27'],input);}});
  assert.equal(exact.status,'answered');
+ let attempts=0;
+ const corrected=await answerHybridConversation({question:'Explain Quran 24:27',language:'en',docs,index,key:'test',model:DEFAULT_MODEL,
+  call:async({input})=>++attempts===1?valid('Invalid span.',['quran:24:27']):valid('Seek permission first.',['quran:24:27'],input)});
+ assert.equal(attempts,2);assert.equal(corrected.status,'answered');
  const missing=await answerHybridConversation({question:'Quran 999:999',language:'en',docs,index,key:'test',model:DEFAULT_MODEL,call:()=>assert.fail('Invalid reference must not reach provider')});
  assert.equal(missing.status,'insufficient');
  // An unrelated source outside the retrieved evidence cannot be displayed.

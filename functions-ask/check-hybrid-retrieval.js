@@ -10,7 +10,7 @@ function percentile(nums,p){const a=[...nums].sort((x,y)=>x-y);return a[Math.min
 function evaluate(index,question,plan,expected){
  const t=performance.now(),r=searchHybrid({index,question,plan,language:languageOf(question),limit:18});
  const terms=plan.flatMap(f=>f.queries||[]).join(' ').toLowerCase().split(/\s+/);
- const sent=packEvidence(r.evidence,terms,2450);
+ const sent=packEvidence(r.evidence,terms,2700);
  return {candidate:r.evidence.some(e=>expectedSource(index.byId.get(e.id),expected)),
   sent:sent.some(e=>expectedSource(index.byId.get(e.id),expected)),ids:sent.map(e=>e.id),ms:Math.round(performance.now()-t)};
 }

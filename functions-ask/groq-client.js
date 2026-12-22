@@ -4,7 +4,7 @@ const ENDPOINT='https://api.groq.com/openai/v1/chat/completions';
 // Groq GPT-OSS accepts include_reasoning, not reasoning_format.
 // No tools, web search, fallback provider, or automatic retries.
 async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTokens=1500,name,
- fetcher=fetch,reasoningEffort='low',safeSchema=false,timeoutMs=13500,totalTimeoutMs=timeoutMs,now=Date.now,trace,log=(event,fields)=>console.info(event,fields)}){
+ fetcher=fetch,reasoningEffort='low',safeSchema=false,plainJson=false,timeoutMs=13500,totalTimeoutMs=timeoutMs,now=Date.now,trace,log=(event,fields)=>console.info(event,fields)}){
  if(model!==DEFAULT_MODEL)throw Error('unsupported-groq-model');
  if(!key)throw Object.assign(Error('missing-groq-key'),{failureKind:'provider-auth',status:401});
  const phase=name==='islam_conversation_answer'?'answer':name==='islam_search_plan'?'plan':name==='islam_grounding_review'?'review':'check';
@@ -12,7 +12,7 @@ async function groqJson({key,model=DEFAULT_MODEL,schema,instructions,input,maxTo
  const body={model,messages:[{role:'system',content:instructions+(safeSchema?'\nReturn a single valid JSON object matching this schema exactly; no markdown or extra fields. Use normal JSON escaping, avoid unnecessary embedded quotation marks. Schema: '+JSON.stringify(schema):'')},{role:'user',content:JSON.stringify(input)}],
   reasoning_effort:reasoningEffort,include_reasoning:false,temperature:safeSchema?0.15:undefined,
   max_completion_tokens:safeSchema?Math.min(2400,maxTokens):phase==='plan'?Math.min(1100,Math.max(maxTokens,1000)):Math.min(2400,maxTokens),
-  response_format:safeSchema?{type:'json_object'}:{type:'json_schema',json_schema:{name:name||'islam_provider_check',strict:true,schema}}};
+  response_format:plainJson?undefined:safeSchema?{type:'json_object'}:{type:'json_schema',json_schema:{name:name||'islam_provider_check',strict:true,schema}}};
  let reading=false;
  try{
   trace?.addSecret(key);

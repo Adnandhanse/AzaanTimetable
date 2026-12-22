@@ -1,66 +1,77 @@
-# Islam Connect AI — v3.2 quota-aware hybrid patch
-Incremental changes for GitHub main revision 0df05b4568a9bdf8e96829e70c8e3d01f9c70707.
-Keep exact folder paths including .github; do not replace the entire repo.
+# Islam Connect AI — v3.3 source-grounding and actual-plan repair
+Incremental patch based on main commit cc70d83c3988407194ecb9d2ed5a84a9ca83628b.
+Extract all included paths at repository root, including hidden .github and
+the new files below functions-ask/test/fixtures. Do not replace the repo.
 
-## Observed real test failure
-GitHub Actions run 50968128828: 29 cases, 3 auto checks passed, 5 answer
-checks failed, 5 HTTP 429 failures in islam_grounding_review, 16 not run.
-For U01 the planner consumed 1,659 and the draft 3,667 tokens before the
-third call was rejected. The earlier QA delay ran BETWEEN questions only.
-The provider model's free tier has account/organization rate limits.
-See https://console.groq.com/docs/rate-limits (actual account limits may differ).
-Some answer failures are independent of quota: bad or missing evidence
-(e.g. U05), schema/length problems in planning, or invalid supporting
-quotes (e.g. U02/U07). U08 may have a valid alternate citation and needs
-manual evaluation rather than changing the expected answers to force a pass.
+## Real run diagnosis
+GitHub run 50992413816, artifact hybrid-ai-evaluation, completed all 29:
+12 AUTO_CHECK_PASS, 17 FAIL, zero provider errors, zero skipped.
+59 provider calls and 141,871 reported/estimated QA tokens; provider header
+showed 16 daily requests remaining at end. Do not immediately rerun a full
+29-question suite on that remaining allowance. Wait for quota replenishment.
+The approximately 30 minute wall time was deliberate QA pacing; individual
+active processing times in the report were mostly 2–4 seconds. QA pacing
+does not delay live app answers.
+
+Real failures:
+- U02/U05/U10/U16: wrong or missing evidence, including an incorrect
+  search paraphrase for mashhood. U02/U08 planner had HTTP 400 JSON validation.
+- U08/U15/U19/N01/N02/R1: relevant evidence/answers rejected after the model
+  retyped source quotes incorrectly, used ellipses, or added an invalid
+  second statement. This was an all-or-nothing validation failure.
+- U01/R3: verified alternate source passages had correct content but were
+  not accepted by fixed-reference QA assertions. N05's natural "gusse"
+  inflection was not in the answer regex. U12's original 4475 passage is
+  about a different recitation condition and is NOT treated as equivalent.
+- R2: correct commentary record was not found and earlier source clipping
+  could omit the relevant passage/explicit warning about weak narration.
+  Do not assert the narration is Sahih.
 
 ## Changes
-- Normal questions use dynamic query planning and one grounded answer/review,
-  instead of plan + draft + review. Exact references use one review.
-  An incomplete/invalid answer can request alternate search phrases and one
-  bounded repair review. Never return an unverified draft. No fixed question
-  mappings or external religious evidence added.
-- Compact planner schema, precise source-language queries, short literal
-  supporting excerpts, maximum two concise statements, smaller evidence budget.
-  Existing validation, language checks and source verification remain.
-- QA rate pacing before EVERY provider request using a rolling minute ledger,
-  conservative token estimation and actual observed usage, provider quota
-  headers, limited retry after HTTP 429, with bounded daily usage. Long or
-  exhausted quotas still stop the run and are not reported as passes.
-  Deliberate QA waits do not count as active processing milliseconds; the
-  report separately records wall-clock and pacing time. No such long wait
-  is added to the mobile request path. Concurrent users sharing the same
-  provider organization can still encounter rate limits.
-- Maximum 3 production calls (usually 2), prior 22-second deadline retained,
-  cache version bumped; conservative user quota reservation unchanged.
-- Deployment gate remains exactly as before. No API key, database, UI, APK,
-  website, Firebase rules or dataset changes.
+- General lexical variants across Roman, Hindi, Urdu and English, not new
+  FAQ questions/canned answers. Independent multilingual search, explicit
+  source restrictions, transliteration variants in model search phrases,
+  and collection-specific candidates for dua/Urdu-only commentary.
+- Preserve local source-specific phrase when shrinking evidence; do not
+  re-center an Urdu-only extract around global English plan terms.
+- Server-owned immutable numbered spans. The model selects source ID and
+  span number instead of rewriting a quotation. Every displayed quote is
+  checked as exact original app text and part of the supplied evidence.
+  Unsupported IDs and spans remain rejected. Selecting a real span is not
+  proof of semantic entailment; real answers still need review.
+- Bounded retry for invalid model output even if new source retrieval is
+  unnecessary. Exact references stay exact. Normal requests use two
+  calls, at most three, exact requests use one or two. Existing 22-second
+  production deadline, provider reservation and QA pacing retained.
+- Plain JSON requests remove provider JSON-mode rejection from the request
+  path; full schema validation still occurs locally. A model can still
+  emit invalid JSON; one bounded correction is allowed.
+- Only verified equivalent source IDs and one correct language inflection
+  added to QA, not production. Original replay fixture remains unchanged
+  for an apples-to-apples source retrieval metric. The weak report in R2
+  requires an explicit caution. No relaxation of deployment approval.
 
 ## Verification
-137/137 local Node tests passed (including QA pacing and retry tests).
-Actual full-corpus integration with mocked provider passed.
-100-question offline retrieval benchmark: 65,993 existing records,
-95/100 expected-source hits in packed evidence using human-written
-reformulations, 97/100 candidate hits, warm search p95 189ms on test host.
-Previous evidence budget had 96/100 expected-source hits; reduced context
-trades one offline hit for fewer tokens. These are retrieval metrics, NOT
-final answer accuracy or deployed response time. Preflight confirms 29/29
-QA cases have existing expected sources. No real new Groq calls were made
-locally because the API secret is held by GitHub Actions. 29-case live answer
-success, real latency and actual quota behavior still need verification.
+140/140 Node tests pass; full corpus mocked-provider integration passes;
+29-case preflight confirms expected data exists. The actual v3.2 provider
+plans replayed against the original expected references improved from
+20/29 to 25/29 source hits; the R2 regression checks the exact Urdu source
+span contains both the relevant claim and explicit very-weak grading.
+100-question offline retrieval uses independent human reformulations and
+is not a live answer test. No new Groq API calls executed locally; the
+secret is held by GitHub. No guarantee of 29/29 live accuracy or latency.
 
-## Run
-1. Extract this ZIP into the existing repo root, overwriting only the
-   included files. Include hidden .github path and both scripts/tests when
-   committing all files. Do not commit generated JSON reports or API keys.
-2. Push to main; run GitHub Actions -> Ask AI - Hybrid RAG Quality & Speed
-   (No Deploy) on that new commit. Avoid concurrent live evaluations using
-   the same Groq organization. The run deliberately pauses between provider
-   calls and may take tens of minutes; monitor QA_RATE_PACING log events.
-   If daily limits are exhausted, wait for quota reset and rerun.
-3. Download hybrid-ai-evaluation artifact; review the actual answers,
-   citations, failure reasons, active latency and wall latency.
-   AUTO_CHECK_PASS is an automated check, not human theological review.
-4. Only if live QA succeeds AND the answers are manually reviewed, run
-   Deploy Ask Islam Connect AI on the same commit with answers_reviewed
-   enabled. Do not rerun the old failed commit or bypass the gate.
+## Run on a new commit
+1. Copy all changed/new files into existing repo with exact relative paths.
+   Commit/push only the patch files; do not commit generated indexes,
+   answer reports, or secrets.
+2. After the provider daily allowance replenishes, run GitHub Actions:
+   Ask AI - Hybrid RAG Quality & Speed (No Deploy) on that commit.
+3. Review actual answers, exact source quotes, errors and latency in
+   hybrid-ai-evaluation. Do not interpret replay or offline retrieval
+   counts as final answer quality. Do not bypass the deploy gate.
+4. Only after a successful complete live run and actual answer review,
+   run Deploy Ask Islam Connect AI on the same commit, checking
+   answers_reviewed.
+No APK change or rebuild needed for this backend-only patch. No live
+Firebase changes, external religious dataset, signing or website changes.

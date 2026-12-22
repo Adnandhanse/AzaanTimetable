@@ -13,7 +13,9 @@ function packEvidence(evidence,terms=[],maxTokens=2900){
   for(let i=0;i<reduced.length;i++){
    if(reduced[i].text.length<=window)continue;
    const original=evidence[i].text.replace(/^\[earlier text omitted\]\s*/,'').replace(/\s*\[later text omitted\]$/,'');
-   let clipped=excerpt(original,terms,window);
+   // Preserve the source-specific multilingual match instead of re-centering
+   // an Urdu-only passage around unrelated global English terms.
+   let clipped=excerpt(original,[...new Set([...(evidence[i].focusTerms||[]),...terms])].slice(0,25),window);
    if(evidence[i].text.startsWith('[earlier text omitted]')&&!clipped.startsWith('[earlier text omitted]'))clipped='[earlier text omitted] '+clipped;
    if(evidence[i].text.endsWith('[later text omitted]')&&!clipped.endsWith('[later text omitted]'))clipped+=' [later text omitted]';
    reduced[i].text=clipped;

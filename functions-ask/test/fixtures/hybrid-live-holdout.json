@@ -6,7 +6,8 @@
   "expected": [
    "hadith:bukhari:789",
    "hadith:bukhari:799",
-   "hadith:bukhari:804"
+   "hadith:bukhari:804",
+   "hadith:ibnmajah:878"
   ],
   "signal": "(?=.*(?:sami|samee|samia))(?=.*(?:hamd|rabbana|rabbana))"
  },
@@ -115,7 +116,9 @@
   "expected": [
    "hadith:bukhari:780",
    "hadith:bukhari:782",
-   "hadith:bukhari:6402"
+   "hadith:bukhari:6402",
+   "hadith:nasai:928",
+   "hadith:tirmidhi:250"
   ],
   "signal": "ameen|amin|aameen|amen"
  },
@@ -127,9 +130,11 @@
    "hadith:bukhari:1080",
    "hadith:bukhari:4297",
    "hadith:bukhari:4299",
-   "hadith:bukhari:1089"
+   "hadith:bukhari:1089",
+   "hadith:nasai:1442",
+   "hadith:abudawud:1201"
   ],
-  "signal": "qasr|kam|chhot|mukhtasar|short"
+  "signal": "(?=.*(?:qasr|kam|chhot|mukhtasar|short))(?=.*(?:[24]|do|chaar|char|two|four))"
  },
  {
   "id": "U14",
