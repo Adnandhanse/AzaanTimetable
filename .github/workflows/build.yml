@@ -3,10 +3,21 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    # Backend-only QA/deploy changes do not need a fresh Android binary.
+    paths-ignore:
+      - 'functions-ask/**'
+      - 'AI_HYBRID_SETUP.md'
+      - '.github/workflows/ask-ai-live-evaluation.yml'
+      - '.github/workflows/deploy-ask-islam-connect.yml'
   workflow_dispatch: {}
 
 permissions:
   contents: read
+
+# Avoid simultaneous Android downloads for the same branch.
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -22,6 +33,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Restore and save Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -360,6 +376,35 @@ jobs:
             -e 's/targetSdkVersion flutter\.targetSdkVersion/targetSdkVersion 34/g' \
             -e 's/targetSdk flutter\.targetSdkVersion/targetSdk 34/g' {} +
 
+      - name: Prepare bounded Maven rate-limit retry
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/flutter-release-build.sh" <<'RETRY_EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          log=$(mktemp "${RUNNER_TEMP}/flutter-build.XXXXXX")
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2; do
+            if flutter build "$@" --release 2>&1 | tee "$log"; then
+              exit 0
+            else
+              status=$?
+            fi
+            # Retry once only for the observed Maven/Gradle portal 429.
+            # Compilation, signing, source and other errors fail immediately.
+            if [[ "$attempt" -eq 1 ]] &&
+               grep -Eiq 'repo\.maven\.apache\.org|repo1\.maven\.org|plugins\.gradle\.org' "$log" &&
+               grep -Eiq 'status code 429|HTTP[^[:digit:]]*429|429 Too Many Requests' "$log"; then
+              wait_seconds=$((180 + RANDOM % 31))
+              echo "::warning::Maven dependency rate-limit detected. Waiting ${wait_seconds}s before one final attempt; retaining Gradle downloads."
+              sleep "$wait_seconds"
+            else
+              exit "$status"
+            fi
+          done
+          RETRY_EOF
+          chmod 700 "$RUNNER_TEMP/flutter-release-build.sh"
+
       # BOTH FORMATS, on purpose.
       #
       # Play requires an App Bundle (.aab) for new apps - an APK upload is
@@ -382,14 +427,14 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
       - name: Build APK (release) - for sideloading and testing
-        run: flutter build apk --release
+        run: bash "$RUNNER_TEMP/flutter-release-build.sh" apk
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Build App Bundle (release) - for the Play Store
-        run: flutter build appbundle --release
+        run: bash "$RUNNER_TEMP/flutter-release-build.sh" appbundle
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
