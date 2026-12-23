@@ -2,6 +2,8 @@
 // Exact known words only. Unknown words and negation remain intact; no fuzzy
 // transliteration may erase a qualifier and turn a new ruling into a basic fact.
 const words={
+'इंसान':'insan','इन्सान':'insan','मनुष्य':'insan','मानव':'insan','कोशिश':'koshish','कोशिशों':'koshish','प्रयास':'koshish','मेहनत':'mehnat','फल':'phal','प्रतिफल':'phal','पुरस्कार':'reward','परिणाम':'result','मिलने':'milne','मिलता':'milta','अपनी':'apni','उसकी':'uski',
+
 'ज़ुहर':'zuhr','ज़ोहर':'zuhr','जोहर':'zuhr','जुहर':'zuhr','ज़ुह्र':'zuhr','जुह्र':'zuhr','दोपहर':'dopahar','अस्र':'asr','असर':'asr','मग़रिब':'maghrib','मगरिब':'maghrib','इशा':'isha','ईशा':'isha','रकअतें':'rakat','रकातों':'rakat','रकअतों':'rakat','रक़अत':'rakat','रक़अतें':'rakat','सुन्नतें':'sunnat','सुन्नतों':'sunnat','बीवियाँ':'biwi','बीवियां':'biwi','बीवियों':'biwi','पत्नियाँ':'biwi','पत्नियां':'biwi','पत्नियों':'biwi','करीम':'kareem','पाक':'paak','मुहम्मद':'muhammad','मोहम्मद':'muhammad','आप':'aap','कुल':'total','पहली':'pehli','पहला':'pehla','निकाह':'nikah','शादी':'shadi','किससे':'kisse','हुई':'hui','किया':'kiya','थीं':'thin',
 'ظہر':'zuhr','زہر':'zuhr','دوپہر':'dopahar','عصر':'asr','مغرب':'maghrib','عشاء':'isha','عشا':'isha','رکعتوں':'rakat','سنتیں':'sunnat','بیویاں':'biwi','بیویوں':'biwi','ازواج':'biwi','کریم':'kareem','پاک':'paak','محمد':'muhammad','آپ':'aap','کل':'total','پہلی':'pehli','پہلا':'pehla','پہلے':'pehle','نکاح':'nikah','شادی':'shadi','کس':'kis','تھیں':'thin','ہوئی':'hui','کیے':'kiye',
 

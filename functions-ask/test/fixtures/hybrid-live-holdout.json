@@ -10,7 +10,7 @@
    "hadith:ibnmajah:878"
   ],
   "signal": "(?=.*(?:sami|samee|samia))(?=.*(?:hamd|rabbana|rabbana))",
-  "reject": "Allah sunta hai jo uski tasbeeh"
+  "reject": "\\btasbee?h\\b|\\btasbih\\b"
  },
  {
   "id": "U02",
@@ -47,7 +47,8 @@
   "expected": [
    "quran:2:156"
   ],
-  "signal": "inna|innā|raji|raaj|raaji|laut|return"
+  "signal": "(?=.*(?:inna|innā|hum|ham|hamara|humara))(?=.*(?:raji|raaj|laut|wapas|waapas))",
+  "reject": "to Allah we belong|to Him we shall return"
  },
  {
   "id": "U06",
@@ -76,7 +77,11 @@
   "expected": [
    "quran:24:22",
    "quran:42:40",
-   "quran:3:134"
+   "quran:3:134",
+   "quran:64:14",
+   "quran:4:149",
+   "quran:2:109",
+   "quran:5:13"
   ],
   "signal": "معاف|درگزر|بخش|رحم"
  },
@@ -136,8 +141,8 @@
    "hadith:nasai:1442",
    "hadith:abudawud:1201"
   ],
-  "signal": "(?=.*(?:qasr|kam|chhot|mukhtasar|short))(?=.*(?:[24]|do|chaar|char|two|four))",
-  "reject": "\\b(?:har (?:fard|farz|namaz)|sab(?:hi)? farz|all (?:the )?(?:obligatory|fard|prayers)|every (?:obligatory|fard|prayer))\\b"
+  "signal": "(?=.*(?:qasr|kam|chhot|mukhtasar|short|chaar|char|four|\\b4\\b))(?=.*(?:\\b2\\b|\\bdo\\b|\\btwo\\b))",
+  "reject": "\\b(?:har (?:fard|farz|namaz)|sab(?:hi)? farz|all (?:the )?(?:obligatory|fard|prayers)|every (?:obligatory|fard|prayer))\\b|Allah ne farmaya\\s*[:“\"]|Allah said\\s*[:“\"]"
  },
  {
   "id": "U14",

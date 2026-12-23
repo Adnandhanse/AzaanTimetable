@@ -35,3 +35,10 @@ test('stop when daily budget is exhausted and never retry long resets',async()=>
  await a.rejects(()=>long.retry({failureKind:'quota'}),e=>e.qaStop===true);
  a.equal(durationMs('1m2.5s'),62500);
 });
+test('do not start a new QA question without capacity for review and repair',()=>{
+ const {p}=rig();a.equal(p.canStartQuestion(),true);
+ p.observe(headers({'x-ratelimit-remaining-requests':'2'}),200);
+ a.equal(p.canStartQuestion(),false);
+ p.observe(headers({'x-ratelimit-remaining-requests':'3'}),200);
+ a.equal(p.canStartQuestion(),true);
+});

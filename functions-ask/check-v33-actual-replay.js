@@ -22,6 +22,13 @@ const matching=(d,id)=>d?.id===id||(/^tafsir:\d+:\d+$/.test(id)&&d?.kind==='tafs
   const newHit=wire.some(e=>expected.some(id=>matching(index.byId.get(e.id),id)));
   const originalHit=wire.some(e=>c.expected.some(id=>matching(index.byId.get(e.id),id)));
   for(const e of wire)for(const span of e.spans)assert.ok(['en','ur','roman','ar'].some(k=>index.byId.get(e.id)?.[k]?.includes(span.text)),'Nonliteral span: '+c.id);
+  if(c.id==='U07'){
+   // Remove the previous model's correct locator. A broad plan must not
+   // suppress direct evidence independently retrieved from the Hindi query.
+   const broad=searchHybrid({index,question:c.question,language:c.language,plan:[{kind:'quran',queries:['Allah accepts the effort of those who strive in His way']}],limit:18});
+   const independent=prepareSpans(packEvidence(broad.evidence,[],2700),index);
+   assert.ok(independent.slice(0,5).some(e=>c.expected.includes(e.id)),'Direct general effort passage was displaced by the narrower plan');
+  }
   if(c.id==='U10')assert.ok(c.oldStatements.some(s=>namedTermConflict(c.question,s.text)),'Previous actual named-term substitution must be caught');
   if(c.id==='U15'){
    // The two genuine previous model statements had correct content but

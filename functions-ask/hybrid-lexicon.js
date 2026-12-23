@@ -4,6 +4,10 @@
 const {normalize}=require('./core');
 const {romanQuestion}=require('./question-language');
 const groups=[
+ ['insan insaan human mankind person man men انسان آدمی मनुष्य','man human','انسان'],
+ ['koshish koshis koshishon mehnat strive strives striving effort efforts endeavour endeavor کوشش محنت کوششوں','strive effort','کوشش'],
+ ['phal pratiphal reward recompense repay recompensed ajr badla sila fruit फल بدلہ اجر صلہ','reward recompense','اجر'],
+
  ['musibat museebat musibaton affliction calamity adversity misfortune hardship trial مصیبت مصائب मुसीबत','afflicted calamity','مصیبت'],
  ['kareeb qareeb nazdeek near close proximity قریب نزدیک करीब','near close','قریب'],
  ['banda bandon banday servants servant slaves slave بندے بندوں बन्दे','servants slaves','بندے'],

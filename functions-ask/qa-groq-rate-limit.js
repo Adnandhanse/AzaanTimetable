@@ -50,6 +50,6 @@ function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,
   if(error.failureKind!=='quota'||error.qaStop||dailyRemaining===0)return false;
   await wait(Math.max(0,until-now(),until?0:61000));return true;
  }
- return {before,observe,retry,stats:()=>({requests,tokens:consumed,dailyRemaining,tpm,rpm})};
+ return {before,observe,retry,canStartQuestion:()=>requests+3<=maxRequests&&(dailyRemaining===null||dailyRemaining>=3)&&consumed<maxTokens,stats:()=>({requests,tokens:consumed,dailyRemaining,tpm,rpm})};
 }
 module.exports={createQaPacer,estimateTokens,durationMs};

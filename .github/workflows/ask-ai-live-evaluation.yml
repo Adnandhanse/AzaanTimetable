@@ -1,8 +1,20 @@
 name: Ask AI - Hybrid RAG Quality & Speed (No Deploy)
 on:
   workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: 'Previous completed QA run ID on the SAME commit (blank for fresh run)'
+        required: false
+        type: string
+        default: ''
+      max_questions:
+        description: 'Maximum new live questions in this batch (1-29)'
+        required: false
+        type: number
+        default: 29
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: ask-ai-live-provider
   cancel-in-progress: false
@@ -43,9 +55,26 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v33-actual-replay.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
+      - name: Validate and download same-commit QA checkpoint
+        if: inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RESUME_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid run ID"; exit 1; }
+          workflow_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ask-ai-live-evaluation.yml" --jq .id)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --arg id "$workflow_id" '
+              .head_sha == $sha and .head_repository.full_name == $repo and
+              .status == "completed" and (.workflow_id|tostring) == $id' >/dev/null
+          gh run download "$RESUME_RUN_ID" --repo "$GITHUB_REPOSITORY" --name hybrid-ai-evaluation --dir "$RUNNER_TEMP/qa-resume"
+          test -s "$RUNNER_TEMP/qa-resume/live-question-results.json"
+          echo "QA_RESUME_FILE=$RUNNER_TEMP/qa-resume/live-question-results.json" >> "$GITHUB_ENV"
       - name: 29 actual Groq questions (23 regressions plus 6 new holdout)
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
+          QA_MAX_QUESTIONS: ${{ inputs.max_questions }}
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
       - name: Preserve retrieval, actual answers, references and RCA
         if: always()

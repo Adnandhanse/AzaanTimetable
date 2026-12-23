@@ -334,6 +334,13 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
  for(const r of directPhrases(index,{question,plan,sourceHints,understood,constraint,language}))add(r.d,r.terms);
+ // Hindi has limited native Quran coverage in the index. Reserve a small
+ // independent literal translation route so generic semantic neighbors or
+ // an over-specific model plan cannot crowd out the direct Urdu passage.
+ if(language==='hi'&&constraint==='quran'){
+  const translated=literalQueries.find(q=>/[\u0600-\u06ff]/u.test(q.text)&&q.text.split(' ').length>=2);
+  if(translated){const ranked=rankTerms(index,translated.text,'quran',8);for(const [i] of ranked.keyword.slice(0,2))add(index.docs[i],ranked.terms);}
+ }
  if(lexical?.ranked.length){
   for(const i of [0,1]){const row=lexical.ranked[i];if(row)add(index.docs[row.id],lexical.terms);}
  }
