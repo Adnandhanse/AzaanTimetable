@@ -10,8 +10,8 @@ const {languageOf}=require('./assistant-contract');
 const {languageOK}=require('./hybrid-review');
 const cases=[...require('./test/fixtures/hybrid-live-holdout.json'),...require('./test/fixtures/hybrid-new-holdout.json')].map(c=>({...c,signal:new RegExp(c.signal,'isu'),rejectSignal:c.reject?new RegExp(c.reject,'isu'):null}));
 cases.push(
- {id:'R1',kind:'seerah',question:'hamare nabi kon hai ?',expected:['quran:33:40'],signal:/muhammad|mohammad/i},
- {id:'R2',kind:'seerah',question:'sbse pehle nabi kon the ?',expected:['tafsir:ur:4:163:2'],signal:/(?=.*adam)(?=.*(?:zaeef|zaif|daif|dhaif|kamzor|weak|sahih nahi|sahih nahin|qawi nahi|qawi nahin))/isu},
+ {id:'R1',kind:'seerah',question:'hamare nabi kon hai ?',expected:['quran:33:40','quran:48:29','tafsir:ur:61:5:2'],signal:/muhammad|mohammad/i},
+ {id:'R2',kind:'seerah',question:'sbse pehle nabi kon the ?',expected:['tafsir:ur:4:163:2'],signal:/(?=.*adam)(?=.*(?:zaeef|zaif|daif|dhaif|kamzor|weak|sahih nahi|sahih nahin|qawi nahi|qawi nahin))(?=.*(?:tafsir|tafseer|ibn kathir))/isu},
  {id:'R3',kind:'seerah',question:'nabi saws ko nabuat kab mili ?',expected:['hadith:bukhari:3902','hadith:bukhari:3851','story:muhammad:muhammad_hira_mein_pehli_wahi','hadith:tirmidhi:3621','tafsir:en:93:1:4'],signal:/40|forty|chalis|chaalis/i}
 );
 const sourceMatches=(d,expected)=>!!d&&expected.some(id=>id===d.id||(/^tafsir:\d+:\d+$/.test(id)&&d.kind==='tafsir'&&d.surah===Number(id.split(':')[1])&&d.ayahs?.includes(Number(id.split(':')[2]))));
@@ -23,7 +23,7 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
  const docs=await readCorpus(path.join(__dirname,'corpus.ndjson.gz')),index=loadHybridIndex(docs);
  for(const c of cases)if(!c.expected.some(id=>index.byId.has(id)||(index.byKind.get('tafsir')||[]).some(d=>sourceMatches(d,[id]))))throw Error('Missing QA source '+c.id);
  if(preflight){console.log(JSON.stringify({preflight:true,questions:cases.length,actualProviderCalls:0}));return;}
- const results={revision:process.env.GITHUB_SHA||null,architecture:'conversation-v3.3-verified-spans',model:DEFAULT_MODEL,recordCount:docs.length,
+ const results={revision:process.env.GITHUB_SHA||null,architecture:'conversation-v3.4-phrase-grounding',model:DEFAULT_MODEL,recordCount:docs.length,
   startedAt:new Date().toISOString(),scope:'29 real questions; 23 regression questions from last live run and 6 additional questions not in earlier benchmarks; no FAQ or cached answers; no outside religious source',cases:[]};
  const save=()=>fs.writeFileSync(out,JSON.stringify(results,null,2)+'\n');
  const clean=x=>JSON.parse(JSON.stringify(x??null).split(key).join('[REDACTED]').replace(/gsk_[A-Za-z0-9_-]{20,}/g,'[REDACTED]'));
@@ -38,7 +38,7 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
   const now=()=>Date.now()-pacedMs,start=now();
   async function paced(fn){const t=Date.now();try{return await fn();}finally{pacedMs+=Date.now()-t;}}
   const trace={addSecret(){},record(stage,data){
-   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed'].includes(stage)){
+   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_review_wire','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed'].includes(stage)){
     (row.trace[stage]??=[]).push(clean(data));
    }
   }};

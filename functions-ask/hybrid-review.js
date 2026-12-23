@@ -7,7 +7,24 @@ const statement=baseSchema.properties.statements.items;
 const reviewSchema={...baseSchema,properties:{...baseSchema.properties,statements:{type:'array',items:{
  ...statement,required:[...statement.required,'support'],properties:{...statement.properties,support:{type:'array',items:{type:'object',additionalProperties:false,required:['source_id','quote'],properties:{source_id:{type:'string'},quote:{type:'string'}}}}}
 }}}};
-const romanWords=/\b(?:hai|hain|tha|thi|ko|ki|ke|ka|se|mein|liye|jaye|kare|karna|hota|hoti|aur|nahi|nahin|chahiye|saal|umar|apna|apne|apni|hamare|humare|unka|unke|unhein|unhe|farmaya)\b/gi;
+const romanWords=/\b(?:hai|hain|tha|thi|ko|ki|ke|ka|se|mein|liye|jaye|kare|karna|karte|karti|karo|karen|kariye|kahen|kahein|kehna|kaho|padhein|parhein|padhna|waqt|shuru|agar|bhool|jayein|hota|hoti|aur|nahi|nahin|chahiye|saal|umar|apna|apne|apni|hamare|humare|unka|unke|unhein|unhe|farmaya)\b/gi;
+// Roman/English replies may include a redundant Arabic-script rendering of
+// a preceding transliteration. Remove this parenthetical ONLY if the
+// Arabic text itself is a literal extract in one of the cited app records,
+// or it is a redundant rendering immediately after a quoted Latin utterance.
+// Do not strip normal Urdu/Hindi sentences or invent a transliteration.
+function sanitizeReplyScript(text,lang,docs=[]){
+ if(!['roman','en'].includes(lang))return text;
+ const arabicOnly=/^[\u0600-\u06ff\s]+$/u;
+ const fold=v=>String(v||'').normalize('NFKC').replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ٱ/g,'ا').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ return text.replace(/\s*\(([^()]{3,240})\)/gu,(full,inside,at)=>{
+  const before=text.slice(0,at).trimEnd();if(!arabicOnly.test(inside)||!/[a-z]["'”’]?$/i.test(before))return full;
+  const q=fold(inside);if(q.length<4)return full;
+  const literal=docs.some(d=>[d?.ar,d?.ur].some(v=>typeof v==='string'&&(' '+fold(v)+' ').includes(' '+q+' ')));
+  const repeatedUtterance=/(?:["“][a-z][a-z\s'’‘āīūḥṭṣḍẓʿ-]{2,150}["”]|['‘][a-z][a-z\s’āīūḥṭṣḍẓʿ-]{2,150}['’])$/iu.test(before);
+  return literal||repeatedUtterance?'':full;
+ });
+}
 function languageOK(text,lang){
  return scriptMatches(text,lang)&&(lang!=='roman'||(String(text).match(romanWords)||[]).length>=1);
 }
@@ -56,11 +73,11 @@ function checkReview(raw,evidence,index,language,trace){
    citations.set(id,{source_id:id,quote:q});
   }
   if(st.support.some(p=>!ids.includes(p.source_id)))return null;
-  const text=inlineReferences(st.text,docs,language);
+  const text=inlineReferences(sanitizeReplyScript(st.text,language,docs),docs,language);
   if(!languageOK(text,language)){trace?.record('review_language_rejected',{language});return null;}
   statements.push({text,kind:st.kind,source_ids:ids});
  }
  if(citations.size>5)return null;
  return {...raw,statements,citations:[...citations.values()]};
 }
-module.exports={reviewSchema,checkReview,languageOK,inlineReferences,literalQuote};
+module.exports={reviewSchema,checkReview,languageOK,inlineReferences,literalQuote,sanitizeReplyScript};

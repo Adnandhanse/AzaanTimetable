@@ -1,77 +1,94 @@
-# Islam Connect AI — v3.3 source-grounding and actual-plan repair
-Incremental patch based on main commit cc70d83c3988407194ecb9d2ed5a84a9ca83628b.
-Extract all included paths at repository root, including hidden .github and
-the new files below functions-ask/test/fixtures. Do not replace the repo.
+# Islam Connect AI v3.4 — report-driven repair
+Base: current app repository commit a92fd79252fd6b3a5f06df3db7e4c17190dfd386.
+Extract this incremental ZIP into the repository root, preserve all paths (including
+hidden .github). Existing app, source datasets, Firebase settings, secrets and
+Android signing files are unchanged. No APK rebuild is required for backend fixes.
 
-## Real run diagnosis
-GitHub run 50992413816, artifact hybrid-ai-evaluation, completed all 29:
-12 AUTO_CHECK_PASS, 17 FAIL, zero provider errors, zero skipped.
-59 provider calls and 141,871 reported/estimated QA tokens; provider header
-showed 16 daily requests remaining at end. Do not immediately rerun a full
-29-question suite on that remaining allowance. Wait for quota replenishment.
-The approximately 30 minute wall time was deliberate QA pacing; individual
-active processing times in the report were mostly 2–4 seconds. QA pacing
-does not delay live app answers.
+## RCA from the actual v3.3 run
+Latest uploaded QA artifact: 29 genuine Groq questions, 20 auto-check pass,
+9 fail, 0 provider errors, 0 skipped. Provider: openai/gpt-oss-120b.
+61 calls, 146,899 reported/estimated tokens, 39 daily requests remaining as
+reported at the end of that run. Wait for your provider quota to replenish
+before the next full QA; do not consume it with repeated failed deploys.
 
-Real failures:
-- U02/U05/U10/U16: wrong or missing evidence, including an incorrect
-  search paraphrase for mashhood. U02/U08 planner had HTTP 400 JSON validation.
-- U08/U15/U19/N01/N02/R1: relevant evidence/answers rejected after the model
-  retyped source quotes incorrectly, used ellipses, or added an invalid
-  second statement. This was an all-or-nothing validation failure.
-- U01/R3: verified alternate source passages had correct content but were
-  not accepted by fixed-reference QA assertions. N05's natural "gusse"
-  inflection was not in the answer regex. U12's original 4475 passage is
-  about a different recitation condition and is NOT treated as equivalent.
-- R2: correct commentary record was not found and earlier source clipping
-  could omit the relevant passage/explicit warning about weak narration.
-  Do not assert the narration is Sahih.
+- U06: plan mistranslated a precise condition into generic remembrance/
+  burden-capacity topics; correct app Quran 64:16 was absent.
+- U10: correct Quran 17:78 was present but the model changed mashhood to
+  mashhoor. The spelling guard rejects a near-miss on a specifically requested
+  recognized term and permits a valid translation/equivalent spelling.
+- U12: direct report on the Imam saying Amin was crowded out by reports on a
+  different condition (end of Fatiha). Phrase matching surfaces direct records.
+- U15: model answered both parts correctly twice; validation rejected both
+  due to redundant Arabic parentheses and incomplete Roman grammar detection.
+  The script fix removes redundant Arabic rendering after a quoted Latin
+  utterance, without modifying citations or accepting full wrong-script prose.
+- U16: travel dua found; related Hadith was also valid, but Arabic wording
+  alone did not answer the Urdu meaning request. Provide meaningful rewrite;
+  verified equivalent source allowed, still require Urdu meaning.
+- U18: correct response “mare hue ... zinda” failed an overly narrow regex.
+- N06: main teaching was supported by Muslim 174 and Malik 1817, but the
+  model added unsupported “fine food/ordinary food.” Accept verified parallel
+  IDs, reject this unsupported embellishment; demand only requested details.
+- R1: correct name and valid commentary; new direct Quran 48:29 supplied.
+  Independent equivalent citations are accepted in QA (not runtime canned facts).
+- R2: planner searched generic first prophet/first messenger; actual precise
+  Urdu Tafseer passage was missing. Phrase matches now retrieve the report
+  naming Adam AND its express very-weak grading. Commentary can support an
+  explicitly attributed grading only when in the exact selected passage.
+  The app must report this qualification, not assert a Sahih narration.
+- The previous U13 Qasr answer auto-passed despite overgeneralizing to all
+  Farz prayers. QA now explicitly rejects that broad wording; generation must
+  preserve the scope of the source. U01 and U19 known inaccurate details are
+  also explicitly rejected. Full semantic review remains mandatory.
 
-## Changes
-- General lexical variants across Roman, Hindi, Urdu and English, not new
-  FAQ questions/canned answers. Independent multilingual search, explicit
-  source restrictions, transliteration variants in model search phrases,
-  and collection-specific candidates for dua/Urdu-only commentary.
-- Preserve local source-specific phrase when shrinking evidence; do not
-  re-center an Urdu-only extract around global English plan terms.
-- Server-owned immutable numbered spans. The model selects source ID and
-  span number instead of rewriting a quotation. Every displayed quote is
-  checked as exact original app text and part of the supplied evidence.
-  Unsupported IDs and spans remain rejected. Selecting a real span is not
-  proof of semantic entailment; real answers still need review.
-- Bounded retry for invalid model output even if new source retrieval is
-  unnecessary. Exact references stay exact. Normal requests use two
-  calls, at most three, exact requests use one or two. Existing 22-second
-  production deadline, provider reservation and QA pacing retained.
-- Plain JSON requests remove provider JSON-mode rejection from the request
-  path; full schema validation still occurs locally. A model can still
-  emit invalid JSON; one bounded correction is allowed.
-- Only verified equivalent source IDs and one correct language inflection
-  added to QA, not production. Original replay fixture remains unchanged
-  for an apples-to-apples source retrieval metric. The weak report in R2
-  requires an explicit caution. No relaxation of deployment approval.
+## General architecture changes
+No question-specific answer tables or new religious claims were added.
+Bounded source-body phrase/proximity lookup uses the existing inverted index,
+alongside the existing BM25/latent semantic and multilingual routes. General
+translation alternatives preserve conditions. Direct phrase matches are only
+search candidates, never evidence until loaded from the actual local record.
+Prioritize complete direct passages and nearby source grading in commentary.
+Model receives exact immutable spans. No outside knowledge or external data.
+Normal requests still use two provider calls; at most one repair (three total).
+The 22-second production deadline is unchanged. Caches use a new version to
+avoid returning older answers. QA records actual second-review evidence too.
 
-## Verification
-140/140 Node tests pass; full corpus mocked-provider integration passes;
-29-case preflight confirms expected data exists. The actual v3.2 provider
-plans replayed against the original expected references improved from
-20/29 to 25/29 source hits; the R2 regression checks the exact Urdu source
-span contains both the relevant claim and explicit very-weak grading.
-100-question offline retrieval uses independent human reformulations and
-is not a live answer test. No new Groq API calls executed locally; the
-secret is held by GitHub. No guarantee of 29/29 live accuracy or latency.
+## Verified locally (not live-model results)
+- 145/145 Node tests passed.
+- Production pipeline integration on all 65,993 actual corpus records with
+  mocked provider passed. All previous CI replay scripts passed.
+- Latest real 29-plan replay: 25/29 original expected source hits before,
+  28/29 original expected source hits now; 29/29 with separately verified
+  equivalent IDs (e.g. Quran 48:29 for R1). Actual prior U15 model statements
+  pass local script and citation checks. The named-term substitution is caught.
+  Qualified first-prophet commentary is present in the exact transmitted span.
+- Independent 100-question offline retrieval: 96/100 final source hits,
+  97/100 candidate hits; warm local P50 82 ms; P95 317 ms. Four misses remain.
+  This is not a 96% answer accuracy claim; phrase lookup increases local
+  search time modestly, within the existing under-one-second P95 budget.
+- 29-question preflight validates the expected source data.
+- The next fresh real Groq run is REQUIRED. No Groq key available in this
+  workspace and no GitHub or Firebase mutation performed. Exact citation
+  validation alone cannot prove semantic entailment. Do not assume 29/29
+  live answers from 29/29 source replay. Final manual review is still required.
 
-## Run on a new commit
-1. Copy all changed/new files into existing repo with exact relative paths.
-   Commit/push only the patch files; do not commit generated indexes,
-   answer reports, or secrets.
-2. After the provider daily allowance replenishes, run GitHub Actions:
-   Ask AI - Hybrid RAG Quality & Speed (No Deploy) on that commit.
-3. Review actual answers, exact source quotes, errors and latency in
-   hybrid-ai-evaluation. Do not interpret replay or offline retrieval
-   counts as final answer quality. Do not bypass the deploy gate.
-4. Only after a successful complete live run and actual answer review,
-   run Deploy Ask Islam Connect AI on the same commit, checking
-   answers_reviewed.
-No APK change or rebuild needed for this backend-only patch. No live
-Firebase changes, external religious dataset, signing or website changes.
+## One commit, one workflow sequence
+1. Extract the ZIP over the current repository at its root. Include the test
+   fixture and all listed files, not just JavaScript. Commit and push once.
+2. Wait for Groq quota replenishment if needed. In GitHub Actions, select
+   "Ask AI - Hybrid RAG Quality & Speed (No Deploy)" -> Run workflow on main.
+   It builds the library/index, runs 145 unit tests, existing replay tests,
+   latest actual v3.3 plan replay, integration tests, and 29 actual questions.
+   QA pacing can take ~30-40 min; the waits do NOT occur in the app.
+3. On completion open the artifact hybrid-ai-evaluation and examine actual
+   answer text, citations, latency and all semantic caveats. If any automatic
+   check fails or a manual answer is wrong, do not deploy; use the report.
+4. Only after green QA for that exact commit and actual answer review run
+   "Deploy Ask Islam Connect AI (OpenAI via Groq)" on main with
+   answers_reviewed checked. No commit between QA and deploy.
+   No gate bypass; no workflow rerun against an older commit.
+5. After deployment test fresh questions from the Android app. No APK rebuild
+   needed for this backend-only change.
+
+The ZIP contains replacement/new files only. No library JSON or binaries are
+duplicated. Existing corpus build workflow continues to generate them.

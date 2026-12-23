@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),{gunzipSync}=require('node
 const {createHash}=require('node:crypto');
 const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
-const {lexicalVariants,canonicalPhrase}=require('./hybrid-lexicon');
+const {lexicalVariants,canonicalPhrase,translationVariants}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
 const VERSION='ic-hybrid-v2';
 const cache=new WeakMap();
@@ -188,6 +188,88 @@ function fuse(index,queries,kind){
  }
  return {ranked:[...map.values()].sort((a,b)=>b.score-a.score||a.id-b.id),terms:[...terms]};
 }
+// Exact phrase retrieval complements the bag-of-words/LSA search. Find
+// candidates via the rarest indexed word, then match a real contiguous phrase
+// in the source body. A long commentary cannot win simply by repeating tokens.
+// Uses a bounded number of postings/records, no full-library scan or network.
+function phraseMatches(index,text,kind){
+ const cleanHonorifics=x=>x.replace(/(?:صلى|صلی) الله (?:عليه|علیه) وسلم|ﷺ/gu,' ').replace(/\s+/g,' ').trim();
+ const norm=x=>cleanHonorifics(normalize(foldLatin(x)));
+ const q=norm(text).replace(/^(?:who (?:was|is)|what (?:is|was)|which (?:is|was)|the user (?:asks|wants) (?:about|to know)) (?:the )?/, '');
+ const words=q.split(' ');if(words.length<2||words.length>19)return [];
+ const candidates=[q];
+ // Full phrases first; remove only interrogative wrappers or a trailing
+ // detail request. Never drop negation or alter a citation.
+ const trimmed=q.replace(/ (?:according to (?:the )?(?:quran|hadith)|in (?:the )?(?:quran|hadith)|what should (?:the )?\w+ do)$/,'');
+ if(trimmed!==q)candidates.push(trimmed);
+ // When a literal translation has multiple clauses, consider the phrase
+ // following a semicolon/comma separately, retaining every independent query.
+ for(const part of String(text).split(/[;,]/))if(part!==text&&norm(part).split(' ').length>=3)candidates.push(norm(part));
+ const rows=[];
+ for(const phrase of [...new Set(candidates)].slice(0,3)){
+  const ps=phrase.split(' ');if(ps.length<2)continue;
+  const tokens=[...new Set(tokenize(phrase,index.stop))].filter(t=>!queryStop.has(t)&&termMeta(index,t));
+  if(!tokens.length||(tokens.length===1&&(ps.length<4||termMeta(index,tokens[0])[1]>2200)))continue;
+  const useful=tokens.sort((a,b)=>termMeta(index,a)[1]-termMeta(index,b)[1]);
+  const [start,df]=termMeta(index,useful[0]);if(df>6500)continue;
+  const needle=' '+phrase+' ';let pos=start,id=0;
+  for(let j=0;j<df;j++){
+   let n;[n,pos]=readVarint(index.post,pos);id+=n;[n,pos]=readVarint(index.post,pos);
+   const d=index.docs[id];if(!d||(kind!=='all'&&d.kind!==kind))continue;
+   // Cheap prefilter from the existing normalized app record; check original
+   // body too so chapter/collection metadata cannot become a phrase hit.
+   const base=d.normalized||'';
+   // The corpus's pre-normalized text usually needs no work. Fold
+   // diacritics/honorifics only for a candidate that actually contains
+   // them; avoid repeatedly normalizing large multilingual passages.
+   if(!(' '+base+' ').includes(needle)){
+    if(!/[a-z]/.test(phrase)||!/[\u00c0-\u024f]|صلی الله علیه وسلم|صلى الله عليه وسلم/u.test(base))continue;
+    if(!(' '+cleanHonorifics(foldLatin(base))+' ').includes(needle))continue;
+   }
+   const key=['en','ur','roman','ar'].find(k=>typeof d[k]==='string'&&(' '+norm(d[k])+' ').includes(needle));
+   if(!key)continue;
+   const priority=d.kind==='quran'?1.15:d.kind==='hadith'?1.05:d.kind==='dua'?1:0.88;
+   const body=d[key],exactAt=body.indexOf(phrase);
+   // Commentary with an explicit nearby attribution/grade is especially
+   // useful for questions about historical reports. Keep its qualification
+   // rather than offering only the shorter unqualified parallel passage.
+   const context=exactAt>=0?body.slice(Math.max(0,exactAt-150),exactAt+phrase.length+350):'';
+   const grading=d.kind==='tafsir'&&/ضعیف|موضوع|\b(?:weak|fabricated) (?:hadith|report|narration)\b/iu.test(context)?2.5:0;
+   const weight=grading+priority*(2+Math.min(7,ps.length)*.4+Math.min(4,useful.length)*.8)/(1+Math.log1p((body.length||0)/600)*.12);
+   rows.push({d,phrase,terms:[phrase,...ps],weight});
+  }
+ }
+ return rows.sort((a,b)=>b.weight-a.weight||a.d.id.localeCompare(b.d.id)).slice(0,3);
+}
+function directPhrases(index,{question,plan,sourceHints,understood,constraint,language}){
+ const specs=[],seen=new Set();const add=(q,kind,w)=>{
+  if(!q||q.length>180)return;
+  kind=constraint==='all'?(kinds.has(kind)?kind:'all'):constraint;
+  for(const variant of [q,canonicalPhrase(q)]){
+   const k=kind+'|'+variant;if(seen.has(k))continue;seen.add(k);specs.push({q:variant,kind,w});
+  }
+ };
+ // Original question's translation and independently translated phrases have
+ // priority over a speculative answer/locator produced by the search planner.
+ for(const q of translationVariants(question))add(q,constraint,1.55);
+ for(const q of lexicalVariants(question))add(q,constraint,1.45);
+ for(const f of plan.slice(0,3))for(const q of (f.queries||[]).slice(0,2))add(q,f.kind,1.05);
+ for(const h of sourceHints.slice(0,3))add(h.query,h.kind,.9);
+ for(const q of translationVariants(understood||''))add(q,constraint,1.1);
+ const ranked=[];
+ for(const spec of specs.slice(0,12)){
+  for(const r of phraseMatches(index,spec.q,spec.kind))ranked.push({...r,weight:r.weight*spec.w});
+ }
+ // Distinct phrases and records; avoid packing many duplicate versions of
+ // the same report into the limited context.
+ ranked.sort((a,b)=>b.weight-a.weight);
+ const ids=new Set(),keys=new Map(),results=[];
+ for(const r of ranked){
+  if(ids.has(r.d.id)||(keys.get(r.phrase)||0)>=2)continue;ids.add(r.d.id);keys.set(r.phrase,(keys.get(r.phrase)||0)+1);results.push(r);
+  if(results.length>=3)break;
+ }
+ return results;
+}
 function searchHybrid({index,question,history=[],plan=[],understood='',sourceHints=[],language='roman',limit=12}){
  const exact=resolveExact(question,index);
  if(exact.requested){
@@ -203,6 +285,7 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  const originalQueries=[{text:raw,weight:1}];
  if(synonyms.length)originalQueries.push({text:synonyms.join(' '),weight:.55});
  if(understood)originalQueries.push({text:understood,weight:1.5});
+ for(const q of translationVariants(question).slice(0,2))originalQueries.push({text:q,weight:1.5});
  const literalQueries=(language==='en'?[]:lexicalVariants(question)).map(text=>({text,weight:1.3}));
  const lexical=literalQueries.length?fuse(index,literalQueries,constraint):null;
  const original=fuse(index,originalQueries,constraint);
@@ -250,6 +333,7 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  };
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
+ for(const r of directPhrases(index,{question,plan,sourceHints,understood,constraint,language}))add(r.d,r.terms);
  if(lexical?.ranked.length){
   for(const i of [0,1]){const row=lexical.ranked[i];if(row)add(index.docs[row.id],lexical.terms);}
  }
@@ -301,4 +385,4 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  }
  return {index,exact,evidence:[...merged.values()],diagnostics:{mode:'hybrid',facets:ordered.length,keywordAndSemantic:true}};
 }
-module.exports={VERSION,loadHybridIndex,searchHybrid,rankTerms,tokenize,stem,explicitKind,resolveExact,evidenceFor};
+module.exports={VERSION,loadHybridIndex,searchHybrid,rankTerms,tokenize,stem,explicitKind,resolveExact,evidenceFor,phraseMatches};

@@ -76,7 +76,7 @@ function validateAnswer(raw,{language,index,exact,allowedIds,shownEvidence,trace
    const r=references.find(r=>r.id===id);
    return r?.kind==='tafsir'&&/\b(hanafi|hanfi|shafi\w*|maliki|hanbali)\b|حنفی|شافعی|مالکی|حنبلی|हनफ़ी|शाफ़ई|शाफ़ी/iu.test(r.quote);
    })){rejectStatement('school-claim-not-supported-by-commentary',ids);failed=true;continue;}
-  if(!supportsGrades(s.text,ids.map(id=>references.find(r=>r.id===id)?.source))) {rejectStatement('hadith-grade-not-supported',ids);failed=true;continue;}
+  if(!supportsGrades(s.text,ids.map(id=>{const r=references.find(r=>r.id===id);return r?{...r.source,citedQuote:r.quote}:null;}))) {rejectStatement('hadith-grade-not-supported',ids);failed=true;continue;}
   statements.push({text:s.text.trim(),kind:s.kind,sourceIds:ids});
   trace?.record('statement_accepted',{statementIndex,sourceIds:ids});
  }

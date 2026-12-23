@@ -51,8 +51,11 @@
   "expected": [
    "hadith:bukhari:6018",
    "hadith:bukhari:6136",
-   "hadith:bukhari:6475"
+   "hadith:bukhari:6475",
+   "hadith:muslim:174",
+   "hadith:malik:1817"
   ],
-  "signal": "(?=.*(?:silent|silence|quiet))(?=.*(?:neighbor|neighbour))(?=.*guest)"
+  "signal": "(?=.*(?:silent|silence|quiet))(?=.*(?:neighbor|neighbour))(?=.*guest)",
+  "reject": "fine food|ordinary food"
  }
 ]

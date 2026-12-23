@@ -1,0 +1,2016 @@
+{
+ "revision": "a92fd79252fd6b3a5f06df3db7e4c17190dfd386",
+ "architecture": "conversation-v3.3-verified-spans",
+ "cases": [
+  {
+   "id": "U01",
+   "question": "Hadees ke mutabiq ruku se uthne par kya padhna chahiye?",
+   "language": "roman",
+   "expected": [
+    "hadith:bukhari:789",
+    "hadith:bukhari:799",
+    "hadith:bukhari:804",
+    "hadith:ibnmajah:878"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "According to hadith, after rising from ruku one should recite \"Sami‘a Allahu liman hamidah\" (Allah hears those who praise Him).",
+    "facets": [
+     {
+      "kind": "hadith",
+      "queries": [
+       "what to say after rising from ruku"
+      ],
+      "groups": [],
+      "boost": []
+     },
+     {
+      "kind": "hadith",
+      "queries": [
+       "recite \"Rabbana wa laka al-hamd\" after ruku"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Sami‘a Allahu liman hamidah after ruku"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Rabbana wa laka al-hamd after ruku"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:muslim:862",
+    "hadith:nasai:1482",
+    "hadith:ibnmajah:878",
+    "hadith:muslim:1549",
+    "hadith:bukhari:789",
+    "hadith:malik:503",
+    "hadith:ibnmajah:862",
+    "hadith:bukhari:1001",
+    "hadith:tirmidhi:3423",
+    "hadith:nasai:1150"
+   ],
+   "oldStatements": [
+    {
+     "text": "Ruku se uthte hue Nabi ﷺ ne farmaya: “Sami‘Allahu liman hamidah” (Allah sunta hai jo uski tasbeeh karta hai).",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:ibnmajah:878",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Is ke baad woh kehte the: “Rabbana lakal‑hamd” (Hamari duaa hai ke hamara hamd sirf Allah ke liye hai).",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:bukhari:789",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U02",
+   "question": "Quran me Allah ne apne bandon ke kareeb hone aur dua sunne ke baare me kya kaha hai?",
+   "language": "roman",
+   "expected": [
+    "quran:2:186"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Quran says that Allah is close to His servants and that He hears their prayers when they call upon Him.",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "Allah is near to His servants",
+       "Allah hears the supplications of His servants"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Allah is near to His servants and answers their call"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "My hearing is near when the servant calls"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:2:186",
+    "quran:54:10",
+    "quran:35:18",
+    "quran:35:14",
+    "quran:4:46",
+    "quran:27:80",
+    "quran:50:41",
+    "quran:11:20",
+    "quran:28:64",
+    "quran:30:52",
+    "quran:19:52",
+    "quran:40:43",
+    "quran:35:22",
+    "quran:7:194",
+    "quran:3:38"
+   ],
+   "oldStatements": [
+    {
+     "text": "Allah farmata hai ke woh apne bandon ke qareeb hai aur jab woh usse dua karte hain to woh unki duaein sunta aur jawab deta hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:186",
+       "span": 1
+      },
+      {
+       "source_id": "quran:3:38",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U03",
+   "question": "Quran ke mutabiq agar qarzdaar mushkil mein ho to uske saath kya karna chahiye?",
+   "language": "roman",
+   "expected": [
+    "quran:2:280"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "According to the Qur’an, if a debtor is in difficulty, one should grant him a postponement or ease until he can pay.",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "debtor in difficulty give him respite",
+       "debtor in difficulty give him postponement"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "If the debtor is in difficulty, give him a period of grace until it is easy for him to pay."
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "If the debtor is in a state of weakness, give him a postponement."
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:65:4",
+    "quran:30:54",
+    "quran:65:6",
+    "quran:65:7",
+    "quran:2:282",
+    "quran:35:30",
+    "quran:7:58",
+    "quran:2:196",
+    "quran:31:14",
+    "quran:2:280",
+    "quran:86:17",
+    "quran:2:266",
+    "quran:33:37",
+    "quran:4:127",
+    "quran:24:39"
+   ],
+   "oldStatements": [
+    {
+     "text": "Qur’an ke mutabiq, jab qarzdaar mushkil mein ho to usko waqt dena chahiye takay aasan ho kar wapas kar sake, aur agar mumkin ho to qarz ko sadaqah ke roop mein maaf kar dena behtar hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:280",
+       "span": 1
+      },
+      {
+       "source_id": "quran:2:282",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U04",
+   "question": "Quran mein ghaib ka ilm kis ke paas bataya gaya hai?",
+   "language": "roman",
+   "expected": [
+    "quran:27:65",
+    "quran:6:59"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Quran says that knowledge of the unseen belongs only to Allah.",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "knowledge of the unseen in Quran",
+       "who has ilm al-ghayb in Quran"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "keys of the unseen none knows them except Allah"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Allah knows what is in the heavens and the earth and the unseen"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:27:65",
+    "quran:49:18",
+    "quran:53:35",
+    "quran:11:123",
+    "quran:35:38",
+    "quran:59:22",
+    "quran:68:47",
+    "quran:72:26",
+    "quran:18:22",
+    "quran:85:22",
+    "quran:7:188",
+    "quran:16:77",
+    "quran:18:26",
+    "quran:56:78",
+    "quran:5:109"
+   ],
+   "oldStatements": [
+    {
+     "text": "Quran ke mutabiq ghaib ka ilm sirf Allah ke paas hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:27:65",
+       "span": 1
+      },
+      {
+       "source_id": "quran:49:18",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U05",
+   "question": "Jab musibat aa jaye to Quran mein kya kehne ki talqeen hai?",
+   "language": "roman",
+   "expected": [
+    "quran:2:156"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "When hardship occurs, what does the Quran instruct us to say?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "what to say when in hardship",
+       "Quranic phrase for calamity"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Inna lillahi wa inna ilayhi raji'un"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Inna ma'al usri yusra"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Hasbunallahu wa ni'mal wakeel"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:2:156",
+    "quran:8:20",
+    "quran:107:7",
+    "quran:22:28",
+    "quran:94:6",
+    "quran:23:97",
+    "quran:107:3",
+    "quran:107:6",
+    "quran:11:81",
+    "quran:31:14",
+    "quran:19:18",
+    "quran:5:79",
+    "quran:107:2",
+    "quran:9:98",
+    "quran:68:6"
+   ],
+   "oldStatements": [
+    {
+     "text": "Jab musibat aaye to Quran ke mutabiq kahna chahiye: \"Inna lillahi wa inna ilayhi raji'un\" (Yaqeenan hum Allah ke hain aur usi ki taraf wapas jaayenge).",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:156",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U06",
+   "question": "What does the Quran say about being mindful of Allah to the best of one's ability?",
+   "language": "en",
+   "expected": [
+    "quran:64:16"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "The user wants Quranic verses that tell believers to be mindful of Allah and to do so within their ability.",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "remember Allah",
+       "Allah does not burden a soul beyond its capacity"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "those who have believed and whose hearts find peace by the remembrance of Allah"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "remember Me; I will remember you"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Allah does not burden a soul beyond its capacity"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:13:28",
+    "quran:54:32",
+    "quran:2:286",
+    "quran:16:79",
+    "quran:65:7",
+    "quran:54:22",
+    "quran:39:22",
+    "quran:29:45",
+    "quran:40:4",
+    "quran:55:33",
+    "quran:54:40",
+    "quran:4:173",
+    "quran:2:198",
+    "quran:27:60",
+    "quran:6:142"
+   ],
+   "oldStatements": [
+    {
+     "text": "Allah does not place a burden on any person beyond what He has given them, so one should strive to remember and worship Him within one’s capacity.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:286",
+       "span": 1
+      },
+      {
+       "source_id": "quran:65:7",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Those who believe and whose hearts find rest in the remembrance of Allah experience peace and tranquility.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:13:28",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U07",
+   "question": "कुरआन में इंसान को उसकी कोशिश का फल मिलने के बारे में क्या कहा गया है?",
+   "language": "hi",
+   "expected": [
+    "quran:53:39",
+    "quran:53:40",
+    "quran:53:41"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "What does the Quran say about a person receiving the result of his effort?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "man strives",
+       "reward for effort"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "quran:53:39",
+      "query": "And that there is not for man except that he strives"
+     },
+     {
+      "kind": "quran",
+      "locator": "quran:2:286",
+      "query": "Allah does not burden a soul beyond its capacity"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:53:39",
+    "quran:4:95",
+    "quran:2:286",
+    "quran:17:19",
+    "quran:3:186",
+    "quran:65:7",
+    "quran:2:114",
+    "quran:22:78",
+    "quran:39:51",
+    "quran:55:33",
+    "quran:29:8",
+    "quran:21:94",
+    "quran:6:142",
+    "quran:83:26",
+    "quran:92:4"
+   ],
+   "oldStatements": [
+    {
+     "text": "क़ुरआन कहता है कि इंसान को केवल वही मिलता है जो वह करता है; उसके अच्छे कामों का इनाम और बुरे कामों की सज़ा मिलती है।",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:53:39",
+       "span": 1
+      },
+      {
+       "source_id": "quran:2:286",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "जो लोग ईमान के साथ निष्ठा से प्रयास करते हैं, उनके प्रयास कभी व्यर्थ नहीं जाते; उनका काम दर्ज किया जाता है और उन्हें प्रतिफल दिया जाता है।",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:21:94",
+       "span": 1
+      },
+      {
+       "source_id": "quran:4:95",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U08",
+   "question": "قرآن میں معاف کرنا اور درگزر کرنے کے بارے میں کیا تعلیم ہے؟",
+   "language": "ur",
+   "expected": [
+    "quran:24:22",
+    "quran:42:40",
+    "quran:3:134"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Qur'an teaches that forgiving and overlooking others is a virtue, praised as better than charity and rewarded by Allah.",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "forgive",
+       "forgiveness",
+       "overlook"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "quran:2:263",
+      "query": "Kind speech and forgiveness are better than charity"
+     },
+     {
+      "kind": "quran",
+      "locator": "quran:3:134",
+      "query": "And those who spend in the cause of Allah, restrain anger, and forgive"
+     },
+     {
+      "kind": "quran",
+      "locator": "quran:42:40",
+      "query": "Whoever pardons and makes reconciliation, his reward is with Allah"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:4:99",
+    "quran:64:14",
+    "quran:2:263",
+    "quran:3:134",
+    "quran:42:40",
+    "quran:49:10",
+    "quran:64:17",
+    "quran:12:57",
+    "quran:110:3",
+    "quran:49:9",
+    "quran:2:265",
+    "quran:73:20",
+    "quran:24:22",
+    "quran:63:6",
+    "quran:5:13"
+   ],
+   "oldStatements": [
+    {
+     "text": "قرآن مؤمنوں کو دوسروں کو معاف کرنے اور درگزر کرنے کا حکم دیتا ہے اور کہتا ہے کہ اگر ہم معاف کریں تو اللہ بھی بہت زیادہ معاف کرنے والا اور رحمان ہے۔",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:64:14",
+       "span": 1
+      },
+      {
+       "source_id": "quran:5:13",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "معاف کرنے اور صلح کرنے کا اجر اللہ کے پاس ہے؛ یہ عمل صدقے سے بہتر ہے اور اللہ ان لوگوں سے محبت کرتا ہے جو معاف کرتے ہیں۔",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:263",
+       "span": 1
+      },
+      {
+       "source_id": "quran:42:40",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U09",
+   "question": "What two things does the Quran tell believers to seek help through?",
+   "language": "en",
+   "expected": [
+    "quran:2:45",
+    "quran:2:153"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Quran tells believers to seek help through patience and prayer.",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "seek help through patience and prayer",
+       "help through patience and prayer"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "seek help through patience and prayer"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "seek help through patience and prayer"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:2:153",
+    "quran:2:45",
+    "quran:62:10",
+    "quran:3:125",
+    "quran:66:4",
+    "quran:73:20",
+    "quran:12:18",
+    "quran:6:34",
+    "quran:4:92",
+    "quran:50:39",
+    "quran:3:160",
+    "quran:59:8",
+    "quran:76:26",
+    "quran:8:72",
+    "quran:6:97"
+   ],
+   "oldStatements": [
+    {
+     "text": "The Quran tells believers to seek help through patience and prayer (Salat).",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:153",
+       "span": 1
+      },
+      {
+       "source_id": "quran:2:45",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U10",
+   "question": "Quran mein kaunsi namaz ki tilawat ko mashhood kaha gaya hai?",
+   "language": "roman",
+   "expected": [
+    "quran:17:78"
+   ],
+   "oldResult": "FAIL",
+   "plan": {},
+   "oldSelected": [
+    "quran:17:79",
+    "quran:17:78",
+    "quran:2:110",
+    "quran:22:41",
+    "quran:3:113",
+    "quran:2:83",
+    "quran:29:45",
+    "quran:4:103",
+    "quran:35:29"
+   ],
+   "oldStatements": [
+    {
+     "text": "Subah ki namaz (fajr) ki tilawat ko Quran mein mashhoor (ever witnessed) kaha gaya hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:17:78",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U11",
+   "question": "Hadees mein raste se takleef dene wali cheez hataana iman ka hissa hai kya?",
+   "language": "roman",
+   "expected": [
+    "hadith:nasai:5005"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "Is removing a harmful object from the road considered part of faith according to hadith?",
+    "facets": [
+     {
+      "kind": "hadith",
+      "queries": [
+       "removing harmful thing from the road is an act of faith",
+       "clearing the path is a deed of iman"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "whoever removes a harmful thing from the road it is charity"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "clearing a dangerous obstacle from the path is rewarded"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:ibnmajah:57",
+    "hadith:abudawud:2516",
+    "hadith:ahmed:1014",
+    "hadith:muslim:152",
+    "hadith:abudawud:2497",
+    "hadith:bukhari:2989",
+    "hadith:nasai:5005",
+    "hadith:abudawud:2498",
+    "hadith:ibnmajah:3681",
+    "hadith:bukhari:4947",
+    "hadith:tirmidhi:2614",
+    "hadith:abudawud:2541"
+   ],
+   "oldStatements": [
+    {
+     "text": "Haan, hadees ke mutabiq raste se takleef dene wali cheez hataana iman ka ek hissa hai; yeh imaan ki sabse chhoti shakh hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:ibnmajah:57",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:nasai:5005",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U12",
+   "question": "Hadees ke mutabiq jab imam Ameen kahe to namazi ko kya karna chahiye?",
+   "language": "roman",
+   "expected": [
+    "hadith:bukhari:780",
+    "hadith:bukhari:782",
+    "hadith:bukhari:6402",
+    "hadith:nasai:928",
+    "hadith:tirmidhi:250"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "According to hadith, when the Imam says “Ameen”, the worshipper should also say “Ameen”.",
+    "facets": [
+     {
+      "kind": "hadith",
+      "queries": [
+       "When the Imam says Ameen, say Ameen",
+       "If the Imam does not say Ameen, do not say it"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Imam says Ameen what should worshipper do"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Imam says Ameen what should worshipper do"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:nasai:927",
+    "hadith:muslim:920",
+    "hadith:bukhari:4475",
+    "hadith:malik:191",
+    "hadith:malik:1020",
+    "hadith:malik:237",
+    "hadith:abudawud:716",
+    "hadith:abudawud:763",
+    "hadith:abudawud:935",
+    "hadith:ahmed:680"
+   ],
+   "oldStatements": [
+    {
+     "text": "Jab imam \"Ghair al-Maghdubi alaihim walad-Dallin\" kahe, namazi ko zaroor \"Ameen\" kehna chahiye.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:nasai:927",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:bukhari:4475",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Agar uska Ameen farishtey ki Ameen ke saath milta hai, to uske tamam pichle gunaah maaf ho jate hain.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:muslim:920",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:abudawud:935",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U13",
+   "question": "Safar mein namaz qasr karne ka zikr sahih hadees mein kis tarah hai?",
+   "language": "roman",
+   "expected": [
+    "hadith:bukhari:1080",
+    "hadith:bukhari:4297",
+    "hadith:bukhari:4299",
+    "hadith:bukhari:1089",
+    "hadith:nasai:1442",
+    "hadith:abudawud:1201"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "How is the shortening of the prayer while traveling described in authentic hadith?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "qasar prayer travel sahih hadith",
+       "shortening salat while traveling authentic hadith"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "qasar prayer travel sahih bukhari"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "qasar prayer travel sahih muslim"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "qasar prayer travel sahih abu dawud"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:nasai:1440",
+    "hadith:ibnmajah:1194",
+    "hadith:ibnmajah:1072",
+    "hadith:abudawud:1270",
+    "hadith:nasai:1442",
+    "hadith:nasai:1458",
+    "hadith:ahmed:168",
+    "hadith:nasai:1434",
+    "hadith:ibnmajah:1063",
+    "hadith:nasai:323",
+    "hadith:malik:342",
+    "hadith:bukhari:1081"
+   ],
+   "oldStatements": [
+    {
+     "text": "Sahih Sunan an‑Nasai (hadith 1442) ke mutabiq, Allah ne Rasool ﷺ par farmaya ke: ‘Waqt‑e‑sukoon mein chaar rakat, safar mein do rakat, aur khauf ke waqt ek rakat.’",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:nasai:1442",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Sahih Bukhari (1081) aur Sunan an‑Nasai (1458) se maloom hota hai ke Rasool ﷺ aur unke sahaba safar mein har farz ki namaz do rakat mein ada karte the, aur ye rakat mukammal hoti thi.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:bukhari:1081",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:nasai:1458",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U14",
+   "question": "What does hadith say if someone merely doubts they passed wind during prayer?",
+   "language": "en",
+   "expected": [
+    "hadith:bukhari:137",
+    "hadith:bukhari:177"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The hadith says that if a person only doubts that he passed wind during prayer, he should continue the prayer and not break his wudu.",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "hadith doubt passed wind prayer"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "if a man doubts whether he passed wind, he should not break his wudu"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "if one is unsure whether wind passed, continue the prayer"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "doubt of passing wind during salah, do not stop"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:malik:854",
+    "hadith:malik:153",
+    "hadith:abudawud:1174",
+    "hadith:muslim:804",
+    "hadith:bukhari:137",
+    "hadith:abudawud:176",
+    "hadith:bukhari:3285",
+    "hadith:malik:914",
+    "hadith:nasai:160",
+    "hadith:bukhari:1222",
+    "hadith:bukhari:135",
+    "hadith:bukhari:1231"
+   ],
+   "oldStatements": [
+    {
+     "text": "If a person only doubts that he passed wind during prayer, the Prophet said he should not leave the prayer unless he actually hears a sound or smells the wind.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:bukhari:137",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:abudawud:176",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:muslim:804",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:nasai:160",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U15",
+   "question": "Khana shuru karte waqt ki dua aur agar bhool jayein toh kya kehna hai?",
+   "language": "roman",
+   "expected": [
+    "dua:69:178"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "What is the supplication to recite when beginning a meal, and what should be said if it is forgotten?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "dua before eating",
+       "what to say if forget the dua before eating"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "hadith:bukhari:5670",
+      "query": "dua before eating"
+     },
+     {
+      "kind": "hadith",
+      "locator": "hadith:abudawud:3715",
+      "query": "if forget to say bismillah before eating"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:ibnmajah:3264",
+    "dua:69:178",
+    "dua:118:236",
+    "tafsir:ur:5:114:5",
+    "hadith:bukhari:5670",
+    "hadith:malik:510",
+    "hadith:abudawud:3715"
+   ],
+   "oldStatements": [
+    {
+     "text": "Khana shuru karte waqt \"Bismillah\" (بِسْمِ ٱللَّٰهِ) kahen.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:ibnmajah:3264",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Agar shuru mein \"Bismillah\" kehna bhool jayein, to \"Bismillah fi awlihi wa akhirihi\" (بِسْمِ ٱللَّٰهِ فِي أَوْلِيهِ وَآخِرِهِ) kahen.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:ibnmajah:3264",
+       "span": 1
+      },
+      {
+       "source_id": "dua:69:178",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U16",
+   "question": "سفر شروع کرنے کی دعا میں سواری کے متعلق کیا کہا جاتا ہے؟",
+   "language": "ur",
+   "expected": [
+    "dua:96:207"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "What is the wording about the vehicle in the supplication recited when beginning a journey?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "du'a for starting a journey vehicle",
+       "supplication when boarding transport"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Bismillahi alladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa huwa as-sami' al-'alim"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Bismillahi alladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:tirmidhi:3447",
+    "hadith:tirmidhi:3438",
+    "dua:96:207",
+    "hadith:ibnmajah:3869",
+    "quran:18:62",
+    "story:ibrahim:ibrahim_safa_aur_marwa_ke_darmiyan",
+    "hadith:bukhari:1111",
+    "tafsir:en:63:5:3"
+   ],
+   "oldStatements": [
+    {
+     "text": "دعا میں کہا گیا: \"سبحان الذي سخر لنا هذا وما كنا له مقرنين\"۔",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:tirmidhi:3447",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U17",
+   "question": "Nuh alaihis salam apni qaum ke darmiyan kitni muddat rahe?",
+   "language": "roman",
+   "expected": [
+    "story:nuh:nuh_lambi_muddat",
+    "quran:29:14"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "How many years did Prophet Noah (peace be upon him) stay among his people?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "Nuh stayed among his people for a thousand years except fifty",
+       "Nuh's preaching lasted about 950 years"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Nuh stayed among his people for a thousand years except fifty"
+     },
+     {
+      "kind": "tafsir",
+      "locator": "",
+      "query": "Nuh was among his people for a thousand years, minus fifty"
+     }
+    ]
+   },
+   "oldSelected": [
+    "story:nuh:nuh_lambi_muddat",
+    "tafsir:ar:56:88:4",
+    "quran:29:14",
+    "tafsir:en:29:14:1",
+    "dua:108:226",
+    "hadith:nasai:2442",
+    "tafsir:en:37:75:1",
+    "quran:70:4",
+    "story:nuh:nuh_kashti_banane_ka_hukm",
+    "dua:108:224"
+   ],
+   "oldStatements": [
+    {
+     "text": "Nuh alaihis salam apni qaum ke darmiyan nau sau pachaas (950) saal rahe.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "story:nuh:nuh_lambi_muddat",
+       "span": 1
+      },
+      {
+       "source_id": "quran:29:14",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U18",
+   "question": "Ibrahim AS ne dil ka itminan hasil karne ke liye Allah se kya dikhane ko kaha tha?",
+   "language": "roman",
+   "expected": [
+    "story:ibrahim:ibrahim_dil_ka_itminan",
+    "quran:2:260"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "Prophet Ibrahim asked Allah to show him how He gives life to the dead, seeking reassurance of his heart.",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "Ibrahim said My Lord show me how You give life to the dead"
+      ],
+      "groups": [],
+      "boost": []
+     },
+     {
+      "kind": "quran",
+      "queries": [
+       "When Ibrahim asked Allah to demonstrate the giving of life to the dead"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Ibrahim said My Lord show me how You give life to the dead"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "When Ibrahim asked Allah to show him how He gives life to the dead"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:2:260",
+    "story:ibrahim:ibrahim_dil_ka_itminan",
+    "tafsir:en:2:260:1",
+    "dua:55:157",
+    "hadith:ibnmajah:4026",
+    "quran:2:73",
+    "quran:2:258",
+    "quran:25:3",
+    "story:yaqub:yaqub_gham_mein_umeed",
+    "tafsir:en:2:260:3",
+    "tafsir:en:2:72:1",
+    "story:ibrahim:ibrahim_rabb_ke_bare_mein_daleel"
+   ],
+   "oldStatements": [
+    {
+     "text": "Ibrahim AS ne dil ka itminan hasil karne ke liye Allah se yeh dikhane ko kaha ke aap mare hue ko kaise zinda karte hain.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:2:260",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U19",
+   "question": "What does Tafseer Ibn Kathir explain about Quran 93:3?",
+   "language": "en",
+   "expected": [
+    "tafsir:93:3"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {},
+   "oldSelected": [
+    "tafsir:en:93:1:1",
+    "tafsir:en:93:1:2",
+    "tafsir:en:93:1:3",
+    "tafsir:en:93:1:4",
+    "tafsir:en:93:1:5",
+    "tafsir:en:93:1:6"
+   ],
+   "oldStatements": [
+    {
+     "text": "Ibn Kathir explains that the verse was revealed after the idolators said Allah had abandoned and hated the Prophet, and it reassures that Allah has neither forsaken nor hates him.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "tafsir:en:93:1:2",
+       "span": 1
+      },
+      {
+       "source_id": "tafsir:en:93:1:1",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "He also notes that Allah swears by the forenoon and the night when it darkens in this verse.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "tafsir:en:93:1:2",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U20",
+   "question": "Hazrat Luqman ne apne bete ko shirk ke baare me Quran mein kya naseehat di?",
+   "language": "roman",
+   "expected": [
+    "quran:31:13"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "What advice did Luqman give his son about shirk according to the Qur'an?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "Do not associate partners with Allah",
+       "O my son, do not be a partner to Allah"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Luqman said to his son, O my son, do not associate partners with Allah"
+     },
+     {
+      "kind": "tafsir",
+      "locator": "",
+      "query": "Luqman's advice to his son against shirk"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:31:13",
+    "quran:12:108",
+    "quran:9:31",
+    "quran:30:13",
+    "quran:31:12",
+    "quran:31:33",
+    "quran:19:35",
+    "quran:18:38",
+    "quran:65:6",
+    "quran:31:16",
+    "quran:17:111",
+    "quran:16:86",
+    "quran:31:4",
+    "quran:31:17",
+    "quran:72:20"
+   ],
+   "oldStatements": [
+    {
+     "text": "O my son! Join not in worship others with Allah; joining others in worship with Allah is a great zulm (wrong).",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:31:13",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N01",
+   "question": "Kisi ne mujhe salam kiya to Quran ke mutabiq jawab kaisa dena chahiye?",
+   "language": "roman",
+   "expected": [
+    "quran:4:86"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "If someone greets me, how should I reply according to the Quran?",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "greet in return with something better",
+       "when you are greeted with a greeting"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "quran:4:86",
+      "query": "When you are greeted with a greeting, greet in return with something better than it."
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:24:61",
+    "quran:37:109",
+    "quran:4:86",
+    "quran:58:8",
+    "quran:24:27",
+    "quran:33:56",
+    "quran:37:79",
+    "quran:37:29",
+    "quran:37:120",
+    "quran:33:44",
+    "quran:29:61",
+    "quran:21:103",
+    "quran:14:23",
+    "quran:25:63",
+    "quran:8:19"
+   ],
+   "oldStatements": [
+    {
+     "text": "Jab koi aapko salam (As‑Salaam ‘Alaikum) deta hai, to Qur’an ke mutabiq aapko ya to behtar salam (Wa Alaikum as‑Salaam) kehna chahiye, ya kam se kam barabar ka salam wapas dena chahiye.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:4:86",
+       "span": 1
+      },
+      {
+       "source_id": "quran:24:61",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N02",
+   "question": "What approach does the Quran teach for inviting people to the way of God and discussing differences?",
+   "language": "en",
+   "expected": [
+    "quran:16:125"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Quran advises calling people to the way of God with wisdom and good advice, and handling disagreements by speaking in the best and most courteous manner.",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "invite to the way of your Lord with wisdom and good admonition",
+       "argue with the People of the Book in the best manner"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "quran:6:125",
+      "query": "invite to the way of your Lord with wisdom and good admonition"
+     },
+     {
+      "kind": "quran",
+      "locator": "quran:29:46",
+      "query": "argue with the People of the Book in the best manner"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:6:125",
+    "quran:16:125",
+    "quran:29:46",
+    "quran:65:2",
+    "quran:4:90",
+    "quran:22:68",
+    "quran:35:37",
+    "quran:17:39",
+    "quran:9:121",
+    "quran:42:15",
+    "quran:2:133",
+    "quran:18:7",
+    "quran:7:138",
+    "quran:3:173"
+   ],
+   "oldStatements": [
+    {
+     "text": "The Qur’an instructs to invite people to the Way of Allah with wisdom and fair preaching, and to argue with them in a better, kind and courteous manner.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:16:125",
+       "span": 1
+      },
+      {
+       "source_id": "quran:29:46",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N03",
+   "question": "खर्च करने में फिजूलखर्ची और कंजूसी के बीच कुरआन क्या सिखाता है?",
+   "language": "hi",
+   "expected": [
+    "quran:25:67"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "The Quran teaches that one should avoid both wasteful extravagance and stinginess, and instead spend in moderation.",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "Quran wasteful spending and stinginess",
+       "Quran neither extravagant nor miserly"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "wasteful spending"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "neither extravagant nor miserly"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:17:26",
+    "quran:25:67",
+    "quran:17:29",
+    "quran:2:3",
+    "quran:7:31",
+    "quran:25:3",
+    "quran:4:6",
+    "quran:5:64",
+    "quran:24:37",
+    "quran:2:272",
+    "quran:6:141",
+    "quran:17:37",
+    "quran:2:195",
+    "quran:4:135",
+    "quran:24:35"
+   ],
+   "oldStatements": [
+    {
+     "text": "क़ुरआन कहता है कि जो लोग खर्च करते हैं, वे न तो फिजूलखर्ची करते हैं और न ही कंजूसी, बल्कि दोनों के बीच मध्यम मार्ग अपनाते हैं।",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:25:67",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "सूरह इज़राइल (१७:२६) में रिश्तेदारों, गरीबों और मुसाफ़िरों को उनका हक़ दिया गया है और कहा गया है कि धन को बर्बादी वाले खर्चीले की तरह बर्बाद न किया जाए; और (१७:२९) में हाथ को कंजूसी की तरह कसकर न रखा जाए और न ही अत्यधिक खर्चीला बनें।",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:17:26",
+       "span": 1
+      },
+      {
+       "source_id": "quran:17:29",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N04",
+   "question": "قرآن میں زمین پر تکبر کے ساتھ چلنے کے متعلق کیا کہا گیا ہے؟",
+   "language": "ur",
+   "expected": [
+    "quran:17:37"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "What does the Qur'an say about walking on the earth with arrogance?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "walk upon the earth arrogantly",
+       "do not walk on the earth in pride"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "quran:17:37",
+      "query": "وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا"
+     },
+     {
+      "kind": "quran",
+      "locator": "quran:17:37",
+      "query": "and do not walk upon the earth arrogantly"
+     }
+    ]
+   },
+   "oldSelected": [
+    "quran:17:37",
+    "quran:31:18",
+    "quran:30:25",
+    "quran:67:15",
+    "quran:29:22",
+    "quran:10:83",
+    "quran:6:59",
+    "quran:17:95",
+    "quran:34:9",
+    "quran:10:61",
+    "quran:25:63",
+    "quran:16:49"
+   ],
+   "oldStatements": [
+    {
+     "text": "قرآن میں اللہ تعالیٰ نے فرمایا: \"وَلَا تَمْشِ فِى ٱلْأَرْضِ مَرَحًا\" (سورۃ اسراء 37) یعنی زمین پر تکبر کے ساتھ مت چل۔",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:17:37",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "اور اسی طرح فرمایا: \"nor walk in insolence through the earth\" (سورۃ لقمان 18) یعنی زمین پر تکبر کے ساتھ مت چل۔",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "quran:31:18",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N05",
+   "question": "Hadees ki roshni mein asal taqatwar insaan kise kehte hain, kushti jeetne wale ko ya kisi aur ko?",
+   "language": "roman",
+   "expected": [
+    "hadith:bukhari:6114"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "In hadith, who is described as the truly strong person – the wrestling champion or someone else?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "the strong is the one who controls his anger",
+       "the strong is not the one who overpowers others"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "\"The strong is not the one who overpowers others, but the strong is the one who controls himself while angry\""
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "\"The strong is the one who restrains his anger\""
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:bukhari:6114",
+    "hadith:nasai:2598",
+    "hadith:ibnmajah:1590",
+    "hadith:muslim:6644",
+    "hadith:muslim:6643",
+    "hadith:ibnmajah:4186",
+    "hadith:bukhari:3423",
+    "hadith:ahmed:107",
+    "hadith:malik:1769",
+    "hadith:ahmed:1353",
+    "hadith:nasai:5705",
+    "hadith:ahmed:481",
+    "hadith:malik:1599"
+   ],
+   "oldStatements": [
+    {
+     "text": "Hadees ke mutabiq, asli taqatwar insaan woh hai jo gussa ya anger mein apne aap ko qaboo mein rakhta hai, na ke jo kushti ya jismani taqat se jeetta hai.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:bukhari:6114",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:muslim:6644",
+       "span": 1
+      }
+     ]
+    },
+    {
+     "text": "Sahih Muslim aur Malik ki riwayat mein bhi kaha gaya hai ke mazboot insaan woh hai jo gusse ko roke, na ke jo dushman ko zameen par gira de.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:muslim:6643",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:malik:1769",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "N06",
+   "question": "What does the hadith say about a believer's speech, their neighbour and their guest?",
+   "language": "en",
+   "expected": [
+    "hadith:bukhari:6018",
+    "hadith:bukhari:6136",
+    "hadith:bukhari:6475"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "The hadith states that a believer does not slander, curse, speak ill of his neighbour, nor insult his guest.",
+    "facets": [
+     {
+      "kind": "hadith",
+      "queries": [
+       "does not speak ill of neighbour",
+       "does not insult guest"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "believer not slanderer neighbour guest"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:malik:1817",
+    "hadith:muslim:174",
+    "hadith:bukhari:6019",
+    "hadith:bukhari:6475",
+    "hadith:abudawud:5154",
+    "hadith:bukhari:4250",
+    "hadith:muslim:176",
+    "hadith:muslim:173",
+    "hadith:bukhari:5189",
+    "hadith:bukhari:6136",
+    "hadith:ibnmajah:3672",
+    "hadith:bukhari:6135",
+    "hadith:bukhari:6018"
+   ],
+   "oldStatements": [
+    {
+     "text": "The Prophet said that a believer who has faith in Allah and the Last Day must either speak good or remain silent, be generous to his neighbour, and treat his guest generously – hosting him for a day and a night with fine food and for three days with ordinary food, any longer being considered charity.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:muslim:174",
+       "span": 1
+      },
+      {
+       "source_id": "hadith:malik:1817",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "question": "hamare nabi kon hai ?",
+   "language": "roman",
+   "expected": [
+    "quran:33:40"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "Who is our prophet?",
+    "facets": [
+     {
+      "kind": "quran",
+      "queries": [
+       "Muhammad is the Messenger of Allah",
+       "You are the best of the messengers"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "Muhammad is the Messenger of Allah"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "You are the best of the messengers"
+     }
+    ]
+   },
+   "oldSelected": [
+    "dua:23:54",
+    "hadith:muslim:6108",
+    "tafsir:ur:61:5:2",
+    "quran:4:61",
+    "quran:98:7",
+    "hadith:nasai:1746",
+    "story:muhammad:muhammad_tabuk_safar",
+    "tafsir:en:11:69:5",
+    "quran:29:7"
+   ],
+   "oldStatements": [
+    {
+     "text": "Hamare Nabi Muhammad ﷺ hain.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "tafsir:ur:61:5:2",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "question": "sbse pehle nabi kon the ?",
+   "language": "roman",
+   "expected": [
+    "tafsir:ur:4:163:2"
+   ],
+   "oldResult": "FAIL",
+   "plan": {
+    "intent": "search",
+    "understood": "Who was the first prophet?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "Who was the first prophet?",
+       "Who is the first messenger?"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "first prophet"
+     },
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "first prophet"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:bukhari:692",
+    "hadith:bukhari:3570",
+    "tafsir:ur:61:5:2",
+    "quran:4:69",
+    "hadith:abudawud:4673",
+    "tafsir:en:17:78:5",
+    "story:muhammad:muhammad_khadija_ki_tasalli",
+    "dua:131:266"
+   ],
+   "oldStatements": []
+  },
+  {
+   "id": "R3",
+   "question": "nabi saws ko nabuat kab mili ?",
+   "language": "roman",
+   "expected": [
+    "hadith:bukhari:3902",
+    "hadith:bukhari:3851",
+    "story:muhammad:muhammad_hira_mein_pehli_wahi",
+    "hadith:tirmidhi:3621",
+    "tafsir:en:93:1:4"
+   ],
+   "oldResult": "AUTO_CHECK_PASS",
+   "plan": {
+    "intent": "search",
+    "understood": "When did Prophet Muhammad receive prophethood?",
+    "facets": [
+     {
+      "kind": "all",
+      "queries": [
+       "When was the first revelation to Muhammad?",
+       "At what age did he become a prophet?"
+      ],
+      "groups": [],
+      "boost": []
+     }
+    ],
+    "sourceHints": [
+     {
+      "kind": "quran",
+      "locator": "",
+      "query": "first revelation to Muhammad"
+     },
+     {
+      "kind": "hadith",
+      "locator": "",
+      "query": "Prophet was forty years old when he received prophethood"
+     },
+     {
+      "kind": "tafsir",
+      "locator": "",
+      "query": "Muhammad was forty when the angel Gabriel came to him"
+     }
+    ]
+   },
+   "oldSelected": [
+    "hadith:muslim:6108",
+    "story:muhammad:muhammad_mushkil_mein_sabr",
+    "tafsir:ur:7:143:3",
+    "quran:4:163",
+    "hadith:tirmidhi:3621",
+    "tafsir:en:2:99:5",
+    "story:muhammad:muhammad_khadija_ki_tasalli",
+    "quran:6:89",
+    "dua:23:54",
+    "hadith:tirmidhi:3068"
+   ],
+   "oldStatements": [
+    {
+     "text": "Nabi ﷺ ko nabuat 40 saal ki umar mein mili.",
+     "kind": "answer",
+     "support": [
+      {
+       "source_id": "hadith:tirmidhi:3621",
+       "span": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

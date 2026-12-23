@@ -53,4 +53,40 @@ function canonicalPhrase(text){
   return v.en.split(' ')[0];
  });
 }
-module.exports={lexicalVariants,canonicalPhrase};
+// English translation equivalences: language paraphrases, never verse IDs or
+// canned answers. Keep both original and alternative meaning. These apply
+// to every search, regardless of subject, and preserve the user's qualifiers.
+const translationRules=[
+ [/\bmindful of\b|\bbeing mindful of\b/gi,'fear'],
+ [/\bto the best of (?:one['’]?s|your|their|his|her|our) ability\b|\bas far as (?:one|you|they) (?:are able|can)\b/gi,'as much as you can'],
+ [/\b(?:as much as (?:one|they) (?:can|are able)|to the extent (?:one|you) (?:can|are able))\b/gi,'as much as you can'],
+ [/\b(?:be conscious of|be mindful of)\b/gi,'fear'],
+ [/\b(?:god-consciousness|mindfulness of god|piety)\b/gi,'taqwa'],
+ [/\b(?:neighbor|neighbour)\b/gi,'neighbour'],
+ [/\b(?:forgive and overlook|pardon and forgive)\b/gi,'forgive and pardon'],
+ [/\b(?:burial|funeral prayer)\b/gi,'funeral'],
+ [/\b(?:called|described as)\b/gi,'named']
+];
+function translationVariants(text){
+ const original=String(text); let rewritten=original;const phrases=[];
+ for(const [rule,sub] of translationRules){
+  if(rewritten.search(rule)<0)continue;
+  rewritten=rewritten.replace(rule,sub);if(sub.includes(' '))phrases.push(sub);
+ }
+ // Preserve the relationship between the action and its capacity qualifier.
+ // Pronouns often replace the named object in translated scripture.
+ const clause=rewritten.match(/\b(fear|remember|obey|worship|serve|trust) (?:Allah|God) (as much as you can)\b/i);
+ if(clause)phrases.unshift(clause[0],clause[1]+' Him '+clause[2]);
+ return [...new Set([...(rewritten===original?[]:[rewritten]),...phrases])];
+}
+function namedTermConflict(question,answer){
+ const q=String(question).toLowerCase(),m=q.match(/\bko\s+([a-z]{4,24})\s+(?:kaha|kehte|bola|bolte)\b|\b(?:called|termed)\s+["']?([a-z]{4,24})\b/);
+ const term=m?.[1]||m?.[2];if(!term||!dict.has(term))return false;
+ const equivalent=w=>w===term||dict.get(w)?.en===dict.get(term)?.en;
+ const words=String(answer).toLowerCase().match(/[a-z]+/g)||[];
+ if(words.includes(term))return false;
+ // Only a near spelling of the explicitly requested term is suspicious;
+ // a correct translation which never uses that term is still fine.
+ return words.some(w=>!equivalent(w)&&w.length===term.length&&[...w].filter((c,i)=>c!==term[i]).length===1);
+}
+module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict};
