@@ -25,20 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Require successful real-question evaluation for this exact commit
+      - name: Require manual answer review and download same-commit QA reports
         env:
           GH_TOKEN: ${{ github.token }}
           ANSWERS_REVIEWED: ${{ inputs.answers_reviewed }}
         run: |
           if [ "$ANSWERS_REVIEWED" != "true" ]; then
-            echo "Open the same-commit QA report and review the actual answers before checking answers_reviewed."
+            echo "Open the complete same-commit QA report and review actual answers before checking answers_reviewed."
             exit 1
           fi
-          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ask-ai-live-evaluation.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=20")"
-          if ! jq -e --arg sha "$GITHUB_SHA" '.workflow_runs | any(.head_sha == $sha and .conclusion == "success")' <<< "$runs" >/dev/null; then
-            echo "Deployment blocked: run Hybrid RAG Quality & Speed on this commit and review its actual answer report first."
-            exit 1
-          fi
+          bash functions-ask/qa-checkpoints.sh release "$RUNNER_TEMP/qa-release"
+          echo "QA_RELEASE_DIR=$RUNNER_TEMP/qa-release" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -68,6 +65,8 @@ jobs:
         run: |
           node --max-old-space-size=4096 functions-ask/build_corpus.js
           python functions-ask/build_hybrid_index.py
+      - name: Revalidate all 29 actual answers from one complete same-commit QA report (no provider calls)
+        run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js --verify-release
       - name: Check full library loading and search within memory budget
         run: node --max-old-space-size=512 functions-ask/check-corpus.js
       - name: Validate new production retrieval and response pipeline

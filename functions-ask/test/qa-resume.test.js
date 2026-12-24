@@ -32,3 +32,35 @@ test('source-dependent caveats cannot be omitted merely by citing a second sourc
  assert.ok(referenceRulesOK({answer:'Attributed weak narration',references:[{id:'weak'}]},c));
  assert.notEqual(suiteDigest(cases),suiteDigest([{...cases[0],...c},...cases.slice(1)]));
 });
+test('automatic recovery merges partial batches, preserving FAIL and never discarding completed answers',()=>{
+ const {mergeCheckpoints}=require('../qa-resume');
+ const first={...meta,runId:'10',cases:[row(cases[0],'AUTO_CHECK_PASS'),row(cases[1],'FAIL')]};
+ const next={...meta,runId:'11',cases:[row(cases[1],'AUTO_CHECK_PASS'),row(cases[2],'AUTO_CHECK_PASS')]};
+ const merged=mergeCheckpoints([first,next],meta,cases,check);
+ assert.deepEqual([...merged.retained.keys()],['a','b','c']);
+ assert.equal(merged.retained.get('b').result,'FAIL');
+ assert.deepEqual(merged.priorRunIds,['10','11']);
+ assert.throws(()=>mergeCheckpoints([{...first,revision:'other'}],meta,cases,check),/mismatch/);
+});
+test('intentional partial batch pauses; provider auth and content failures still fail',()=>{
+ const {qaOutcome}=require('../qa-resume');
+ const pass={result:'AUTO_CHECK_PASS'};
+ assert.equal(qaOutcome([pass,pass],2),'COMPLETE');
+ assert.equal(qaOutcome([pass,{result:'NOT_RUN_BATCH_LIMIT'}],2),'PAUSED');
+ assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'quota'}}],2),'PAUSED');
+ assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'provider-auth'}}],2),'FAILED');
+ assert.equal(qaOutcome([pass,{result:'FAIL'}],2),'FAILED');
+ assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'provider',status:400}}],2),'FAILED');
+ assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'provider',status:503}}],2),'PAUSED');
+});
+test('release gate rejects partial green run and spoofed completion; rechecks every row',()=>{
+ const {verifyCompleteReport}=require('../qa-resume');
+ const summary={AUTO_CHECK_PASS:4,FAIL:0,ERROR:0,NOT_RUN_PROVIDER_UNAVAILABLE:0,NOT_RUN_BATCH_LIMIT:0,semanticManualReviewRequired:true};
+ const good={...meta,runId:'10',outcome:'COMPLETE',summary,cases:cases.map(c=>row(c,'AUTO_CHECK_PASS'))};
+ assert.equal(verifyCompleteReport(good,meta,cases,check).size,4);
+ assert.throws(()=>verifyCompleteReport({...good,outcome:'PAUSED'},meta,cases,check),/incomplete/);
+ assert.throws(()=>verifyCompleteReport({...good,cases:good.cases.slice(0,2)},meta,cases,check),/incomplete/);
+ assert.throws(()=>verifyCompleteReport({...good,cases:[...good.cases.slice(0,3),row(cases[3],'FAIL')]},meta,cases,check),/Not all/);
+ assert.throws(()=>verifyCompleteReport({...good,cases:[...good.cases.slice(0,3),{...good.cases[3],answer:'wrong'}]},meta,cases,check),/integrity/);
+ assert.throws(()=>verifyCompleteReport({...good,revision:'stale'},meta,cases,check),/mismatch/);
+});

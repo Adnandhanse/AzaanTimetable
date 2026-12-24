@@ -3,15 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       resume_run_id:
-        description: 'Previous completed QA run ID on the SAME commit (blank for fresh run)'
+        description: 'Optional specific checkpoint (blank = auto-resume all same-commit reports)'
         required: false
         type: string
         default: ''
       max_questions:
-        description: 'Maximum new live questions in this batch (1-29)'
+        description: 'Maximum new questions; default 29 finishes all remaining if quota allows'
         required: false
         type: number
-        default: 5
+        default: 29
       priority_ids:
         description: 'Optional comma-separated test IDs to run FIRST (all 29 still required)'
         required: false
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,27 +64,21 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v36-regressions.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
-      - name: Validate and download same-commit QA checkpoint
-        if: inputs.resume_run_id != ''
+      - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
         run: |
-          set -euo pipefail
-          [[ "$RESUME_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid run ID"; exit 1; }
-          workflow_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ask-ai-live-evaluation.yml" --jq .id)"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN_ID" |
-            jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --arg id "$workflow_id" '
-              .head_sha == $sha and .head_repository.full_name == $repo and
-              .status == "completed" and (.workflow_id|tostring) == $id' >/dev/null
-          gh run download "$RESUME_RUN_ID" --repo "$GITHUB_REPOSITORY" --name hybrid-ai-evaluation --dir "$RUNNER_TEMP/qa-resume"
-          test -s "$RUNNER_TEMP/qa-resume/live-question-results.json"
-          echo "QA_RESUME_FILE=$RUNNER_TEMP/qa-resume/live-question-results.json" >> "$GITHUB_ENV"
+          bash functions-ask/qa-checkpoints.sh resume "$RUNNER_TEMP/qa-resume" "$RESUME_RUN_ID"
+          echo "QA_RESUME_DIR=$RUNNER_TEMP/qa-resume" >> "$GITHUB_ENV"
       - name: 29 actual Groq questions (23 regressions plus 6 new holdout)
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
           QA_MAX_QUESTIONS: ${{ inputs.max_questions }}
           QA_PRIORITY_IDS: ${{ inputs.priority_ids }}
+          QA_WAIT_FOR_QUOTA: 'true'
+          QA_MAX_PROVIDER_WAIT_MS: '7200000'
+          QA_TOTAL_WAIT_BUDGET_MS: '7200000'
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
       - name: Preserve retrieval, actual answers, references and RCA
         if: always()
@@ -100,5 +94,5 @@ jobs:
             v35-actual-replay-results.json
             v36-regression-results.json
             live-question-results.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7

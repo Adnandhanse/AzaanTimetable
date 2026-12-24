@@ -47,3 +47,21 @@ test('429 rate-limit telemetry distinguishes request and token header values',()
  p.observe(headers({'x-ratelimit-remaining-requests':'9','x-ratelimit-remaining-tokens':'1000','x-ratelimit-reset-tokens':'12s','x-ratelimit-reset-requests':'1h','retry-after':'20'}),429);
  a.deepEqual(p.stats().lastRateLimit,{status:429,remainingRequests:9,remainingTokens:1000,tokenResetMs:12000,requestResetMs:3600000,retryAfterMs:20000});
 });
+test('single-run mode waits for a known daily allowance reset, then verifies quota using the next response',async()=>{
+ const {p,waits}=rig({allowDailyWait:true,maxWaitMs:7200000,maxTotalWaitMs:7200000});
+ p.observe(headers({'x-ratelimit-remaining-requests':'2','x-ratelimit-reset-requests':'15m'}),200);
+ a.equal(await p.prepareQuestion(),true);
+ a.equal(waits.at(-1),901000);
+ a.equal(p.stats().dailyRemaining,null);
+ (await p.before(1000))(1000);
+ p.observe(headers({'x-ratelimit-remaining-requests':'0','retry-after':'300','x-ratelimit-reset-requests':'5m'}),429);
+ a.equal(await p.retry({failureKind:'quota'}),true);
+ a.equal(waits.at(-1),301000);
+ a.equal(p.stats().dailyRemaining,null);
+});
+test('wait budget bounds long quota pauses; reset duration supports days',async()=>{
+ const {p,waits}=rig({allowDailyWait:true,maxWaitMs:7200000,maxTotalWaitMs:1500});
+ p.observe(headers({'retry-after':'10'}),429);
+ await a.rejects(()=>p.retry({failureKind:'quota'}),e=>e.qaStop===true);
+ a.deepEqual(waits,[]);a.equal(durationMs('1d2h'),93600000);
+});

@@ -37,4 +37,38 @@ function prioritizeCases(cases,value=''){
 function referenceRulesOK(row,c){
  return (c.referenceRules||[]).every(r=>!row.references.some(ref=>r.ids.includes(ref.id))||new RegExp(r.signal,'isu').test(row.answer));
 }
-module.exports={suiteDigest,resumeRows,prioritizeCases,referenceRulesOK};
+// Merge every validated same-commit checkpoint. A real content FAIL is
+// sticky: a later passing generation cannot erase it. Duplicate answers are
+// otherwise retained from the earliest completed run.
+function mergeCheckpoints(reports,meta,cases,check){
+ const retained=new Map(),priorRunIds=new Set();
+ for(const report of reports){
+  const rows=resumeRows(report,meta,cases,check);
+  priorRunIds.add(String(report.runId));
+  for(const id of report.priorRunIds||[])priorRunIds.add(String(id));
+  for(const [id,row] of rows){
+   if(!retained.has(id)||(retained.get(id).result==='AUTO_CHECK_PASS'&&row.result==='FAIL'))retained.set(id,row);
+  }
+ }
+ return {retained,priorRunIds:[...priorRunIds]};
+}
+const transientError=e=>['quota','network','timeout'].includes(e?.kind)||
+ (e?.kind==='provider'&&(e.status===408||e.status===429||e.status>=500));
+function qaOutcome(rows,expectedCount){
+ const completed=rows.filter(r=>r.result==='AUTO_CHECK_PASS').length;
+ if(rows.length===expectedCount&&completed===expectedCount)return 'COMPLETE';
+ if(rows.some(r=>r.result==='FAIL'||(r.result==='ERROR'&&!transientError(r.error))))return 'FAILED';
+ return 'PAUSED';
+}
+// A green workflow can now represent an intentional, resumable PAUSE.
+// Deployment requires one full report, with every answer revalidated.
+function verifyCompleteReport(report,meta,cases,check){
+ if(report.outcome!=='COMPLETE'||report.summary?.AUTO_CHECK_PASS!==cases.length||
+    ['FAIL','ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT'].some(k=>report.summary?.[k]!==0)||
+    report.cases?.length!==cases.length||report.summary?.semanticManualReviewRequired!==true)
+   throw Error('Live QA report is incomplete');
+ const rows=resumeRows(report,meta,cases,check);
+ if(rows.size!==cases.length||[...rows.values()].some(r=>r.result!=='AUTO_CHECK_PASS'))throw Error('Not all real answers passed');
+ return rows;
+}
+module.exports={suiteDigest,resumeRows,prioritizeCases,referenceRulesOK,mergeCheckpoints,qaOutcome,verifyCompleteReport};
