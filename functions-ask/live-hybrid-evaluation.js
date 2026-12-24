@@ -3,7 +3,7 @@
 // answers, previous model cache, or Firebase writes. Expected IDs/signals are
 // test assertions only; never sent to the production search/answer pipeline.
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
-const {suiteDigest,mergeCheckpoints,prioritizeCases,referenceRulesOK,qaOutcome,verifyCompleteReport}=require('./qa-resume');
+const {suiteDigest,mergeCheckpoints,prioritizeCases,referenceRulesOK,sourceRuleOK,qaOutcome,verifyCompleteReport}=require('./qa-resume');
 const {readCorpus}=require('./corpus-loader'),{loadHybridIndex}=require('./hybrid-retrieval');
 const {answerHybridConversation}=require('./hybrid-conversation');
 const {DEFAULT_MODEL,groqJson}=require('./groq-client');
@@ -43,13 +43,13 @@ function boundedEnv(name,defaultMs){
  for(const c of cases)if(!c.expected.some(id=>index.byId.has(id)||(index.byKind.get('tafsir')||[]).some(d=>sourceMatches(d,[id]))))throw Error('Missing QA source '+c.id);
  if(preflight){console.log(JSON.stringify({preflight:true,questions:cases.length,actualProviderCalls:0}));return;}
  const hash=createHash('sha256');for(const d of docs)hash.update(JSON.stringify([d.id,d.en,d.ur,d.roman,d.ar])+'\n');
- const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.8-source-qualification',model:DEFAULT_MODEL,recordCount:docs.length,
+ const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.9-complete-wording',model:DEFAULT_MODEL,recordCount:docs.length,
   suiteDigest:suiteDigest(cases),corpusDigest:hash.digest('hex'),
   startedAt:new Date().toISOString(),scope:'29 real questions; 23 regression questions from last live run and 6 additional questions not in earlier benchmarks; no FAQ or cached answers; no outside religious source',cases:[]};
  const save=()=>{fs.writeFileSync(out+'.tmp',JSON.stringify(results,null,2)+'\n');fs.renameSync(out+'.tmp',out);};
  const evaluateRow=(row,c)=>({answered:row.status==='answered',reviewed:row.phases.some(p=>p.name==='islam_grounding_review'&&p.success),
     correctScript:row.language===languageOf(c.question)&&languageOK(row.answer,row.language),
-    expectedSource:row.references.some(r=>sourceMatches(index.byId.get(r.id),c.expected)),
+    expectedSource:row.references.some(r=>sourceMatches(index.byId.get(r.id),c.expected)||sourceRuleOK(r.quote,index.byId.get(r.id),c)),
     allReferencesExact:row.references.length>0&&row.references.every(r=>r.verified&&r.quote&&[index.byId.get(r.id)?.en,index.byId.get(r.id)?.ur,index.byId.get(r.id)?.roman,index.byId.get(r.id)?.ar].some(t=>typeof t==='string'&&t.includes(r.quote))),
     answerSignal:c.signal.test(row.answer)&&referenceRulesOK(row,c),noKnownWrongAnswer:!(c.rejectSignal?.test(row.answer)),noNotices:!row.notices?.length,withinBudget:row.latencyMs<=22000});
  if(verifyOnly){
@@ -82,10 +82,11 @@ function boundedEnv(name,defaultMs){
   maxTotalWaitMs:boundedEnv('QA_TOTAL_WAIT_BUDGET_MS',7200000),delay:async ms=>{
   console.log(JSON.stringify({event:'QA_RATE_PACING',waitMs:ms,providerBudget:pacer.stats()}));
   await new Promise(r=>setTimeout(r,ms));
- }});let failures=0,stopped=false;
+ }});let failures=0,stopped=false,contentBlocked=[...retained.values()].some(r=>r.result==='FAIL');
  for(const c of orderedCases){
   const row={id:c.id,question:c.question,language:languageOf(c.question),expected:c.expected,expectedSignal:c.signal.source,phases:[],trace:{}};
   if(retained.has(c.id)){console.log(JSON.stringify({id:c.id,result:retained.get(c.id).result,resumed:true,originalRunId:retained.get(c.id).originalRunId}));continue;}
+  if(contentBlocked){row.result='NOT_RUN_CONTENT_BLOCKED';storeRow(row);continue;}
   if(attempted>=maxQuestions){row.result='NOT_RUN_BATCH_LIMIT';storeRow(row);continue;}
   if(!stopped&&failures<3){
    try{if(!await pacer.prepareQuestion()){stopped=true;results.pauseReason='Provider or local QA budget exhausted';}}
@@ -97,7 +98,7 @@ function boundedEnv(name,defaultMs){
   const now=()=>Date.now()-pacedMs,start=now();
   async function paced(fn){const t=Date.now();try{return await fn();}finally{pacedMs+=Date.now()-t;}}
   const trace={addSecret(){},record(stage,data){
-   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_review_wire','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed','source_qualification'].includes(stage)){
+   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_review_wire','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed','source_qualification','source_wording_completed'].includes(stage)){
     (row.trace[stage]??=[]).push(clean(data));
    }
   }};
@@ -131,9 +132,10 @@ function boundedEnv(name,defaultMs){
   }catch(e){row.result='ERROR';row.error={kind:e.failureKind||e.name,status:e.status||null,providerCode:e.providerCode||null,stage:row.phases.at(-1)?.name||null};providerFailure=['quota','provider-auth','network','provider'].includes(row.error.kind);if(e.qaStop){stopped=true;results.pauseReason=e.message;}}
   failures=providerFailure?failures+1:0;row.latencyMs??=now()-start;row.wallLatencyMs=Date.now()-wallStart;row.pacingWaitMs=pacedMs;row.tokens=tokens;row.providerBudget=pacer.stats();
   if(row.error?.kind==='provider-auth')failures=3;
+  if(row.result==='FAIL'){contentBlocked=true;console.log('QA_CONTENT_FAILURE: stop remaining live calls and preserve report for correction.');}
   storeRow(row);console.log(JSON.stringify({id:row.id,q:row.question,result:row.result,answer:row.answer,refs:row.references?.map(r=>r.id),ms:row.latencyMs,wallMs:row.wallLatencyMs,qaPacingMs:row.pacingWaitMs,checks:row.checks,error:row.error,...(row.error?{providerBudget:row.providerBudget}: {})}));
  }
- results.providerBudget=pacer.stats();results.latencyNote='Active processing time excludes deliberate QA quota waits; wallLatencyMs includes them. Neither is a production network latency guarantee.';results.finishedAt=new Date().toISOString();results.summary=Object.fromEntries(['AUTO_CHECK_PASS','FAIL','ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT'].map(k=>[k,results.cases.filter(r=>r.result===k).length]));
+ results.providerBudget=pacer.stats();results.latencyNote='Active processing time excludes deliberate QA quota waits; wallLatencyMs includes them. Neither is a production network latency guarantee.';results.finishedAt=new Date().toISOString();results.summary=Object.fromEntries(['AUTO_CHECK_PASS','FAIL','ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT','NOT_RUN_CONTENT_BLOCKED'].map(k=>[k,results.cases.filter(r=>r.result===k).length]));
  results.cases.sort((a,b)=>cases.findIndex(c=>c.id===a.id)-cases.findIndex(c=>c.id===b.id));results.summary.semanticManualReviewRequired=true;
  results.outcome=qaOutcome(results.cases,cases.length);save();
  console.log('LIVE_HYBRID_SUMMARY',JSON.stringify(results.summary));

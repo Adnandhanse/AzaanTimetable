@@ -9,6 +9,7 @@ const {romanQuestion}=require('./question-language');
 const {lexicalVariants,canonicalPhrase,translationVariants,ordinalIdentityPhrases}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
 const {wordingIntent,plannedWording,conditionTerms,sourceWordingScore}=require('./hybrid-wording');
+const {directUtterances,sourceAllowed}=require('./hybrid-speech-completeness');
 const VERSION='ic-hybrid-v2';
 const cache=new WeakMap();
 const kinds=new Set(['quran','hadith','tafsir','story','dua']);
@@ -373,6 +374,22 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
     }
    }
    for(const r of [...hits.values()].sort((a,b)=>b.score-a.score||b.weight-a.weight).slice(0,3))add(r.d,[...r.terms,...condition]);
+  }
+ }
+ // Independently preserve direct utterances tied to the requested situation,
+ // even if the planner omitted the actual quoted words.
+ if(constraint==='hadith'&&wordingIntent(question,understood)){
+  const condition=conditionTerms(understood),candidates=new Map();
+  if(condition.length>=2){
+   for(const facet of ordered)for(const [rank,row] of facet.ranked.slice(0,16).entries()){
+    const d=index.docs[row.id];if(!d?.en||!sourceAllowed(d))continue;
+    const spoken=directUtterances(d.en,condition);
+    const maxWords=Math.max(0,...spoken.map(s=>s.split(/\s+/).length));
+    if(maxWords<7)continue;
+    const score=10-rank*.35+Math.min(maxWords,16)*.15;
+    if(!candidates.has(d.id)||candidates.get(d.id).score<score)candidates.set(d.id,{d,score,terms:[...condition,...facet.terms]});
+   }
+   for(const r of [...candidates.values()].sort((a,b)=>b.score-a.score).slice(0,2))add(r.d,r.terms);
   }
  }
  for(const r of directPhrases(index,{question,plan,sourceHints,understood,constraint,language}))add(r.d,r.terms);

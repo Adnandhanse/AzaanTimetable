@@ -7,9 +7,9 @@
    "hadith:bukhari:789",
    "hadith:bukhari:799",
    "hadith:bukhari:804",
-   "hadith:ibnmajah:878"
+   "hadith:ibnmajah:878", "hadith:nasai:1059", "hadith:nasai:1150", "hadith:nasai:878"
   ],
-  "signal": "(?=.*(?:sami|samee|samia))(?=.*(?:hamd|rabbana|rabbana))",
+  "sourceRule":{"kind":"hadith","all":["(?:rais\\w+|ris\\w+|rose|stood up)[^.!?\\n]{0,65}from (?:the )?(?:bow(?:ing)?|ruku)|رکوع.{0,55}(?:اٹھ|کھڑ)|(?:اٹھ|کھڑ).{0,55}رکوع","(?:sami|samee|samia).{0,45}hamidah|سمع.{0,45}حمد","rabbana.{0,35}hamd|ربنا.{0,35}حمد"],"reject":"\\beclipse\\b|کسوف|خسوف"}, "signal": "(?=.*(?:sami|samee|samia))(?=.*(?:hamd|rabbana|rabbana))",
   "reject": "\\btasbee?h\\b|\\btasbih\\b|(?:ruku|rukoo).{0,40}(?:takbir|takbeer|allahu akbar).{0,20}(?:padhna|padhe|kahna|kehna|chahiye)"
  },
  {

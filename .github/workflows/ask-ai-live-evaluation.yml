@@ -26,7 +26,7 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +64,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v36-regressions.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
+      - name: Verify source-complete wording against actual corpus (no provider calls)
+        run: node --max-old-space-size=4096 functions-ask/check-v39-wording-regressions.js
       - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,8 +79,8 @@ jobs:
           QA_MAX_QUESTIONS: ${{ inputs.max_questions }}
           QA_PRIORITY_IDS: ${{ inputs.priority_ids }}
           QA_WAIT_FOR_QUOTA: 'true'
-          QA_MAX_PROVIDER_WAIT_MS: '7200000'
-          QA_TOTAL_WAIT_BUDGET_MS: '7200000'
+          QA_MAX_PROVIDER_WAIT_MS: '120000'
+          QA_TOTAL_WAIT_BUDGET_MS: '2700000'
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
       - name: Preserve retrieval, actual answers, references and RCA
         if: always()

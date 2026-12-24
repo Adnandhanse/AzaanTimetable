@@ -1,0 +1,43 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');
+const {directUtterances,completeSpokenWording}=require('../hybrid-speech-completeness');
+const {prepareSpans,checkSpanReview}=require('../hybrid-spans');
+const {validateAnswer}=require('../conversational');
+const f=require('./fixtures/v39-partial-wording-replay.json');
+const understood='According to hadith, what should be recited when one rises from ruku in prayer?';
+const index={byId:new Map(f.records.map(d=>[d.id,d]))};
+const evidence=f.records.map(d=>({id:d.id,kind:d.kind,grades:d.grades||[],title:d.title,text:d.en}));
+const wire=prepareSpans(evidence,index);
+const raw={status:'answered',language:'roman',uncertainty:'none',repair_queries:[],statements:[{kind:'answer',text:f.answer,support:f.refs.map(source_id=>({source_id,span:1}))}]};
+test('latest actual incomplete wording is completed from direct same-situation source, then passes immutable source validation',()=>{
+ a.ok(checkSpanReview(raw,evidence,wire,index,'roman'));
+ const fixed=completeSpokenWording({question:f.question,understood,language:'roman',raw,wire});
+ a.ok(fixed);
+ a.match(fixed.raw.statements[0].text,/Sami[’'\x60]?a?\s+Allah/i);
+ a.match(fixed.raw.statements[0].text,/Rabbana/i);
+ const checked=checkSpanReview(fixed.raw,evidence,wire,index,'roman');
+ a.ok(checked);
+ const result=validateAnswer(checked,{language:'roman',index,exact:{requested:false,requiresEvidence:true},allowedIds:new Set(f.records.map(d=>d.id)),shownEvidence:new Map(evidence.map(d=>[d.id,d.text]))});
+ a.equal(result.status,'answered');
+ a.ok(result.references.every(r=>index.byId.get(r.id).en.includes(r.quote)));
+ a.ok(['hadith:ibnmajah:878','hadith:nasai:1059'].includes(fixed.sourceId));
+});
+test('already complete answer, specific speaker role, exact-reference request, and no direct event evidence are not rewritten',()=>{
+ const base={question:f.question,understood,language:'roman',raw,wire};
+ a.equal(completeSpokenWording({...base,exact:true}),null);
+ a.equal(completeSpokenWording({...base,question:'Imam ruku se uthne par kya padhna chahiye?'}),null);
+ const complete={...raw,statements:[{...raw.statements[0],text:'Sami Allahu liman hamidah aur phir "Rabbana wa lakal-hamd" padhna chahiye.'}]};
+ a.equal(completeSpokenWording({...base,raw:complete}),null);
+ a.equal(completeSpokenWording({...base,wire:wire.filter(e=>f.refs.includes(e.id))}),null);
+ a.equal(completeSpokenWording({...base,wire:wire.map(e=>({...e,grades:['Daif — weak']}))}),null);
+});
+test('generic direct extraction completes a different event without adding unrelated utterances',()=>{
+ const raw={status:'answered',uncertainty:'none',statements:[{kind:'answer',text:'Say "Peace be upon you" when entering the home.'}]};
+ const question='What should I say when entering the home?',understood='What is said when entering the home?';
+ const text='When entering the home he said: "In the name of Allah, peace be upon you."';
+ const irrelevant='When leaving the market he said: "In the name of Allah, peace be upon you."';
+ const wire=[{kind:'hadith',id:'different-event',spans:[{span:1,text:irrelevant}]},{kind:'hadith',id:'right-event',spans:[{span:1,text}]}];
+ const x=completeSpokenWording({question,understood,language:'en',raw,wire});
+ a.equal(x.sourceId,'right-event');a.match(x.raw.statements[0].text,/In the name of Allah/);
+ a.deepEqual(directUtterances(irrelevant,['entering','home']),[]);
+});

@@ -4,9 +4,9 @@
 // cannot be silently replaced with another generation on the same commit.
 const {createHash}=require('node:crypto');
 const completed=new Set(['AUTO_CHECK_PASS','FAIL']);
-const pending=new Set(['ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT']);
+const pending=new Set(['ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT','NOT_RUN_CONTENT_BLOCKED']);
 function suiteDigest(cases){
- return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null,c.referenceRules||[]]))).digest('hex');
+ return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null,c.referenceRules||[],c.sourceRule||null]))).digest('hex');
 }
 function resumeRows(report,meta,cases,check){
  if(!report||!meta.revision||!meta.runId||!report.runId||String(meta.runId)===String(report.runId))throw Error('Resume requires a different completed GitHub run');
@@ -33,6 +33,14 @@ function prioritizeCases(cases,value=''){
  if(new Set(ids).size!==ids.length||ids.some(id=>!cases.some(c=>c.id===id)))throw Error('Invalid QA_PRIORITY_IDS');
  const rank=new Map(ids.map((id,i)=>[id,i]));
  return [...cases].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
+}
+// QA may accept an independently verified equivalent passage, not just a
+// list of example edition IDs. Every explicit source condition must hold.
+function sourceRuleOK(quote,doc,c){
+ const rule=c.sourceRule;
+ if(!rule||doc?.kind!==rule.kind||typeof quote!=='string'||!rule.all?.length)return false;
+ if((doc.grades||[]).some(g=>/\b(?:weak|da['’]?if|dha['’]?if|fabricated|mawdu)\b|ضعیف|موضوع/iu.test(String(g))))return false;
+ return rule.all.every(p=>new RegExp(p,'isu').test(quote))&&!(rule.reject&&new RegExp(rule.reject,'isu').test(quote));
 }
 function referenceRulesOK(row,c){
  return (c.referenceRules||[]).every(r=>!row.references.some(ref=>r.ids.includes(ref.id))||new RegExp(r.signal,'isu').test(row.answer));
@@ -64,11 +72,11 @@ function qaOutcome(rows,expectedCount){
 // Deployment requires one full report, with every answer revalidated.
 function verifyCompleteReport(report,meta,cases,check){
  if(report.outcome!=='COMPLETE'||report.summary?.AUTO_CHECK_PASS!==cases.length||
-    ['FAIL','ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT'].some(k=>report.summary?.[k]!==0)||
+    ['FAIL','ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT','NOT_RUN_CONTENT_BLOCKED'].some(k=>report.summary?.[k]!==0)||
     report.cases?.length!==cases.length||report.summary?.semanticManualReviewRequired!==true)
    throw Error('Live QA report is incomplete');
  const rows=resumeRows(report,meta,cases,check);
  if(rows.size!==cases.length||[...rows.values()].some(r=>r.result!=='AUTO_CHECK_PASS'))throw Error('Not all real answers passed');
  return rows;
 }
-module.exports={suiteDigest,resumeRows,prioritizeCases,referenceRulesOK,mergeCheckpoints,qaOutcome,verifyCompleteReport};
+module.exports={suiteDigest,resumeRows,prioritizeCases,referenceRulesOK,sourceRuleOK,mergeCheckpoints,qaOutcome,verifyCompleteReport};

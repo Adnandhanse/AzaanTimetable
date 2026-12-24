@@ -55,7 +55,7 @@ test('intentional partial batch pauses; provider auth and content failures still
 });
 test('release gate rejects partial green run and spoofed completion; rechecks every row',()=>{
  const {verifyCompleteReport}=require('../qa-resume');
- const summary={AUTO_CHECK_PASS:4,FAIL:0,ERROR:0,NOT_RUN_PROVIDER_UNAVAILABLE:0,NOT_RUN_BATCH_LIMIT:0,semanticManualReviewRequired:true};
+ const summary={AUTO_CHECK_PASS:4,FAIL:0,ERROR:0,NOT_RUN_PROVIDER_UNAVAILABLE:0,NOT_RUN_BATCH_LIMIT:0,NOT_RUN_CONTENT_BLOCKED:0,semanticManualReviewRequired:true};
  const good={...meta,runId:'10',outcome:'COMPLETE',summary,cases:cases.map(c=>row(c,'AUTO_CHECK_PASS'))};
  assert.equal(verifyCompleteReport(good,meta,cases,check).size,4);
  assert.throws(()=>verifyCompleteReport({...good,outcome:'PAUSED'},meta,cases,check),/incomplete/);
@@ -63,4 +63,15 @@ test('release gate rejects partial green run and spoofed completion; rechecks ev
  assert.throws(()=>verifyCompleteReport({...good,cases:[...good.cases.slice(0,3),row(cases[3],'FAIL')]},meta,cases,check),/Not all/);
  assert.throws(()=>verifyCompleteReport({...good,cases:[...good.cases.slice(0,3),{...good.cases[3],answer:'wrong'}]},meta,cases,check),/integrity/);
  assert.throws(()=>verifyCompleteReport({...good,revision:'stale'},meta,cases,check),/mismatch/);
+});
+test('equivalent exact source must establish the event and both requested wordings, not just a related report',()=>{
+ const {sourceRuleOK}=require('../qa-resume');
+ const c=require('./fixtures/hybrid-live-holdout.json').find(x=>x.id==='U01');
+ const d={kind:'hadith',grades:['Sahih']};
+ const full='When he raised his head from bowing, he would say “Sami Allahu liman hamidah, Rabbana wa lakal-hamd.”';
+ assert.equal(sourceRuleOK(full,d,c),true);
+ assert.equal(sourceRuleOK('When he raised his head from bowing, he said Rabbana wa lakal-hamd.',d,c),false);
+ assert.equal(sourceRuleOK('He said Sami Allahu liman hamidah and then Rabbana wa lakal-hamd.',d,c),false);
+ assert.equal(sourceRuleOK(full,{...d,grades:['Daif']},c),false);
+ assert.equal(sourceRuleOK(full+' (Eclipse prayer)',d,c),false);
 });

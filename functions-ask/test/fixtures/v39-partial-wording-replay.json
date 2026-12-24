@@ -1,0 +1,68 @@
+{
+  "source": "Existing app library; exact five source records, with latest log answer and previous verified plan. Latest report not uploaded, so latest plan is not known.",
+  "question": "Hadees ke mutabiq ruku se uthne par kya padhna chahiye?",
+  "answer": "Ruku se uthne par \"Rabbana wa lakal‑hamd\" (yaani Allahumma Rabbana wa lakal‑hamd) padhna chahiye.",
+  "refs": [
+    "hadith:nasai:1060",
+    "hadith:ibnmajah:875"
+  ],
+  "records": [
+    {
+      "id": "hadith:bukhari:789",
+      "kind": "hadith",
+      "en": "And narrated Abu Huraira:Whenever Allah's Messenger (ﷺ) stood for the prayer, he said Takbir on starting the prayer and then on bowing. On rising from bowing he said, \"Sami`a llahu liman hamidah,\" and then while standing straight he used to say, \"Rabbana laka-l hamd\" (Al- Laith said, \"(The Prophet (ﷺ) said), 'Wa laka l-hamd'.\" He used to say Takbir on prostrating and on raising his head from prostration; again he would Say Takbir on prostrating and raising his head. He would then do the same in the whole of the prayer till it was completed. On rising from the second rak`a (after sitting for at-Tahiyyat), he used to say Takbir",
+      "grades": [],
+      "title": "Sahih al Bukhari",
+      "number": 789
+    },
+    {
+      "id": "hadith:nasai:1059",
+      "kind": "hadith",
+      "en": "It was narrated from Ibn 'Umar that:When the Messenger of Allah (ﷺ) started to pray, he raised his hands until they were in level with his shoulders, and when he said the takbir before bowing, and when he raised his head from bowing he raised (his hands) likewise, and said: \"Sami Allahu liman hamidah Rabbana wa lakal-hamd (Allah hears the one who praises Him; Our Lord, and to You be praise),\" and he did not do that when prostrating",
+      "grades": [
+        "Sahih — Abu Ghuddah",
+        "Sahih — Al-Albani",
+        "Sahih — Zubair Ali Zai"
+      ],
+      "title": "Sunan an Nasai",
+      "number": 1059
+    },
+    {
+      "id": "hadith:nasai:1060",
+      "kind": "hadith",
+      "en": "It was narrated that Abu Hurairah said:\"When the Prophet (ﷺ) raised his head from bowing, he said: 'Allahumma Rabbana wa lakal-hamd (O Allah, our Lord and to You be the praise)",
+      "grades": [
+        "Sahih — Abu Ghuddah",
+        "Sahih — Al-Albani",
+        "Sahih — Zubair Ali Zai"
+      ],
+      "title": "Sunan an Nasai",
+      "number": 1060
+    },
+    {
+      "id": "hadith:ibnmajah:875",
+      "kind": "hadith",
+      "en": "It was narrated from Abu Hurairah that when the Messenger of Allah (ﷺ) said:“Sami’ Allahu liman hamidah (Allah hears those who praise Him),” he said: “Rabbana wa lakal-hamd (O our Lord, to You is the praise).”",
+      "grades": [
+        "Sahih — Al-Albani",
+        "Sahih — Muhammad Fouad Abd al-Baqi",
+        "Sahih — Shuaib Al Arnaut",
+        "Sahih — Zubair Ali Zai"
+      ],
+      "title": "Sunan Ibn Majah",
+      "number": 875
+    },
+    {
+      "id": "hadith:ibnmajah:878",
+      "kind": "hadith",
+      "en": "It was narrated that Ibn Abu Awfa said:“When the Messenger of Allah (ﷺ) raised his head from Ruku’, he said: ‘Sami’ Allahu liman hamidah, Allahumma, Rabbana lakal-hamd, mil’ as-samawati wa mil’ al- ard wa mil’ ma shi’ta min shay’in ba’d (Allah hears those who praise Him. O Allah! O our Lord, to You is the praise as much as fills the heavens, as much as fills the earth and as much as You will after that).’”",
+      "grades": [
+        "Sahih — Al-Albani",
+        "Sahih — Muhammad Fouad Abd al-Baqi",
+        "Sahih Muslim — Zubair Ali Zai"
+      ],
+      "title": "Sunan Ibn Majah",
+      "number": 878
+    }
+  ]
+}
