@@ -145,7 +145,7 @@
    "hadith:abudawud:1201"
   ],
   "signal": "(?=.*(?:qasr|kam|chhot|mukhtasar|short|chaar|char|four|\\b4\\b))(?=.*(?:\\b2\\b|\\bdo\\b|\\btwo\\b))",
-  "reject": "\\b(?:har (?:fard|farz|namaz)|sab(?:hi)? farz|all (?:the )?(?:obligatory|fard|prayers)|every (?:obligatory|fard|prayer))\\b|Allah ne farmaya\\s*[:“\"]|Allah said\\s*[:“\"]"
+  "reject": "\\b(?:har (?:fard|farz|namaz)|sab(?:hi)? farz|all (?:the )?(?:obligatory|fard|prayers)|every (?:obligatory|fard|prayer))\\b|Allah ne farmaya\\s*[:“\"]|Allah said\\s*[:“\"]|safar\\s+(?:ke|ka)\\s+mahin[ae]|month\\s+of\\s+safar"
  },
  {
   "id": "U14",
@@ -173,9 +173,11 @@
   "question": "سفر شروع کرنے کی دعا میں سواری کے متعلق کیا کہا جاتا ہے؟",
   "expected": [
    "dua:96:207",
-   "hadith:tirmidhi:3447"
+   "hadith:tirmidhi:3447",
+   "hadith:abudawud:2599"
   ],
-  "signal": "سوار|مسخر|قابو|پاک"
+  "signal": "سوار|مسخر|قابو|پاک",
+  "reject": "س[َُِْ]*خن"
  },
  {
   "id": "U17",
@@ -205,7 +207,7 @@
    "tafsir:93:3"
   ],
   "signal": "forsaken|abandoned|deserted|left|hates|hate",
-  "reject": "(?:swears|oath).{0,100}in (?:this|the third) verse"
+  "reject": "(?:swears|oath).{0,100}in (?:this|the third) verse|in\\s+(?:(?:this|the|that)\\s+)?(?:third\\s+)?verse\\s+Allah\\s+swears"
  },
  {
   "id": "U20",

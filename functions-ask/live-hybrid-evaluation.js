@@ -3,7 +3,7 @@
 // answers, previous model cache, or Firebase writes. Expected IDs/signals are
 // test assertions only; never sent to the production search/answer pipeline.
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
-const {suiteDigest,resumeRows}=require('./qa-resume');
+const {suiteDigest,resumeRows,prioritizeCases,referenceRulesOK}=require('./qa-resume');
 const {readCorpus}=require('./corpus-loader'),{loadHybridIndex}=require('./hybrid-retrieval');
 const {answerHybridConversation}=require('./hybrid-conversation');
 const {DEFAULT_MODEL,groqJson}=require('./groq-client');
@@ -12,7 +12,8 @@ const {languageOK}=require('./hybrid-review');
 const cases=[...require('./test/fixtures/hybrid-live-holdout.json'),...require('./test/fixtures/hybrid-new-holdout.json')].map(c=>({...c,signal:new RegExp(c.signal,'isu'),rejectSignal:c.reject?new RegExp(c.reject,'isu'):null}));
 cases.push(
  {id:'R1',kind:'seerah',question:'hamare nabi kon hai ?',expected:['quran:33:40','quran:48:29','tafsir:ur:61:5:2'],signal:/muhammad|mohammad/i},
- {id:'R2',kind:'seerah',question:'sbse pehle nabi kon the ?',expected:['tafsir:ur:4:163:2'],signal:/(?=.*adam)(?=.*(?:zaeef|zaif|daif|dhaif|kamzor|weak|sahih nahi|sahih nahin|qawi nahi|qawi nahin))(?=.*(?:tafsir|tafseer|ibn kathir))/isu},
+ {id:'R2',kind:'seerah',question:'sbse pehle nabi kon the ?',expected:['tafsir:ur:4:163:2','tafsir:ur:3:33:1'],signal:/(?=.*adam)(?=.*(?:tafsir|tafseer|ibn kathir))/isu,
+  referenceRules:[{ids:['tafsir:ur:4:163:2'],signal:'zaeef|zaif|daif|dhaif|kamzor|weak|sahih nahi|sahih nahin|qawi nahi|qawi nahin'}]},
  {id:'R3',kind:'seerah',question:'nabi saws ko nabuat kab mili ?',expected:['hadith:bukhari:3902','hadith:bukhari:3851','story:muhammad:muhammad_hira_mein_pehli_wahi','hadith:tirmidhi:3621','tafsir:en:93:1:4'],signal:/40|forty|chalis|chaalis/i}
 );
 const sourceMatches=(d,expected)=>!!d&&expected.some(id=>id===d.id||(/^tafsir:\d+:\d+$/.test(id)&&d.kind==='tafsir'&&d.surah===Number(id.split(':')[1])&&d.ayahs?.includes(Number(id.split(':')[2]))));
@@ -25,7 +26,7 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
  for(const c of cases)if(!c.expected.some(id=>index.byId.has(id)||(index.byKind.get('tafsir')||[]).some(d=>sourceMatches(d,[id]))))throw Error('Missing QA source '+c.id);
  if(preflight){console.log(JSON.stringify({preflight:true,questions:cases.length,actualProviderCalls:0}));return;}
  const hash=createHash('sha256');for(const d of docs)hash.update(JSON.stringify([d.id,d.en,d.ur,d.roman,d.ar])+'\n');
- const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.6-direct-evidence',model:DEFAULT_MODEL,recordCount:docs.length,
+ const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.7-identity-evidence',model:DEFAULT_MODEL,recordCount:docs.length,
   suiteDigest:suiteDigest(cases),corpusDigest:hash.digest('hex'),
   startedAt:new Date().toISOString(),scope:'29 real questions; 23 regression questions from last live run and 6 additional questions not in earlier benchmarks; no FAQ or cached answers; no outside religious source',cases:[]};
  const save=()=>fs.writeFileSync(out,JSON.stringify(results,null,2)+'\n');
@@ -33,7 +34,7 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
     correctScript:row.language===languageOf(c.question)&&languageOK(row.answer,row.language),
     expectedSource:row.references.some(r=>sourceMatches(index.byId.get(r.id),c.expected)),
     allReferencesExact:row.references.length>0&&row.references.every(r=>r.verified&&r.quote&&[index.byId.get(r.id)?.en,index.byId.get(r.id)?.ur,index.byId.get(r.id)?.roman,index.byId.get(r.id)?.ar].some(t=>typeof t==='string'&&t.includes(r.quote))),
-    answerSignal:c.signal.test(row.answer),noKnownWrongAnswer:!(c.rejectSignal?.test(row.answer)),noNotices:!row.notices?.length,withinBudget:row.latencyMs<=22000});
+    answerSignal:c.signal.test(row.answer)&&referenceRulesOK(row,c),noKnownWrongAnswer:!(c.rejectSignal?.test(row.answer)),noNotices:!row.notices?.length,withinBudget:row.latencyMs<=22000});
  const maxQuestions=Number(process.env.QA_MAX_QUESTIONS||cases.length);
  if(!Number.isInteger(maxQuestions)||maxQuestions<1||maxQuestions>cases.length)throw Error('Invalid QA_MAX_QUESTIONS');
  const previous=process.env.QA_RESUME_FILE?JSON.parse(fs.readFileSync(process.env.QA_RESUME_FILE,'utf8')):null;
@@ -42,12 +43,14 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
  results.cases=[...retained.values()]; // preserve even if the resumed process stops early
  const storeRow=row=>{results.cases=results.cases.filter(r=>r.id!==row.id);results.cases.push(row);save();};
  let attempted=0;
+ const orderedCases=prioritizeCases(cases,process.env.QA_PRIORITY_IDS||'');
+ results.executionOrder=orderedCases.map(c=>c.id);
  const clean=x=>JSON.parse(JSON.stringify(x??null).split(key).join('[REDACTED]').replace(/gsk_[A-Za-z0-9_-]{20,}/g,'[REDACTED]'));
  save();const pacer=createQaPacer({delay:async ms=>{
   console.log(JSON.stringify({event:'QA_RATE_PACING',waitMs:ms,providerBudget:pacer.stats()}));
   await new Promise(r=>setTimeout(r,ms));
  }});let failures=0,stopped=false;
- for(const c of cases){
+ for(const c of orderedCases){
   const row={id:c.id,question:c.question,language:languageOf(c.question),expected:c.expected,expectedSignal:c.signal.source,phases:[],trace:{}};
   if(retained.has(c.id)){console.log(JSON.stringify({id:c.id,result:retained.get(c.id).result,resumed:true,originalRunId:retained.get(c.id).originalRunId}));continue;}
   if(stopped||failures>=3||!pacer.canStartQuestion()){row.result='NOT_RUN_PROVIDER_UNAVAILABLE';storeRow(row);continue;}

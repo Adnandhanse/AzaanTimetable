@@ -4,6 +4,7 @@
 const {normalize}=require('./core');
 const {romanQuestion}=require('./question-language');
 const groups=[
+ ['aakhri akhri akhree last final aakhirii آخری آخِری अंतिम आखिरी','last final','آخری'],
  ['insan insaan human mankind person man men انسان آدمی मनुष्य','man human','انسان'],
  ['koshish koshis koshishon mehnat strive strives striving effort efforts endeavour endeavor کوشش محنت کوششوں','strive effort','کوشش'],
  ['phal pratiphal reward recompense repay recompensed ajr badla sila fruit फल بدلہ اجر صلہ','reward recompense','اجر'],
@@ -94,3 +95,15 @@ function namedTermConflict(question,answer){
  return words.some(w=>!equivalent(w)&&w.length===term.length&&[...w].filter((c,i)=>c!==term[i]).length===1);
 }
 module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict};
+
+// Ordinal identity questions need role-specific literal evidence, including
+// commentary where relevant, separate from hypothetical person names.
+function ordinalIdentityPhrases(question,understood=''){
+ const input=String(question)+' '+String(understood);
+ const q=romanQuestion(input);
+ const identity=/\b(?:who|kaun|kon|koun|which person|which prophet|kis shakhs)\b|कौन|किस व्यक्ति|کون|کس شخص/iu.test(q);
+ const ordinal=/\b(?:first|earliest|last|final|pehl[aei]|sabse|aakhri|akhri)\b|पहले|पहला|पहली|आखिरी|अंतिम|پہلے|پہلا|پہلی|آخری/iu.test(q);
+ if(!identity||!ordinal)return [];
+ return [...new Set([...lexicalVariants(question),...lexicalVariants(understood)])].filter(p=>/[\u0600-\u06ff]/u.test(p)&&p.split(' ').length>=2&&p.split(' ').length<=8).slice(0,3);
+}
+module.exports.ordinalIdentityPhrases=ordinalIdentityPhrases;

@@ -11,7 +11,12 @@ on:
         description: 'Maximum new live questions in this batch (1-29)'
         required: false
         type: number
-        default: 29
+        default: 5
+      priority_ids:
+        description: 'Optional comma-separated test IDs to run FIRST (all 29 still required)'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -53,6 +58,10 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v32-actual-replay.js
       - name: Replay latest 29 actual v3.3 plans and reproduce validation failures
         run: node --max-old-space-size=4096 functions-ask/check-v33-actual-replay.js
+      - name: Reproduce latest actual v3.5 failed response and direct evidence guard
+        run: node --max-old-space-size=4096 functions-ask/check-v35-actual-replay.js
+      - name: Verify ordinal identity and native-language evidence regressions
+        run: node --max-old-space-size=4096 functions-ask/check-v36-regressions.js
       - name: Verify production hybrid orchestration against actual corpus
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
       - name: Validate and download same-commit QA checkpoint
@@ -75,6 +84,7 @@ jobs:
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
           QA_MAX_QUESTIONS: ${{ inputs.max_questions }}
+          QA_PRIORITY_IDS: ${{ inputs.priority_ids }}
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js
       - name: Preserve retrieval, actual answers, references and RCA
         if: always()
@@ -87,6 +97,8 @@ jobs:
             actual-plan-replay-results.json
             v32-actual-replay-results.json
             v33-actual-replay-results.json
+            v35-actual-replay-results.json
+            v36-regression-results.json
             live-question-results.json
           if-no-files-found: warn
           retention-days: 7

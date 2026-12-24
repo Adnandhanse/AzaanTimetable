@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),{gunzipSync}=require('node
 const {createHash}=require('node:crypto');
 const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
-const {lexicalVariants,canonicalPhrase,translationVariants}=require('./hybrid-lexicon');
+const {lexicalVariants,canonicalPhrase,translationVariants,ordinalIdentityPhrases}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
 const {wordingIntent,plannedWording,conditionTerms,sourceWordingScore}=require('./hybrid-wording');
 const VERSION='ic-hybrid-v2';
@@ -153,7 +153,7 @@ function resolveExact(question,index){
  }
  const id='quran:'+surah+':'+verse;return {requested:true,doc:index.byId.get(id),id};
 }
-function evidenceFor(doc,queryTerms,stop,language){
+function evidenceFor(doc,queryTerms,stop,language,preferNative=false){
  const keys=['en','ur','roman','ar'].filter(k=>typeof doc[k]==='string'&&doc[k].trim());
  let best=keys[0],bestScore=-Infinity;
  const terms=new Set(queryTerms);
@@ -165,6 +165,7 @@ function evidenceFor(doc,queryTerms,stop,language){
   if(key==='roman'&&language==='roman')score+=.7;
   if(score>bestScore){best=key;bestScore=score;}
  }
+ if(preferNative&&language==='ur'&&typeof doc.ur==='string'&&doc.ur.trim()&&doc.ur.length<=1800)best='ur';
  const body=doc[best]||'';
  const max=doc.kind==='tafsir'?1200:doc.kind==='quran'?1600:1200;
  return {id:doc.id,kind:doc.kind,title:doc.title,chapter:doc.chapter||doc.context||'',surah:doc.surah,number:doc.number,ayahs:doc.ayahs,edition:doc.edition,
@@ -327,15 +328,37 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  }
  const ordered=allFacets.sort((a,b)=>Number(b.planned)-Number(a.planned)||Number(!!a.collection)-Number(!!b.collection));
  const merged=new Map(),bodySeen=new Set(),counts=new Map();
+ const preferNative=language==='ur'&&wordingIntent(question,understood);
+ const ordinalEvidenceIds=[];
  const add=(d,terms)=>{
   if(!d||merged.size>=limit||merged.has(index.position.get(d.id))||(constraint!=='all'&&d.kind!==constraint))return;
   const docId=index.byId.get(d.id);if(!docId)return;
   const body=d.en||d.ur||d.roman||d.ar||'';
   if(!body.trim()||bodySeen.has(body))return;
-  merged.set(index.position.get(d.id),evidenceFor(d,terms,index.stop,language));bodySeen.add(body);counts.set(d.kind,(counts.get(d.kind)||0)+1);
+  merged.set(index.position.get(d.id),evidenceFor(d,preferNative?[...terms,...queryTokens(question,index.stop)]:terms,index.stop,language,preferNative));bodySeen.add(body);counts.set(d.kind,(counts.get(d.kind)||0)+1);
  };
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
+ // Reserve independent exact role phrases in the source language. The
+ // first/last identity must not be replaced by a similar role or one weak
+ // report when the corpus contains additional relevant commentary.
+ for(const phrase of ordinalIdentityPhrases(question,understood)){
+  const groups=constraint==='all'?['tafsir','hadith','quran','story','dua']:[constraint];
+  for(const kind of groups){
+   const exactHits=phraseMatches(index,phrase,kind,6);
+   // A commentary section whose title directly names the requested role
+   // should be available before a separately reported narration. Preserve
+   // the narration and its grading as independent evidence too.
+   if(kind==='tafsir'){
+    const heading=r=>['en','ur','roman','ar'].some(k=>typeof r.d[k]==='string'&&(' '+normalize(r.d[k].split('\n')[0])+' ').startsWith(' '+normalize(phrase)+' '));
+    exactHits.sort((a,b)=>Number(heading(b))-Number(heading(a))||b.weight-a.weight);
+   }
+   const hits=exactHits.slice(0,kind==='tafsir'?2:1);
+   for(const r of hits){if(ordinalEvidenceIds.length>=4)break;const before=merged.size;add(r.d,r.terms);if(merged.size>before)ordinalEvidenceIds.push(r.d.id);}
+   if(ordinalEvidenceIds.length>=4)break;
+  }
+  if(ordinalEvidenceIds.length>=4)break;
+ }
  // Retrieve utterances separately from the surrounding natural-language
  // instruction in the plan. Re-rank only REAL corpus records that contain
  // the utterance AND the requested situation, never the suggested answer.
@@ -406,9 +429,9 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
    if(!row.lex&&row.sem<.32)continue;
    const c=counts.get(d.kind)||0;
    if(constraint==='all'&&c>=Math.ceil(limit*.8)&&ordered.length>1)continue;
-   merged.set(row.id,evidenceFor(d,facet.terms,index.stop,language));bodySeen.add(body);counts.set(d.kind,c+1);
+   merged.set(row.id,evidenceFor(d,preferNative?[...facet.terms,...queryTokens(question,index.stop)]:facet.terms,index.stop,language,preferNative));bodySeen.add(body);counts.set(d.kind,c+1);
   }
  }
- return {index,exact,evidence:[...merged.values()],diagnostics:{mode:'hybrid',facets:ordered.length,keywordAndSemantic:true}};
+ return {index,exact,evidence:[...merged.values()],diagnostics:{mode:'hybrid',facets:ordered.length,keywordAndSemantic:true,ordinalEvidenceIds}};
 }
 module.exports={VERSION,loadHybridIndex,searchHybrid,rankTerms,tokenize,stem,explicitKind,resolveExact,evidenceFor,phraseMatches};

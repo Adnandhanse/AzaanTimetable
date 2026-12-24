@@ -74,6 +74,8 @@ jobs:
         run: |
           node --max-old-space-size=4096 functions-ask/check-hybrid-retrieval.js
           node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
+          node --max-old-space-size=4096 functions-ask/check-v35-actual-replay.js
+          node --max-old-space-size=4096 functions-ask/check-v36-regressions.js
           npm --prefix functions-ask test
       - name: Validate selected provider access
         env:

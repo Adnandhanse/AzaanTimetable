@@ -18,3 +18,17 @@ test('resume rejects duplicate, modified answers and same-run reports',()=>{
  assert.throws(()=>resumeRows({...report,runId:meta.runId},meta,cases,check),/different/);
 });
 test('suite digest changes when assertions change',()=>assert.notEqual(suiteDigest(cases),suiteDigest([{...cases[0],signal:/different/},...cases.slice(1)])));
+test('priority execution keeps every case; invalid or duplicate IDs rejected and digest stays canonical',()=>{
+ const {prioritizeCases}=require('../qa-resume'),suite=cases.map(c=>({...c,id:c.id.toUpperCase()}));
+ assert.deepEqual(prioritizeCases(suite,'D,B').map(c=>c.id),['D','B','A','C']);
+ assert.deepEqual(suite.map(c=>c.id),['A','B','C','D']);
+ assert.throws(()=>prioritizeCases(suite,'Z'),/Invalid QA_PRIORITY_IDS/);
+ assert.throws(()=>prioritizeCases(suite,'B,B'),/Invalid QA_PRIORITY_IDS/);
+});
+test('source-dependent caveats cannot be omitted merely by citing a second source',()=>{
+ const {referenceRulesOK}=require('../qa-resume'),c={referenceRules:[{ids:['weak'],signal:'weak|zaeef'}]};
+ assert.ok(referenceRulesOK({answer:'Attributed commentary',references:[{id:'commentary'}]},c));
+ assert.equal(referenceRulesOK({answer:'Attributed commentary',references:[{id:'commentary'},{id:'weak'}]},c),false);
+ assert.ok(referenceRulesOK({answer:'Attributed weak narration',references:[{id:'weak'}]},c));
+ assert.notEqual(suiteDigest(cases),suiteDigest([{...cases[0],...c},...cases.slice(1)]));
+});

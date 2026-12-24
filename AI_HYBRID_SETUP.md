@@ -1,61 +1,66 @@
-# Islam Connect AI v3.6 — direct-evidence grounding repair
+# Islam Connect AI v3.7 — complementary identity evidence and prioritized QA
 
-Incremental update against v3.5 (uploaded QA run 51297696269,
-commit e2c25291a1894d2624b8b64a96e23442ca6f0294). Extract into the
-repository root; keep hidden .github paths and all new fixtures.
-No Android/APK, source dataset, Firebase rules or API-key changes.
+Incremental patch against v3.6, based on the 24 Dec 2026 uploaded console log.
+Copy these files into the existing repository, preserving all paths including
+.github. No Android/APK, Firebase security, deployment secrets or corpus change.
 
-## Exact RCA from the uploaded artifact
-- U01: the Groq planner understood the question and proposed actual
-  spoken phrases, but its searches wrapped those phrases in instructions.
-  Generic retrieval placed Muslim 862 first. The final wire did not
-  include Bukhari 789 or Ibn Majah 878, but other records with correct
-  spoken wording were present. The model nevertheless inferred a spoken
-  takbir from a description of repeated actions. Literal quote integrity
-  was not sufficient to prove the claim.
-- v3.6 separates quoted phrase hypotheses from enclosing search text,
-  searches actual corpus passages, and reserves top slots for wording
-  near the requested situation. Duplicate hints are deduplicated.
-  The exact prior plan now ranks Ibn Majah 878 first. A narrow generic
-  guard rejects ambiguous repeated-action-only support if direct spoken
-  evidence exists, causing one bounded repair. The planner's hypotheses
-  are never forced as the answer; sources still must support the claim.
-- U04: the answer cited Quran 72:26, 18:26 and 49:18. These are present
-  in the actual database and support the answer. The overly narrow
-  expected-source assertion now permits those valid alternatives.
-- The previous cached answer version is invalidated for future requests.
-- U05: the provider returned HTTP 429 rate_limit_exceeded. There were
-  still nine daily requests reported, so remaining requests alone
-  cannot identify the exhausted threshold. Parsed reset/remaining/retry
-  header values are now recorded in the QA report. No quotas are bypassed.
+## Latest real QA result
+27/29 automated passes, 2 content/assertion failures, zero provider errors,
+zero unrun. The previous ruku, unseen, difficulty and other regressions passed.
+The deployment guard correctly refused an incomplete/failed quality gate.
+
+- U16: Abu Dawud 2599 is in the existing corpus and directly includes the
+  journey supplication and Urdu meaning. The prior expected-source list missed
+  that valid parallel record. The generated Urdu also contained the incorrect
+  word سُخن. The new assertion accepts the verified alternate citation but
+  rejects that incorrect word; source-native Urdu is preferred for explicit
+  wording requests on short records. This is not marking the old answer green.
+- R2: the latest response was insufficient. Exact latest provider trace is
+  unavailable (only console log was uploaded). The existing corpus contains
+  Tafseer Ibn Kathir 3:33 commentary headed "first prophet" discussing Adam and
+  distinguishing Noah as first messenger, in addition to Tafseer 4:163's report
+  explicitly graded very weak. The latter must not be presented as authentic.
+  The new generic ordinal identity route retrieves multiple literal role
+  passages in parallel, prioritizing direct commentary. The reviewer can state
+  the attributed commentary; if citing the weak report it must state the
+  qualification. When multiple relevant ordinal passages exist, a refusal
+  can trigger one bounded second review. No per-question production answer
+  or source-ID mapping is used. The old cache version is invalidated.
+- The current log also contains automated passes with unsupported or irrelevant
+  elaborations (U13 diverted to the month of Safar; U19 assigned the oath
+  from surrounding verses to the requested verse). The QA rejects those
+  additional specific errors; human semantic review is still required.
 
 ## Validation
-- The four actual completed v3.5 cases were replayed with their exact
-  prior plans. The actual incorrect U01 raw response is rejected both
-  against its original and current evidence. A controlled synthetic
-  correction was accepted through the production repair path.
-- U04's actual references pass the corrected citation assertion.
-- 154 Node tests pass, offline 100-question source retrieval remains
-  96/100, and previous v3.3 plan replay remains 29/29 accepted sources
-  (28/29 original exact expected sets). Production integration check
-  uses mocked provider; it is NOT a newly generated live answer result.
-- Fresh Groq end-to-end accuracy and latency after the modification
-  are not yet measured. No change claims perfect answer accuracy.
+- 157/157 local Node unit tests.
+- Local regression check using the prior recorded R2 plan, raw question,
+  and a deliberately misleading first-messenger plan: both relevant
+  commentary passages reach the review context. A controlled first refusal
+  and simulated correction verify production repair wiring.
+- Abu Dawud 2599 and its Urdu translation are verified from actual corpus;
+  typo rejection and source-dependent qualification are tested.
+- Offline 100-question retrieval check: 96/100 relevant sources in context.
+- Previous v3.3 replay: 29/29 accepted source sets (28/29 exact original sets).
+- No new real Groq answer was generated by these local tests. Latest R2
+  provider trace was not available; exact reason for refusal is unconfirmed.
 
-## How to run
-1. Copy the patch files, commit together, push once.
-2. After Groq quota replenishes, open Actions → Ask AI - Hybrid RAG
-   Quality & Speed (No Deploy).
-3. Run workflow on the new v3.6 commit with resume_run_id blank and
-   max_questions 5. The older v3.5 report cannot be resumed across commits.
-4. Review all actual generated answers in hybrid-ai-evaluation /
-   live-question-results.json. Partial batches deliberately exit nonzero.
-   If a genuine content failure occurs, inspect the detailed artifact;
-   do not rerun it to replace the failed answer.
-5. For pending questions only, dispatch a new workflow on the same
-   commit with the last completed run's numeric id in resume_run_id and
-   max_questions 5. If rate-limited, wait for provider quota to replenish.
-6. Once all 29 have passed actual answer checks and manual review, run
-   Deploy Ask Islam Connect AI on the same commit with answers_reviewed
-   checked. The deployment requirement is unchanged. No APK rebuild
-   is necessary for these backend changes.
+## Fastest safe re-test
+1. Commit/push all files together. Open Actions → Ask AI - Hybrid RAG Quality
+   & Speed (No Deploy) on the new commit.
+2. Run the two failed cases FIRST:
+   resume_run_id: blank
+   max_questions: 2
+   priority_ids: R2,U16
+3. Inspect hybrid-ai-evaluation / live-question-results.json. If both
+   cases AUTO_CHECK_PASS and the actual answer content/references are correct,
+   dispatch a new workflow on the SAME commit with:
+   resume_run_id: previous numeric run ID
+   max_questions: 29 (or a smaller batch for quota)
+   priority_ids: blank
+   The checkpoint preserves both passing and failing completed answers;
+   only pending/error rows can run. The first partial run intentionally exits
+   nonzero because 27 are still untested. Do NOT commit again between batches.
+4. After all 29 actual checks pass and you have manually reviewed the
+   actual answers, run Deploy Ask Islam Connect AI on that same commit and
+   check answers_reviewed. Do not deploy if an answer is wrong even when an
+   automated check passes. No APK rebuild is required for backend-only changes.

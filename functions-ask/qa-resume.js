@@ -6,7 +6,7 @@ const {createHash}=require('node:crypto');
 const completed=new Set(['AUTO_CHECK_PASS','FAIL']);
 const pending=new Set(['ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT']);
 function suiteDigest(cases){
- return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null]))).digest('hex');
+ return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null,c.referenceRules||[]]))).digest('hex');
 }
 function resumeRows(report,meta,cases,check){
  if(!report||!meta.revision||!meta.runId||!report.runId||String(meta.runId)===String(report.runId))throw Error('Resume requires a different completed GitHub run');
@@ -26,4 +26,15 @@ function resumeRows(report,meta,cases,check){
  }
  return rows;
 }
-module.exports={suiteDigest,resumeRows};
+// A priority list orders the same full suite; it never removes a case or
+// changes its digest. Completed failures cannot be replaced by resume.
+function prioritizeCases(cases,value=''){
+ const ids=String(value).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+ if(new Set(ids).size!==ids.length||ids.some(id=>!cases.some(c=>c.id===id)))throw Error('Invalid QA_PRIORITY_IDS');
+ const rank=new Map(ids.map((id,i)=>[id,i]));
+ return [...cases].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
+}
+function referenceRulesOK(row,c){
+ return (c.referenceRules||[]).every(r=>!row.references.some(ref=>r.ids.includes(ref.id))||new RegExp(r.signal,'isu').test(row.answer));
+}
+module.exports={suiteDigest,resumeRows,prioritizeCases,referenceRulesOK};
