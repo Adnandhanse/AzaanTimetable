@@ -11,6 +11,7 @@ const {spanReviewSchema,prepareSpans,checkSpanReview}=require('./hybrid-spans');
 const {romanQuestion}=require('./question-language');
 const {namedTermConflict}=require('./hybrid-lexicon');
 const {ambiguousWordingSupport}=require('./hybrid-wording');
+const {qualifySources}=require('./hybrid-source-qualification');
 
 function nonAnswer(language,key='limited'){
  const text=message(key,language);
@@ -75,7 +76,7 @@ async function answerHybridConversation({question,history=[],language,docs,index
   if(issue){groundingIssue=issue;trace?.record('review_validation_failed',issue);return null;}
   const checked=checkSpanReview(raw,passages,wire,index,language,trace);
   if(!checked){trace?.record('review_validation_failed',{reason:'unsupported-quote-or-language'});return null;}
-  try{return validateAnswer(checked,{language,index,exact,allowedIds:new Set(passages.map(d=>d.id)),shownEvidence:new Map(passages.map(d=>[d.id,d.text])),trace});}
+  try{return qualifySources(validateAnswer(checked,{language,index,exact,allowedIds:new Set(passages.map(d=>d.id)),shownEvidence:new Map(passages.map(d=>[d.id,d.text])),trace}),trace);}
   catch(e){trace?.record('generation_validation_failed',{kind:e.failureKind||'parse'});return null;}
  }
  if(!evidence.length&&exact.requested)return nonAnswer(language);

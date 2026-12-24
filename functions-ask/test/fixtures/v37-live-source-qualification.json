@@ -1,0 +1,163 @@
+{
+  "runId": "51524642489",
+  "revision": "7f67d82a23b6a65c9b3aa3b2ff8857d725620a96",
+  "rows": [
+    {
+      "id": "U16",
+      "question": "سفر شروع کرنے کی دعا میں سواری کے متعلق کیا کہا جاتا ہے؟",
+      "language": "ur",
+      "expected": [
+        "dua:96:207",
+        "hadith:tirmidhi:3447",
+        "hadith:abudawud:2599"
+      ],
+      "expectedSignal": "سوار|مسخر|قابو|پاک",
+      "raw": {
+        "status": "answered",
+        "language": "ur",
+        "statements": [
+          {
+            "text": "سفر کی دعا میں سواری کے بارے میں کہا گیا ہے: \"سبحان الذي سخر لنا هذا وما كنا له مقرنين\"",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "hadith:tirmidhi:3447",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "plan": {
+        "intent": "search",
+        "understood": "What wording about the vehicle/transport is included in the travel (journey‑starting) supplication?",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "دعائے سفر سواری",
+              "dua for travel vehicle",
+              "what is said about the ride in the travel supplication"
+            ]
+          },
+          {
+            "kind": "dua",
+            "queries": [
+              "دعائے سفر میں سواری کے بارے میں دعا",
+              "travel prayer vehicle wording"
+            ]
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "hadith",
+            "locator": "",
+            "query": "دعائے سفر سواری"
+          },
+          {
+            "kind": "dua",
+            "locator": "",
+            "query": "travel prayer vehicle wording"
+          }
+        ]
+      },
+      "references": [
+        {
+          "id": "hadith:tirmidhi:3447",
+          "kind": "hadith",
+          "label": "Jami At Tirmidhi · App edition 3447",
+          "quote": "عبداللہ بن عمر رضی الله عنہما سے روایت ہے کہ نبی اکرم صلی اللہ علیہ وسلم جب سفر فرماتے تو اپنی سواری پر چڑھتے اور تین بار «اللہ اکبر» کہتے۔ پھر یہ دعا پڑھتے: «سبحان الذي سخر لنا هذا وما كنا له مقرنين وإنا إلى ربنا لمنقلبون» ۱؎ اس کے بعد آپ یہ دعا پڑھتے: «اللهم إني أسألك في سفري هذا من البر والتقوى ومن العمل ما ترضى اللهم ہوں علينا المسير واطو عنا بعد الأرض اللهم أنت الصاحب في السفر والخليفة في الأهل اللهم اصحبنا في سفرنا واخلفنا في أهلنا» ”اے اللہ!",
+          "verified": true
+        }
+      ],
+      "originalAnswer": "سفر کی دعا میں سواری کے بارے میں کہا گیا ہے: \"سبحان الذي سخر لنا هذا وما كنا له مقرنين\""
+    },
+    {
+      "id": "R2",
+      "question": "sbse pehle nabi kon the ?",
+      "language": "roman",
+      "expected": [
+        "tafsir:ur:4:163:2",
+        "tafsir:ur:3:33:1"
+      ],
+      "expectedSignal": "(?=.*adam)(?=.*(?:tafsir|tafseer|ibn kathir))",
+      "raw": {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Sab se pehle nabi Hazrat Adam (alayhis salam) the.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "tafsir:ur:3:33:1",
+                "span": 1
+              },
+              {
+                "source_id": "tafsir:ur:4:163:2",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "plan": {
+        "intent": "search",
+        "understood": "Who was the first prophet?",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "first prophet Adam",
+              "Adam was the first prophet"
+            ]
+          },
+          {
+            "kind": "quran",
+            "queries": [
+              "first prophet Adam"
+            ]
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "hadith",
+            "locator": "hadith:Sahih Bukhari:3325",
+            "query": "Adam was the first prophet"
+          },
+          {
+            "kind": "hadith",
+            "locator": "hadith:Sunan Ibn Majah:2245",
+            "query": "Adam first messenger"
+          },
+          {
+            "kind": "quran",
+            "locator": "quran:2:30",
+            "query": "first prophet Adam"
+          }
+        ]
+      },
+      "references": [
+        {
+          "id": "tafsir:ur:3:33:1",
+          "kind": "tafsir",
+          "label": "Tafseer Ibn Kathir · 3:33,34 · tafseer-ibn-e-kaseer-urdu · part 1",
+          "quote": "سب سے پہلے نبی ٭٭\n\nیعنی اللہ تبارک و تعالیٰ نے ان بزرگ ہستیوں کو تمام جہان پر فضیلت عنایت فرمائی، سیدنا آدم علیہ السلام کو اپنے ہاتھ سے پیدا کیا۔ اپنی روح ان میں پھونکی ہرچیز کے نام انہیں بتلائے، جنت میں انہیں بسایا پھر اپنی حکمت کے اظہار کے لیے زمین پر اتارا، جب زمین پر بت پرستی قائم ہو گئی توسیدنا نوح علیہ السلام کو سب سے پہلا رسول بنا کر بھیجا پھر جب ان کی قوم نے سرکشی کی پیغمبر کی ہدایت پر عمل نہ کیا، سیدنا نوح علیہ السلام نے دن رات پوشیدہ اور ظاہر اللہ کی طرف دعوت دی لیکن قوم نے ایک نہ سنی توسیدنا نوح علیہ السلام کے فرماں برداروں کے سوا باقی سب کو پانی کے عذاب یعنی مشہور طوفان نوح بھیج کر ڈبو د",
+          "verified": true
+        },
+        {
+          "id": "tafsir:ur:4:163:2",
+          "kind": "tafsir",
+          "label": "Tafseer Ibn Kathir · 4:163,164,165 · tafseer-ibn-e-kaseer-urdu · part 2",
+          "quote": "تمہارے نبی کریم صلی اللہ علیہ وسلم ، اے بوذر! بنو اسرائیل کے پہلے نبی موسیٰ علیہ السلام ہیں اور آخری عیسیٰ علیہ السلام ہیں۔ تمام نبیوں میں سب سے پہلے نبی آدم علیہ السلام ہیں اور سب سے آخری نبی تمہارے نبی ہیں۔ [صحیح ابن حبان:361:ضعیف جداً] ‏\n\nاس پوری حدیث کو جو بہت طویل ہے۔ حافظ ابوحاتم رحمہ اللہ نے اپنی کتاب الانواع و التقاسیم میں روایت کیا ہے جس پر صحت کا نشان دیا ہے، لیکن ان کے برخلاف امام ابوالفرج بن جوزی رحمہ اللہ اسے بالکل موضوع بتلاتے ہیں، اور ابراہیم بن ہشام اس کے ایک راوی پر وضاع ہونے کا وہم کرتے ہیں، حقیقت یہ ہے کہ ائمہ جرح و تعدیل میں سے بہت سے لوگوں نے ان پر اس حدیث کی وجہ سے کلام کیا ہے",
+          "verified": true
+        }
+      ],
+      "originalAnswer": "Sab se pehle nabi Hazrat Adam (alayhis salam) the."
+    }
+  ]
+}
