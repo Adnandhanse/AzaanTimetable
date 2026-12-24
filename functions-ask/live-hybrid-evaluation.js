@@ -25,7 +25,7 @@ const out=path.resolve(process.env.QA_OUTPUT||'live-question-results.json');
  for(const c of cases)if(!c.expected.some(id=>index.byId.has(id)||(index.byKind.get('tafsir')||[]).some(d=>sourceMatches(d,[id]))))throw Error('Missing QA source '+c.id);
  if(preflight){console.log(JSON.stringify({preflight:true,questions:cases.length,actualProviderCalls:0}));return;}
  const hash=createHash('sha256');for(const d of docs)hash.update(JSON.stringify([d.id,d.en,d.ur,d.roman,d.ar])+'\n');
- const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.5-resumable-grounding',model:DEFAULT_MODEL,recordCount:docs.length,
+ const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.6-direct-evidence',model:DEFAULT_MODEL,recordCount:docs.length,
   suiteDigest:suiteDigest(cases),corpusDigest:hash.digest('hex'),
   startedAt:new Date().toISOString(),scope:'29 real questions; 23 regression questions from last live run and 6 additional questions not in earlier benchmarks; no FAQ or cached answers; no outside religious source',cases:[]};
  const save=()=>fs.writeFileSync(out,JSON.stringify(results,null,2)+'\n');

@@ -42,3 +42,8 @@ test('do not start a new QA question without capacity for review and repair',()=
  p.observe(headers({'x-ratelimit-remaining-requests':'3'}),200);
  a.equal(p.canStartQuestion(),true);
 });
+test('429 rate-limit telemetry distinguishes request and token header values',()=>{
+ const {p}=rig();
+ p.observe(headers({'x-ratelimit-remaining-requests':'9','x-ratelimit-remaining-tokens':'1000','x-ratelimit-reset-tokens':'12s','x-ratelimit-reset-requests':'1h','retry-after':'20'}),429);
+ a.deepEqual(p.stats().lastRateLimit,{status:429,remainingRequests:9,remainingTokens:1000,tokenResetMs:12000,requestResetMs:3600000,retryAfterMs:20000});
+});

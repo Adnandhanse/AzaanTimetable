@@ -10,7 +10,7 @@
    "hadith:ibnmajah:878"
   ],
   "signal": "(?=.*(?:sami|samee|samia))(?=.*(?:hamd|rabbana|rabbana))",
-  "reject": "\\btasbee?h\\b|\\btasbih\\b"
+  "reject": "\\btasbee?h\\b|\\btasbih\\b|(?:ruku|rukoo).{0,40}(?:takbir|takbeer|allahu akbar).{0,20}(?:padhna|padhe|kahna|kehna|chahiye)"
  },
  {
   "id": "U02",
@@ -36,7 +36,10 @@
   "question": "Quran mein ghaib ka ilm kis ke paas bataya gaya hai?",
   "expected": [
    "quran:27:65",
-   "quran:6:59"
+   "quran:6:59",
+   "quran:72:26",
+   "quran:49:18",
+   "quran:18:26"
   ],
   "signal": "allah"
  },

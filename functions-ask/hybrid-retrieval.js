@@ -8,6 +8,7 @@ const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
 const {lexicalVariants,canonicalPhrase,translationVariants}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
+const {wordingIntent,plannedWording,conditionTerms,sourceWordingScore}=require('./hybrid-wording');
 const VERSION='ic-hybrid-v2';
 const cache=new WeakMap();
 const kinds=new Set(['quran','hadith','tafsir','story','dua']);
@@ -192,7 +193,7 @@ function fuse(index,queries,kind){
 // candidates via the rarest indexed word, then match a real contiguous phrase
 // in the source body. A long commentary cannot win simply by repeating tokens.
 // Uses a bounded number of postings/records, no full-library scan or network.
-function phraseMatches(index,text,kind){
+function phraseMatches(index,text,kind,limit=3){
  const cleanHonorifics=x=>x.replace(/(?:صلى|صلی) الله (?:عليه|علیه) وسلم|ﷺ/gu,' ').replace(/\s+/g,' ').trim();
  const norm=x=>cleanHonorifics(normalize(foldLatin(x)));
  const q=norm(text).replace(/^(?:who (?:was|is)|what (?:is|was)|which (?:is|was)|the user (?:asks|wants) (?:about|to know)) (?:the )?/, '');
@@ -239,7 +240,7 @@ function phraseMatches(index,text,kind){
    rows.push({d,phrase,terms:[phrase,...ps],weight});
   }
  }
- return rows.sort((a,b)=>b.weight-a.weight||a.d.id.localeCompare(b.d.id)).slice(0,3);
+ return rows.sort((a,b)=>b.weight-a.weight||a.d.id.localeCompare(b.d.id)).slice(0,limit);
 }
 function directPhrases(index,{question,plan,sourceHints,understood,constraint,language}){
  const specs=[],seen=new Set();const add=(q,kind,w)=>{
@@ -271,6 +272,8 @@ function directPhrases(index,{question,plan,sourceHints,understood,constraint,la
  return results;
 }
 function searchHybrid({index,question,history=[],plan=[],understood='',sourceHints=[],language='roman',limit=12}){
+ // Duplicate provider hints must not crowd out independent evidence routes.
+ sourceHints=[...new Map(sourceHints.map(h=>[JSON.stringify([h.kind,h.locator||'',h.query||'']),h])).values()];
  const exact=resolveExact(question,index);
  if(exact.requested){
   return {index,exact,evidence:(exact.docs||[exact.doc]).filter(Boolean).slice(0,limit).map(d=>evidenceFor(d,tokenize(question,index.stop),index.stop,language)),diagnostics:{mode:'exact'}};
@@ -333,6 +336,22 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  };
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
+ // Retrieve utterances separately from the surrounding natural-language
+ // instruction in the plan. Re-rank only REAL corpus records that contain
+ // the utterance AND the requested situation, never the suggested answer.
+ if(wordingIntent(question,understood)){
+  const phrases=plannedWording(plan,sourceHints),condition=conditionTerms(understood),hits=new Map();
+  if(phrases.length&&condition.length){
+   for(const phrase of phrases){
+    for(const r of phraseMatches(index,phrase,constraint,16)){
+     const body=r.d.en||r.d.ur||r.d.roman||r.d.ar||'';
+     const score=sourceWordingScore(body,phrases,condition);
+     if(score>0&&(!hits.has(r.d.id)||hits.get(r.d.id).score<score))hits.set(r.d.id,{...r,score});
+    }
+   }
+   for(const r of [...hits.values()].sort((a,b)=>b.score-a.score||b.weight-a.weight).slice(0,3))add(r.d,[...r.terms,...condition]);
+  }
+ }
  for(const r of directPhrases(index,{question,plan,sourceHints,understood,constraint,language}))add(r.d,r.terms);
  // Hindi has limited native Quran coverage in the index. Reserve a small
  // independent literal translation route so generic semantic neighbors or

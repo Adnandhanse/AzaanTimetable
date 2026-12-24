@@ -1,0 +1,1144 @@
+{
+  "revision": "e2c25291a1894d2624b8b64a96e23442ca6f0294",
+  "runId": "51297696269",
+  "cases": [
+    {
+      "id": "U01",
+      "question": "Hadees ke mutabiq ruku se uthne par kya padhna chahiye?",
+      "language": "roman",
+      "plan": {
+        "intent": "search",
+        "understood": "According to hadith, what should be recited when one rises from ruku in prayer?",
+        "facets": [
+          {
+            "kind": "hadith",
+            "queries": [
+              "Say 'Sami'Allahu liman hamidah' after rising from ruku",
+              "Then say 'Rabbana lakal hamd'"
+            ],
+            "groups": [],
+            "boost": []
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "hadith",
+            "locator": "",
+            "query": "what to say after rising from ruku"
+          },
+          {
+            "kind": "hadith",
+            "locator": "",
+            "query": "what to say after rising from ruku"
+          }
+        ]
+      },
+      "oldRaw": {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Ruku se uthne par takbir, yani 'Allahu Akbar' padhna chahiye.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "hadith:muslim:862",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "oldWire": [
+        {
+          "id": "hadith:muslim:862",
+          "kind": "hadith",
+          "title": "Sahih Muslim",
+          "chapter": "The Book of Prayers ",
+          "number": 862,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Ibn Umar reported that the Messenger of Allah (ﷺ), when he stood up for prayer, used to raise his hands apposite the shoulders and then recited takbir (Allah-o-Akbar), and when he was about to bow he again did like it and when he raised himself from the ruku' (bowing posture) he again did like it, but he did not do it at the time of raising his head from prostration"
+            }
+          ]
+        },
+        {
+          "id": "hadith:nasai:1482",
+          "kind": "hadith",
+          "title": "Sunan an Nasai",
+          "chapter": "The Book of Eclipses",
+          "number": 1482,
+          "contentType": "source-text",
+          "grades": [
+            "Sahih — Abu Ghuddah",
+            "Sahih — Al-Albani",
+            "Hasan — Zubair Ali Zai"
+          ],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Then he prostrated for a long time, then he raised his head and stood up, and he did in the second rak'ah the same as he had done in the first, standing, bowing, prostrating and sitting. He started blowing and weeping at the end of his prostration in the second rak'ah, saying: 'You did not tell me that You would do that while I was still among them; You d not tell me that You would do that while we are asking You for forgiveness.' Then he raised his head and the eclipse ended. The Messenger of Allah (ﷺ) stood and addressed the people."
+            }
+          ]
+        },
+        {
+          "id": "hadith:muslim:1549",
+          "kind": "hadith",
+          "title": "Sahih Muslim",
+          "chapter": "The Book of Mosques and Places of Prayer",
+          "number": 1549,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Asim reported:I asked Anas whether Qunut was observed (by the Holy prophet) before ruku' or after ruku'. He replied: Before ruku'. I said: People conceive that the Messenger of Allah (ﷺ) observed Qunut after the ruku'. He said: The Messenger of Allah (ﷺ) observed Qunut (after the ruku' as the people conceive it) for a mouth invoking curse upon those persons who had killed men among his Companions who were called the reciter (of the Qur'an)"
+            }
+          ]
+        },
+        {
+          "id": "hadith:ibnmajah:846",
+          "kind": "hadith",
+          "title": "Sunan Ibn Majah",
+          "chapter": "Establishing the Prayer and the Sunnah Regarding Them",
+          "number": 846,
+          "contentType": "source-text",
+          "grades": [
+            "Hasan Sahih — Al-Albani",
+            "Hasan Sahih — Muhammad Fouad Abd al-Baqi",
+            "Sahih — Shuaib Al Arnaut",
+            "Sahih — Zubair Ali Zai"
+          ],
+          "spans": [
+            {
+              "span": 1,
+              "text": "It was narrated that Abu Hurairah said:“The Messenger of Allah (ﷺ) said: ‘The Imam has been appointed to be followed, so when he says Allahu Akbar, then say Allahu Akbar, when he recites, then listen attentively; when he says: Not (the way) of those who earned Your anger, nor of those who went astray,[1:7] then say Amin; when he bows then bow; when he says Sami’ Allahu liman hamidah (Allah hears those who praise Him), then say Allahumma Rabbana wa lakal-hamd (O Allah, our Lord, to You is the praise);” when he prostrates then prostrate; and if he prays sitting down then all of you pray sitting down.’”"
+            }
+          ]
+        },
+        {
+          "id": "hadith:malik:217",
+          "kind": "hadith",
+          "title": "Muwatta Malik",
+          "chapter": "Prayer",
+          "number": 217,
+          "contentType": "additional-edition",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "When he had\nfinished the prayer, he did two sajdas and then said the taslim after\nthat.\"\n\n\nMalik said, concerning someone who forgot in his\nprayer and stood up after he had completed four rakas and recited and\nthen went into ruku and then, when he raised his head from ruku,\nremembered that he had already completed (his prayer), \"He returns to\na sitting position and does not do any sajda. If he has already done\none sajda I do not think he should do the other. Then when his prayer\nis finished he does two sajdas from the sitting position after saying\nthe taslim.\""
+            }
+          ]
+        },
+        {
+          "id": "hadith:nasai:921",
+          "kind": "hadith",
+          "title": "Sunan an Nasai",
+          "chapter": "The Book of the Commencement of the Prayer",
+          "number": 921,
+          "contentType": "source-text",
+          "grades": [
+            "Hasan Sahih — Abu Ghuddah",
+            "Hasan Sahih — Al-Albani",
+            "Sahih — Zubair Ali Zai"
+          ],
+          "spans": [
+            {
+              "span": 1,
+              "text": "It was narrated that Abu Hurairah said:\"The Messenger of Allah (ﷺ) said: 'The Imam is appointed to be followed, so when he says the takbir, say the takbir, and when he recites, be silent, and when he says: \"Sami' Allahu liman hamidah (Allah hears those who praise Him),\" say: \"Allahumma rabbana lakal-hamd (Our Lord, to You be praise)"
+            }
+          ]
+        },
+        {
+          "id": "hadith:malik:305",
+          "kind": "hadith",
+          "title": "Muwatta Malik",
+          "chapter": "Prayer in Congregation",
+          "number": 305,
+          "contentType": "additional-edition",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Yahya related to me from Malik from Ibn Shihab from Anas ibn\nMalik that the Messenger of Allah, may Allah bless him and grant him\npeace, fell off his horse when riding, and his right side was scraped,\nso he did one of the prayers sitting, and we prayed behind him\nsitting. When he left, he said, \"The imam is appointed to be followed.\nIf he prays standing, then pray standing, and when he goes into ruku,\ngo into ruku, and when he rises, rise, and when he says, 'Allah hears\nwhoever praises him,' say, 'Our Lord, praise belongs to You,' and if\nhe prays sitting, then all of you pray sitting.\""
+            }
+          ]
+        },
+        {
+          "id": "hadith:muslim:2108",
+          "kind": "hadith",
+          "title": "Sahih Muslim",
+          "chapter": "The Book of Prayer - Eclipses",
+          "number": 2108,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Asma' daughter of Abu Bakr reported:The sun eclipsed during the lifetime of the Messenger of Allah (ﷺ) ; so he felt perturbed and he, by mistake, took hold of the outer garment of a woman till he was given his own cloak. After this I satisfied my need and then came and entered the mosque. I saw the Messenger of Allah (ﷺ) standing in prayer. I stood along with him. He prolonged his qiyam till I wished to sit down. Then I cast a glance towards an old woman. So I said: She is older than I. I, therefore, kept standing. He (the Holy Prophet) then observed ruku', and prolonged his ruku'."
+            }
+          ]
+        },
+        {
+          "id": "hadith:ahmed:678",
+          "kind": "hadith",
+          "title": "Musnad Ahmad ibn Hanbal",
+          "chapter": "Musnad 'Ali Ibn Abi Talib",
+          "number": 678,
+          "contentType": "additional-edition",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "It was narrated from ‘Ali bin Abi Talib (رضي الله عنه) that when the Messenger of Allah (ﷺ) stood up to offer the prescribed prayer, he would say Allahu Akbar and raise his hands to shoulder height; he did the same when he finished reciting and wanted to bow, and he did it when he raised his head from bowing. He did not raise his hands when sitting in any part of his prayer, but when he stood up following the two prostrations, he raised his hands in the same manner and said Allahu Akbar."
+            }
+          ]
+        },
+        {
+          "id": "hadith:nasai:1494",
+          "kind": "hadith",
+          "title": "Sunan an Nasai",
+          "chapter": "The Book of Eclipses",
+          "number": 1494,
+          "contentType": "source-text",
+          "grades": [
+            "Sahih — Abu Ghuddah",
+            "Sahih — Al-Albani",
+            "Sahih - Agreed Upon — Zubair Ali Zai"
+          ],
+          "spans": [
+            {
+              "span": 1,
+              "text": "It was narrated from Aishah that:The Messenger of Allah (ﷺ) prayed, bowing four times, and he recited loudly, and every time he raised his head he said: \"Sami Allahu liman hamidah. Rabbana wa lakal-hamd (Allah hears those who praise Him, Our Lord to You be praise)"
+            }
+          ]
+        },
+        {
+          "id": "hadith:malik:169",
+          "kind": "hadith",
+          "title": "Muwatta Malik",
+          "chapter": "Prayer",
+          "number": 169,
+          "contentType": "additional-edition",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "Yahya related to me from Malik that Ibn Shihab used to say, \"When\na man catches the raka he says, 'Allah is greater' once, and that\ntakbir is enough for him.\"\n\n\nMalik added, \"That is if he\nintended to begin the prayer by that takbir \"\n\n\nMalik was asked\nabout a man who began with the imam but forgot the opening takbir and\nthe takbir of the ruku until he had done one raka. Then he remembered\nthat he had not said the takbir at the opening nor in the ruku,so he\nsaid the takbir in the second raka."
+            }
+          ]
+        }
+      ],
+      "oldResult": "FAIL"
+    },
+    {
+      "id": "U02",
+      "question": "Quran me Allah ne apne bandon ke kareeb hone aur dua sunne ke baare me kya kaha hai?",
+      "language": "roman",
+      "plan": {
+        "intent": "search",
+        "understood": "The user asks what the Qur'an says about Allah being close to His servants and hearing their supplications.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "When My servants ask you concerning Me, indeed I am near",
+              "Call upon Me; I will answer you"
+            ],
+            "groups": [],
+            "boost": []
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "quran",
+            "locator": "quran:2:186",
+            "query": "When My servants ask you concerning Me, indeed I am near"
+          },
+          {
+            "kind": "quran",
+            "locator": "quran:40:60",
+            "query": "Call upon Me; I will answer you"
+          }
+        ]
+      },
+      "oldRaw": {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Allah farmata hai ke woh apne bandon ke qareeb hai aur jab woh usse duaa karte hain to woh unki duaa ka jawab deta hai.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "quran:2:186",
+                "span": 1
+              },
+              {
+                "source_id": "quran:40:60",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "oldWire": [
+        {
+          "id": "quran:2:186",
+          "kind": "quran",
+          "title": "Al-Baqarah",
+          "chapter": "",
+          "surah": 2,
+          "number": 186,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "186. And when My slaves ask you (O Muhammad صلى الله عليه وسلم) concerning Me, then (answer them), I am indeed near (to them by My Knowledge). I respond to the invocations of the supplicant when he calls on Me (without any mediator or intercessor). So let them obey Me and believe in Me, so that they may be led aright.[39]"
+            }
+          ]
+        },
+        {
+          "id": "quran:54:10",
+          "kind": "quran",
+          "title": "Al-Qamar",
+          "chapter": "",
+          "surah": 54,
+          "number": 10,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "پس اس نے اپنے رب سے دعا کی کہ میں بے بس ہوں تو میری مدد کر."
+            }
+          ]
+        },
+        {
+          "id": "quran:40:60",
+          "kind": "quran",
+          "title": "Ghafir",
+          "chapter": "",
+          "surah": 40,
+          "number": 60,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "60. And your Lord said: \"Invoke Me, [i.e. believe in My Oneness (Islâmic Monotheism) and ask Me for anything] I will respond to your (invocation). Verily! Those who scorn My worship [i.e. do not invoke Me, and do not believe in My Oneness, (Islâmic Monotheism)] they will surely enter Hell in humiliation!\""
+            }
+          ]
+        },
+        {
+          "id": "quran:28:64",
+          "kind": "quran",
+          "title": "Al-Qasas",
+          "chapter": "",
+          "surah": 28,
+          "number": 64,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "64. And it will be said (to them): \"Call upon your (so-called) partners (of Allâh)\", and they will call upon them, but they will give no answer to them, and they will see the torment. (They will then wish) if only they had been guided!"
+            }
+          ]
+        },
+        {
+          "id": "quran:4:46",
+          "kind": "quran",
+          "title": "An-Nisa",
+          "chapter": "",
+          "surah": 4,
+          "number": 46,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "46. Among those who are Jews, there are some who displace words from (their) right places and say: \"We hear your word (O Muhammad صلى الله عليه وسلم and disobey,\" and \"Hear and let you (O Muhammad صلى الله عليه وسلم) hear nothing.\" And Râ‘ina [15] with a twist of their tongues and as a mockery of the religion (Islâm). And if only they had said: \"We hear and obey\", and \"Do make us understand,\" it would have been better for them, and more proper; but Allâh has cursed them for their disbelief, so they believe not except a few."
+            }
+          ]
+        },
+        {
+          "id": "quran:7:194",
+          "kind": "quran",
+          "title": "Al-A'raf",
+          "chapter": "",
+          "surah": 7,
+          "number": 194,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "194. Verily, those whom you call upon besides Allâh are slaves like you. So call upon them and let them answer you if you are truthful."
+            }
+          ]
+        },
+        {
+          "id": "quran:6:152",
+          "kind": "quran",
+          "title": "Al-An'am",
+          "chapter": "",
+          "surah": 6,
+          "number": 152,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "152. \"And come not near to the orphan’s property, except to improve it, until he (or she) attains the age of full strength; and give full measure and full weight with justice. We burden not any person, but that which he can bear. And whenever you give your word (i.e. judge between men or give evidence), say the truth even if a near relative is concerned, and fulfil the Covenant of Allâh. This He commands you, that you may remember[19]."
+            }
+          ]
+        },
+        {
+          "id": "quran:11:20",
+          "kind": "quran",
+          "title": "Hud",
+          "chapter": "",
+          "surah": 11,
+          "number": 20,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "20. By no means will they escape (from Allâh’s Torment) on earth, nor have they protectors besides Allâh! Their torment will be doubled! They could not bear to hear (the preachers of the truth) and they used not to see (the truth because of their severe aversion, in spite of the fact that they had the sense of hearing and sight)."
+            }
+          ]
+        },
+        {
+          "id": "quran:6:40",
+          "kind": "quran",
+          "title": "Al-An'am",
+          "chapter": "",
+          "surah": 6,
+          "number": 40,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "40. Say (O Muhammad صلى الله عليه وسلم): \"Tell me if Allâh’s Torment comes upon you, or the Hour comes upon you, would you then call upon any one other than Allâh? (Reply) if you are truthful!\""
+            }
+          ]
+        },
+        {
+          "id": "quran:9:99",
+          "kind": "quran",
+          "title": "At-Tawbah",
+          "chapter": "",
+          "surah": 9,
+          "number": 99,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "99. And of the bedouins there are some who believe in Allâh and the Last Day, and look upon what they spend in Allâh’s Cause as means of nearness to Allâh, and a cause of receiving the Messenger’s invocations. Indeed these (spendings in Allâh’s Cause) are a means of nearness for them. Allâh will admit them to His Mercy. Certainly Allâh is Oft-Forgiving, Most Merciful."
+            }
+          ]
+        },
+        {
+          "id": "quran:40:43",
+          "kind": "quran",
+          "title": "Ghafir",
+          "chapter": "",
+          "surah": 40,
+          "number": 43,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "43. \"No doubt you call me to (worship) one who cannot grant (me) my request (or respond to my invocation) in this world or in the Hereafter. And our return will be to Allâh, and Al-Musrifûn (i.e. polytheists and arrogants, those who commit great sins, the transgressors of Allâh’s set limits): they shall be the dwellers of the Fire!"
+            }
+          ]
+        },
+        {
+          "id": "quran:10:10",
+          "kind": "quran",
+          "title": "Yunus",
+          "chapter": "",
+          "surah": 10,
+          "number": 10,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "10. Their way of request therein will be Subhânaka Allâhumma (Glory to You, O Allâh!) and Salâm (peace, safety from evil) will be their greetings therein (Paradise)! and the close of their request will be: Al-Hamdu Lillâhi Rabb-il-‘Âlamîn [All the praises and thanks be to Allâh, the Lord of ‘Âlamîn (mankind, jinn and all that exists)]."
+            }
+          ]
+        },
+        {
+          "id": "quran:6:41",
+          "kind": "quran",
+          "title": "Al-An'am",
+          "chapter": "",
+          "surah": 6,
+          "number": 41,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "41. Nay! To Him Alone you would call, and, if He wills, He would remove that (distress) for which you call upon Him, and you would forget at that time whatever partners you joined (with Him in worship)!"
+            }
+          ]
+        },
+        {
+          "id": "quran:33:63",
+          "kind": "quran",
+          "title": "Al-Ahzab",
+          "chapter": "",
+          "surah": 33,
+          "number": 63,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "63. People ask you concerning the Hour, say: \"The knowledge of it is with Allâh only. What do you know? It may be that the Hour is near!\""
+            }
+          ]
+        },
+        {
+          "id": "quran:3:38",
+          "kind": "quran",
+          "title": "Ali 'Imran",
+          "chapter": "",
+          "surah": 3,
+          "number": 38,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "38. At that time Zakariyâ (Zachariya) invoked his Lord, saying: \"O my Lord! Grant me from You, a good offspring. You are indeed the All-Hearer of invocation.\""
+            }
+          ]
+        }
+      ],
+      "oldResult": "AUTO_CHECK_PASS"
+    },
+    {
+      "id": "U03",
+      "question": "Quran ke mutabiq agar qarzdaar mushkil mein ho to uske saath kya karna chahiye?",
+      "language": "roman",
+      "plan": {
+        "intent": "search",
+        "understood": "According to the Qur'an, what should be done when a debtor is in difficulty?",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "if the debtor is in difficulty give him time",
+              "debtors in hardship should be granted postponement"
+            ],
+            "groups": [],
+            "boost": []
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "quran",
+            "locator": "",
+            "query": "if the debtor is in difficulty give him time"
+          }
+        ]
+      },
+      "oldRaw": {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Qur’an ke mutabiq, agar qarzdaar mushkil mein ho to usko waqt dena chahiye taaki uske liye adaigi asaan ho, aur agar maaf kar dein to behtar hai.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "quran:2:280",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "oldWire": [
+        {
+          "id": "quran:2:280",
+          "kind": "quran",
+          "title": "Al-Baqarah",
+          "chapter": "",
+          "surah": 2,
+          "number": 280,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "280. And if the debtor is in a hard time (has no money), then grant him time till it is easy for him to repay, but if you remit it by way of charity, that is better for you if you did but know.[77]"
+            }
+          ]
+        },
+        {
+          "id": "quran:2:184",
+          "kind": "quran",
+          "title": "Al-Baqarah",
+          "chapter": "",
+          "surah": 2,
+          "number": 184,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "184. [Observing Saum (fasts)] for a fixed number of days, but if any of you is ill or on a journey, the same number (should be made up) from other days. And as for those who can fast with difficulty, (e.g. an old man), they have (a choice either to fast or) to feed a Miskîn (poor person) (for every day). But whoever does good of his own accord, it is better for him. And that you fast is better for you if only you know.[37]"
+            }
+          ]
+        },
+        {
+          "id": "quran:65:6",
+          "kind": "quran",
+          "title": "At-Talaq",
+          "chapter": "",
+          "surah": 65,
+          "number": 6,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "6. Lodge them (the divorced women) where you dwell, according to your means, and do not harm them so as to straiten them (that they be obliged to leave your house). And if they are pregnant, then spend on them till they lay down their burden. Then if they give suck to the children for you, give them their due payment, and let each of you accept the advice of the other in a just way. But if you make difficulties for one another, then some other woman may give suck for him (the father of the child)."
+            }
+          ]
+        },
+        {
+          "id": "quran:2:282",
+          "kind": "quran",
+          "title": "Al-Baqarah",
+          "chapter": "",
+          "surah": 2,
+          "number": 282,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "282. O you who believe! When you contract a debt for a fixed period, write it down. Let a scribe write it down in justice between you. Let not the scribe refuse to write as Allâh has taught him, so let him write. Let him (the debtor) who incurs the liability dictate, and he must fear Allâh, his Lord, and diminish not anything of what he owes. But if the debtor is of poor understanding, or weak, or is unable to dictate for himself, then let his guardian dictate in justice. And get two witnesses out of your own men. And if there are not two men (available), then a man and two women, such as you agree for witnesses, so that if one of them (two women) errs, the other can remind her. And the"
+            },
+            {
+              "span": 2,
+              "text": "And if there are not two men (available), then a man and two women, such as you agree for witnesses, so that if one of them (two women) errs, the other can remind her. And the witnesses should not refuse when they are called (for evidence)."
+            }
+          ]
+        },
+        {
+          "id": "quran:7:58",
+          "kind": "quran",
+          "title": "Al-A'raf",
+          "chapter": "",
+          "surah": 7,
+          "number": 58,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "58. The vegetation of a good land comes forth (easily) by the Permission of its Lord; and that which is bad, brings forth nothing but (a little) with difficulty. Thus do We explain variously the Ayât (proofs, evidence, verses, lessons, signs, revelations, etc.) for a people who give thanks."
+            }
+          ]
+        },
+        {
+          "id": "quran:74:12",
+          "kind": "quran",
+          "title": "Al-Muddaththir",
+          "chapter": "",
+          "surah": 74,
+          "number": 12,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "12. And then granted him resources in abundance."
+            }
+          ]
+        },
+        {
+          "id": "quran:4:8",
+          "kind": "quran",
+          "title": "An-Nisa",
+          "chapter": "",
+          "surah": 4,
+          "number": 8,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "8. And when the relatives and the orphans and Al-Masâkîn (the poor) are present at the time of division, give them out of the property, and speak to them words of kindness and justice."
+            }
+          ]
+        },
+        {
+          "id": "quran:2:269",
+          "kind": "quran",
+          "title": "Al-Baqarah",
+          "chapter": "",
+          "surah": 2,
+          "number": 269,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "269. He grants Hikmah[71] to whom He pleases, and he, to whom Hikmah is granted, is indeed granted abundant good. But none remember (will receive admonition) except men of understanding."
+            }
+          ]
+        },
+        {
+          "id": "quran:33:37",
+          "kind": "quran",
+          "title": "Al-Ahzab",
+          "chapter": "",
+          "surah": 33,
+          "number": 37,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "37. And (remember) when you said to him (Zaid bin Hârithah رضي الله عنه - the freed-slave of the Prophet صلى الله عليه وسلم) on whom Allâh has bestowed Grace (by guiding him to Islâm) and you (O Muhammad صلى الله عليه وسلم too) have done favour (by manumitting him): \"Keep your wife to yourself, and fear Allâh.\" But you did hide in yourself (i.e. what Allâh has already made known to you that He will give her to you in marriage) that which Allâh will make manifest, you did fear the people (i.e., their saying that Muhammad صلى الله عليه وسلم married the divorced wife of his manumitted slave) whereas Allâh had a better right that you should fear Him. So when Zaid had accomplished his desire from"
+            },
+            {
+              "span": 2,
+              "text": "صلى الله عليه وسلم married the divorced wife of his manumitted slave) whereas Allâh had a better right that you should fear Him. So when Zaid had accomplished his desire from her (i.e. divorced her), We gave her to you in marriage, so that (in future) there may be no difficulty to the believers in respect of (the marriage of) the wives of their adopted sons when the latter have no desire to keep them (i.e. they have divorced them). And Allâh’s Command must be fulfilled."
+            }
+          ]
+        },
+        {
+          "id": "quran:19:13",
+          "kind": "quran",
+          "title": "Maryam",
+          "chapter": "",
+          "surah": 19,
+          "number": 13,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "13. And (made him) sympathetic to men as a mercy (or a grant) from Us, and pure from sins [i.e. Yahyâ (John)] and he was righteous,"
+            }
+          ]
+        },
+        {
+          "id": "quran:14:17",
+          "kind": "quran",
+          "title": "Ibrahim",
+          "chapter": "",
+          "surah": 14,
+          "number": 17,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "17. He will sip it unwillingly, and he will find a great difficulty to swallow it down his throat[1]; and death will come to him from every side, yet he will not die and in front of him, will be a great torment."
+            }
+          ]
+        },
+        {
+          "id": "quran:33:50",
+          "kind": "quran",
+          "title": "Al-Ahzab",
+          "chapter": "",
+          "surah": 33,
+          "number": 50,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "50. O Prophet (Muhammad صلى الله عليه وسلم)! Verily, We have made lawful to you your wives, to whom you have paid their Mahr (bridal-money given by the husband to his wife at the time of marriage), and those (slaves) whom your right hand possesses - whom Allâh has given to you, and the daughters of your ‘Amm (paternal uncles) and the daughters of your ‘Ammât (paternal aunts) and the daughters of your Khâl (maternal uncles) and the daughters of your Khâlât(maternal aunts) who migrated (from Makkah) with you, and a believing woman if she offers herself to the Prophet, and the Prophet wishes to marry her - a privilege for you only, not for the (rest of) the believers. Indeed We know what We"
+            },
+            {
+              "span": 2,
+              "text": "a believing woman if she offers herself to the Prophet, and the Prophet wishes to marry her - a privilege for you only, not for the (rest of) the believers. Indeed We know what We have enjoined upon them about their wives and those (slaves) whom their right hands possess, in order that there should be no difficulty on you. And Allâh is Ever Oft-Forgiving, Most Merciful."
+            }
+          ]
+        },
+        {
+          "id": "quran:68:45",
+          "kind": "quran",
+          "title": "Al-Qalam",
+          "chapter": "",
+          "surah": 68,
+          "number": 45,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "45. And I will grant them a respite. Verily, My Plan is strong."
+            }
+          ]
+        },
+        {
+          "id": "quran:17:28",
+          "kind": "quran",
+          "title": "Al-Isra",
+          "chapter": "",
+          "surah": 17,
+          "number": 28,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "28. And if you (O Muhammad صلى الله عليه و سلم) turn away from them (kindred, poor, wayfarer whom We have ordered you to give their rights, but if you have no money at the time they ask you for it) and you are awaiting a mercy from your Lord for which you hope, then, speak unto them a soft kind word (i.e. Allâh will give me and I shall give you)."
+            }
+          ]
+        },
+        {
+          "id": "quran:8:29",
+          "kind": "quran",
+          "title": "Al-Anfal",
+          "chapter": "",
+          "surah": 8,
+          "number": 29,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "29. O you who believe! If you obey and fear Allâh, He will grant you Furqân [(a criterion to judge between right and wrong), or (Makhraj, i.e. a way for you to get out from every difficulty)], and will expiate for you your sins, and forgive you; and Allâh is the Owner of the Great Bounty."
+            }
+          ]
+        }
+      ],
+      "oldResult": "AUTO_CHECK_PASS"
+    },
+    {
+      "id": "U04",
+      "question": "Quran mein ghaib ka ilm kis ke paas bataya gaya hai?",
+      "language": "roman",
+      "plan": {
+        "intent": "search",
+        "understood": "The Quran says that only Allah has knowledge of the unseen.",
+        "facets": [
+          {
+            "kind": "quran",
+            "queries": [
+              "\"knowledge of the unseen belongs to Allah\"",
+              "\"who has knowledge of the unseen\" Quran"
+            ],
+            "groups": [],
+            "boost": []
+          }
+        ],
+        "sourceHints": [
+          {
+            "kind": "quran",
+            "locator": "",
+            "query": "\"Ilm al-ghayb lillahi\""
+          },
+          {
+            "kind": "quran",
+            "locator": "",
+            "query": "\"keys of the unseen are with Allah\""
+          },
+          {
+            "kind": "tafsir",
+            "locator": "",
+            "query": "\"knowledge of the unseen\" tafsir"
+          }
+        ]
+      },
+      "oldRaw": {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Ghaib ka ilm sirf Allah ke paas hai.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "quran:72:26",
+                "span": 1
+              },
+              {
+                "source_id": "quran:49:18",
+                "span": 1
+              },
+              {
+                "source_id": "quran:18:26",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      "oldWire": [
+        {
+          "id": "quran:85:22",
+          "kind": "quran",
+          "title": "Al-Buruj",
+          "chapter": "",
+          "surah": 85,
+          "number": 22,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "22. (Inscribed) in Al-Lauh Al-Mahfûz (The Preserved Tablet)!"
+            }
+          ]
+        },
+        {
+          "id": "quran:39:63",
+          "kind": "quran",
+          "title": "Az-Zumar",
+          "chapter": "",
+          "surah": 39,
+          "number": 63,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "63. To Him belong the keys of the heavens and the earth. And those who disbelieve in the Ayât (proofs, evidence, verses, signs, revelations, etc.) of Allâh, such are they who will be the losers."
+            }
+          ]
+        },
+        {
+          "id": "quran:53:35",
+          "kind": "quran",
+          "title": "An-Najm",
+          "chapter": "",
+          "surah": 53,
+          "number": 35,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "35. Is with him the knowledge of the Unseen so that he sees?"
+            }
+          ]
+        },
+        {
+          "id": "quran:72:26",
+          "kind": "quran",
+          "title": "Al-Jinn",
+          "chapter": "",
+          "surah": 72,
+          "number": 26,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "26. \"(He Alone is) the All-Knower of the Ghaib (Unseen), and He reveals to none His Ghaib (Unseen).\""
+            }
+          ]
+        },
+        {
+          "id": "quran:28:76",
+          "kind": "quran",
+          "title": "Al-Qasas",
+          "chapter": "",
+          "surah": 28,
+          "number": 76,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "76. Verily, Qârûn (Korah) was of Mûsâ’s (Moses) people, but he behaved arrogantly towards them. And We gave him of the treasures, that of which the keys would have been a burden to a body of strong men. Remember when his people said to him: \"Do not exult (with riches, being ungrateful to Allâh). Verily Allâh likes not those who exult (with riches, being ungrateful to Allâh)."
+            }
+          ]
+        },
+        {
+          "id": "quran:10:10",
+          "kind": "quran",
+          "title": "Yunus",
+          "chapter": "",
+          "surah": 10,
+          "number": 10,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "10. Their way of request therein will be Subhânaka Allâhumma (Glory to You, O Allâh!) and Salâm (peace, safety from evil) will be their greetings therein (Paradise)! and the close of their request will be: Al-Hamdu Lillâhi Rabb-il-‘Âlamîn [All the praises and thanks be to Allâh, the Lord of ‘Âlamîn (mankind, jinn and all that exists)]."
+            }
+          ]
+        },
+        {
+          "id": "quran:5:109",
+          "kind": "quran",
+          "title": "Al-Ma'idah",
+          "chapter": "",
+          "surah": 5,
+          "number": 109,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "109. On the Day when Allâh will gather the Messengers together and say to them: \"What was the response you received (from men to your teaching)?\" They will say: \"We have no knowledge, verily, only You are the All-Knower of all that is hidden (or unseen).\""
+            }
+          ]
+        },
+        {
+          "id": "quran:7:188",
+          "kind": "quran",
+          "title": "Al-A'raf",
+          "chapter": "",
+          "surah": 7,
+          "number": 188,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "188. Say (O Muhammad صلى الله عليه وسلم): \"I possess no power over benefit or harm to myself except as Allâh wills. If I had the knowledge of the Ghaib (Unseen), I should have secured for myself an abundance of wealth, and no evil should have touched me. I am but a warner, and a bringer of glad tidings unto people who believe.\""
+            }
+          ]
+        },
+        {
+          "id": "quran:49:18",
+          "kind": "quran",
+          "title": "Al-Hujurat",
+          "chapter": "",
+          "surah": 49,
+          "number": 18,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "18. Verily, Allâh knows the Unseen of the heavens and the earth. And Allâh is the All-Seer of what you do."
+            }
+          ]
+        },
+        {
+          "id": "quran:56:78",
+          "kind": "quran",
+          "title": "Al-Waqi'ah",
+          "chapter": "",
+          "surah": 56,
+          "number": 78,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "78. In a Book well-guarded (with Allâh in the heaven i.e. Al-Lauh Al-Mahfûz )."
+            }
+          ]
+        },
+        {
+          "id": "quran:81:24",
+          "kind": "quran",
+          "title": "At-Takwir",
+          "chapter": "",
+          "surah": 81,
+          "number": 24,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "24. And he (Muhammad صلى الله عليه وسلم) withholds not a knowledge of the Unseen."
+            }
+          ]
+        },
+        {
+          "id": "quran:50:33",
+          "kind": "quran",
+          "title": "Qaf",
+          "chapter": "",
+          "surah": 50,
+          "number": 33,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "33. \"Who feared the Most Gracious (Allâh) in the Ghaib (Unseen) and brought a heart turned in repentance (to Him and absolutely free from each and every kind of polytheism)."
+            }
+          ]
+        },
+        {
+          "id": "quran:9:78",
+          "kind": "quran",
+          "title": "At-Tawbah",
+          "chapter": "",
+          "surah": 9,
+          "number": 78,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "78. Know they not that Allâh knows their secret ideas, and their Najwa [17] (secret counsels), and that Allâh is the All-Knower of things unseen."
+            }
+          ]
+        },
+        {
+          "id": "quran:68:47",
+          "kind": "quran",
+          "title": "Al-Qalam",
+          "chapter": "",
+          "surah": 68,
+          "number": 47,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "47. Or that the Ghaib (the Unseen - here in this Verse it means Al-Lauh Al-Mahfûz) is in their hands, so that they can write it down?"
+            }
+          ]
+        },
+        {
+          "id": "quran:18:26",
+          "kind": "quran",
+          "title": "Al-Kahf",
+          "chapter": "",
+          "surah": 18,
+          "number": 26,
+          "contentType": "source-text",
+          "grades": [],
+          "spans": [
+            {
+              "span": 1,
+              "text": "26. Say: \"Allâh knows best how long they stayed. With Him is (the knowledge of) the Unseen of the heavens and the earth. How clearly He sees, and hears (everything)! They have no Walî (Helper, Disposer of affairs, Protector) other than Him, and He makes none to share in His Decision and His Rule.\""
+            }
+          ]
+        }
+      ],
+      "oldResult": "FAIL"
+    }
+  ]
+}

@@ -1,62 +1,61 @@
-# Islam Connect AI v3.5 — quality + resumable live QA
+# Islam Connect AI v3.6 — direct-evidence grounding repair
 
-Incremental patch against v3.4. Copy all included files into the repository
-root, retaining relative paths including hidden .github. Commit them together.
-No keystore, Android files, Firebase rules, database assets or API keys change.
-Backend-only update; APK rebuild is not required for these changes.
+Incremental update against v3.5 (uploaded QA run 51297696269,
+commit e2c25291a1894d2624b8b64a96e23442ca6f0294). Extract into the
+repository root; keep hidden .github paths and all new fixtures.
+No Android/APK, source dataset, Firebase rules or API-key changes.
 
-## Actual v3.4 run (uploaded log)
-29 questions: 16 automated passes, 3 content/assertion failures, 1 Groq 429,
-9 unrun. The 16 automated passes are not 16 independently verified correct
-answers: U01 mistranslated praise as tasbeeh, and U05 returned English words.
-U07 gave a narrower teaching (17:19, 21:94) rather than the general effort
-passage (53:39–41). U08 cited valid forgiveness verses, including 64:14 and
-4:149, which the narrow assertion missed. U13 found Nasai 1442 but presented
-a narrator's description as direct divine speech; also its check incorrectly
-required the literal word qasr. This patch improves multilingual retrieval,
-source attribution and the checks. It does not supply fixed user answers.
+## Exact RCA from the uploaded artifact
+- U01: the Groq planner understood the question and proposed actual
+  spoken phrases, but its searches wrapped those phrases in instructions.
+  Generic retrieval placed Muslim 862 first. The final wire did not
+  include Bukhari 789 or Ibn Majah 878, but other records with correct
+  spoken wording were present. The model nevertheless inferred a spoken
+  takbir from a description of repeated actions. Literal quote integrity
+  was not sufficient to prove the claim.
+- v3.6 separates quoted phrase hypotheses from enclosing search text,
+  searches actual corpus passages, and reserves top slots for wording
+  near the requested situation. Duplicate hints are deduplicated.
+  The exact prior plan now ranks Ibn Majah 878 first. A narrow generic
+  guard rejects ambiguous repeated-action-only support if direct spoken
+  evidence exists, causing one bounded repair. The planner's hypotheses
+  are never forced as the answer; sources still must support the claim.
+- U04: the answer cited Quran 72:26, 18:26 and 49:18. These are present
+  in the actual database and support the answer. The overly narrow
+  expected-source assertion now permits those valid alternatives.
+- The previous cached answer version is invalidated for future requests.
+- U05: the provider returned HTTP 429 rate_limit_exceeded. There were
+  still nine daily requests reported, so remaining requests alone
+  cannot identify the exhausted threshold. Parsed reset/remaining/retry
+  header values are now recorded in the QA report. No quotas are bypassed.
 
-The Groq 429 is separate from answer quality. A free API key is subject to
-minute/day budgets; 29 two-stage questions can exceed the remaining quota.
+## Validation
+- The four actual completed v3.5 cases were replayed with their exact
+  prior plans. The actual incorrect U01 raw response is rejected both
+  against its original and current evidence. A controlled synthetic
+  correction was accepted through the production repair path.
+- U04's actual references pass the corrected citation assertion.
+- 154 Node tests pass, offline 100-question source retrieval remains
+  96/100, and previous v3.3 plan replay remains 29/29 accepted sources
+  (28/29 original exact expected sets). Production integration check
+  uses mocked provider; it is NOT a newly generated live answer result.
+- Fresh Groq end-to-end accuracy and latency after the modification
+  are not yet measured. No change claims perfect answer accuracy.
 
-## Run live QA in batches
-1. Open Actions → Ask AI - Hybrid RAG Quality & Speed (No Deploy).
-2. Run workflow on the branch containing the v3.5 commit. First batch:
-   resume_run_id empty; max_questions 10 (or fewer if quota is low).
-3. Once the run ends, open its artifact hybrid-ai-evaluation and inspect
-   live-question-results.json (actual question, answer, citations, traces).
-   A partial batch deliberately exits nonzero. NOT_RUN_BATCH_LIMIT is not a
-   content failure and does not authorize deployment.
-4. For another batch, use Run workflow again on exactly the same commit.
-   Put the numeric ID of the preceding run from its GitHub Actions URL into
-   resume_run_id. Set max_questions to 10. Do not use Re-run jobs and do not
-   make another commit just to restart the test.
-   If quota is exhausted, wait for the provider's quota to replenish.
-   Resume preserves every prior PASS and FAIL, validates same commit, model,
-   corpus and suite, and rechecks stored answer assertions. Only errors and
-   unrun questions are eligible. Each checkpoint stores source run IDs.
-5. Repeat on the same commit until all 29 questions have actual answers.
-   A content FAIL is not retried by resume. Inspect evidence and fix the
-   problem before a new commit and fresh evaluation. Earlier v3.4 reports
-   cannot be resumed under v3.5.
-6. ONLY after 29/29 automated passes and manual semantic/reference review,
-   dispatch Deploy Ask Islam Connect AI on that same branch/commit with
-   answers_reviewed checked. The existing deployment guard is unchanged.
-   The artifact expires after 7 days; finish resumed testing within that
-   window.
-
-## Local verification
-- 150/150 Node tests: pass (including resume integrity and quota reservation).
-- 29/29 previous provider plan replays have an accepted source in packed
-  evidence (28/29 original expected source sets; one verified alternative).
-- Previously observed U07: direct effort verse independently retrieved in
-  the first five evidence records even with a misleading broad plan.
-- 100-question offline retrieval benchmark: 96/100 expected sources in
-  final context; p50 80 ms, p95 354 ms for retrieval on this environment.
-- Production wiring integration with mocked provider: pass.
-- 29-case live preflight, no provider calls: pass.
-- GitHub workflow YAML parsed locally.
-
-These numbers are local tests/retrieval checks, not live answer scores.
-A new real Groq run is required. The free provider's actual latency and
-availability cannot be guaranteed. Pacing only affects QA, not users.
+## How to run
+1. Copy the patch files, commit together, push once.
+2. After Groq quota replenishes, open Actions → Ask AI - Hybrid RAG
+   Quality & Speed (No Deploy).
+3. Run workflow on the new v3.6 commit with resume_run_id blank and
+   max_questions 5. The older v3.5 report cannot be resumed across commits.
+4. Review all actual generated answers in hybrid-ai-evaluation /
+   live-question-results.json. Partial batches deliberately exit nonzero.
+   If a genuine content failure occurs, inspect the detailed artifact;
+   do not rerun it to replace the failed answer.
+5. For pending questions only, dispatch a new workflow on the same
+   commit with the last completed run's numeric id in resume_run_id and
+   max_questions 5. If rate-limited, wait for provider quota to replenish.
+6. Once all 29 have passed actual answer checks and manual review, run
+   Deploy Ask Islam Connect AI on the same commit with answers_reviewed
+   checked. The deployment requirement is unchanged. No APK rebuild
+   is necessary for these backend changes.

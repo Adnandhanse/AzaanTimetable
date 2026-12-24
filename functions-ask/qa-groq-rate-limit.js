@@ -16,7 +16,7 @@ function estimateTokens(args){
  return Math.ceil(Buffer.byteLength(JSON.stringify(args.input)+args.instructions+JSON.stringify(args.schema),'utf8')/3)+args.maxTokens+100;
 }
 function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,maxTokens=185000}={}){
- const ledger=[];let requests=0,consumed=0,until=0,providerRemaining=null,providerReset=0,dailyRemaining=null,maxWait=120000;
+ const ledger=[];let requests=0,consumed=0,until=0,providerRemaining=null,providerReset=0,dailyRemaining=null,maxWait=120000,lastRateLimit=null;
  const stop=message=>Object.assign(Error(message),{failureKind:'quota',status:429,qaStop:true});
  async function wait(ms){if(ms>maxWait)throw stop('Provider retry window exceeds QA budget; retry after quota resets');if(ms>0)await delay(ms);}
  async function before(estimate){
@@ -43,6 +43,9 @@ function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,
   const daily=num('x-ratelimit-remaining-requests');if(daily!==null)dailyRemaining=daily;
   if(status===429){
    const retry=durationMs(headers.get('retry-after'));
+   // Only safe parsed rate-limit metadata; no body, keys or headers dump.
+   lastRateLimit={status:429,remainingRequests:dailyRemaining,remainingTokens:remaining,
+    tokenResetMs:reset,requestResetMs:durationMs(headers.get('x-ratelimit-reset-requests')),retryAfterMs:retry};
    until=Math.max(until,now()+Math.max(1000,retry,reset,retry||reset?0:61000)+1000);
   }
  }
@@ -50,6 +53,6 @@ function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,
   if(error.failureKind!=='quota'||error.qaStop||dailyRemaining===0)return false;
   await wait(Math.max(0,until-now(),until?0:61000));return true;
  }
- return {before,observe,retry,canStartQuestion:()=>requests+3<=maxRequests&&(dailyRemaining===null||dailyRemaining>=3)&&consumed<maxTokens,stats:()=>({requests,tokens:consumed,dailyRemaining,tpm,rpm})};
+ return {before,observe,retry,canStartQuestion:()=>requests+3<=maxRequests&&(dailyRemaining===null||dailyRemaining>=3)&&consumed<maxTokens,stats:()=>({requests,tokens:consumed,dailyRemaining,tpm,rpm,lastRateLimit})};
 }
 module.exports={createQaPacer,estimateTokens,durationMs};
