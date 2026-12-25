@@ -1,0 +1,41 @@
+Islam Connect - offline Hadith library UI update
+
+Copy only the lib/ files and scripts/prepare_hinglish_hadith.py into the same
+paths in your Android repository. No Firebase, AI, workflow, pubspec, existing
+JSON, signing or website change is included. Existing English/Urdu flows and
+bookmarks remain unchanged.
+
+Hadith home now shows individual Muwatta Imam Malik, Musnad Ahmad (partial),
+Sunan ad-Darimi (Arabic only) entries and a separate Tafseer Ibn Kathir header.
+Search supports both additional titles and Tafseer. Users can open each directly.
+The Hinglish button provides an honest unavailable notice until approved
+translation JSON assets are bundled, then opens the relevant offline reader.
+The additional books have language chips as supported by their actual dataset.
+Hinglish for the original six has its own reader (chapter/number/text search;
+not yet the existing grade-category, bookmarks or audio reader). This avoids
+truncating decimal record IDs or accidentally mixing editions.
+
+NO new book text or translation text is included. No claim of approval.
+Ar-Raheeq Al-Makhtum and complete Hinglish translations are pending permission
+and reviewed material. Free-to-read PDF does not automatically permit offline
+app redistribution or further translation.
+
+To prepare approved data (example from repository root):
+  python scripts/prepare_hinglish_hadith.py export bukhari bukhari_review.json
+
+Fill EVERY roman field with the reviewed Roman Urdu text, and supply
+translation_source, permission, and reviewed_by. Do not change IDs or original
+source texts. Keep permission documentation. Then:
+  python scripts/prepare_hinglish_hadith.py import bukhari bukhari_review.json
+
+The tool validates IDs, source file hashes, references, content presence, and
+source text identity, and creates assets/hadith/roman_bukhari.json. Add the exact
+asset line it prints under flutter > assets in the existing pubspec.yaml.
+Repeat for muslim, abudawud, tirmidhi, nasai, ibnmajah, malik, ahmed, darimi.
+No API calls are made. The tool does not verify theological meaning or licenses.
+
+Tested source structure against the saved repository snapshot for all nine
+books. Flutter SDK unavailable here, so Flutter analysis, APK and on-device
+tests are not complete. Test via flutter analyze and flutter build apk --release.
+If an AI same-commit QA workflow is still running, keep this patch on a separate
+branch; do not invalidate its checkpoint by committing to its tested branch.

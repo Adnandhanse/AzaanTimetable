@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 
 import '../models/hadith.dart';
 import '../services/app_strings.dart';
+import '../services/hadith_language_assets.dart';
 import '../services/quran_local_data_service.dart';
 import '../theme/app_theme.dart';
 import 'hadith_grade_sections_screen.dart';
 import 'hadith_bookmarks_screen.dart';
 import 'additional_hadith_screen.dart';
+import 'roman_hadith_reader.dart';
 import 'tafsir_ibn_kathir_screen.dart';
 
 /// Arabic title, volume count, and how many hadith the app actually holds.
@@ -38,11 +40,16 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
   HadithLanguage _language = HadithLanguage.urdu;
 
   String _query = '';
+  Set<String> _assets = {};
+  bool _hinglishSelected = false;
+  bool _hasRoman(String key) => _assets.contains(HadithLanguageAssets.romanPath(key));
+
 
   @override
   void initState() {
     super.initState();
     _loadLanguage();
+    _loadTranslationAvailability();
   }
 
   Future<void> _loadLanguage() async {
@@ -52,9 +59,64 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
         () => _language = urdu ? HadithLanguage.urdu : HadithLanguage.english);
   }
 
+  Future<void> _loadTranslationAvailability() async {
+    try {
+      final assets = await HadithLanguageAssets.available();
+      if (mounted) setState(() => _assets = assets);
+    } catch (_) {
+      // Existing English and Urdu editions remain usable.
+    }
+  }
+
+  void _unavailableRoman() {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('A reviewed Hinglish edition is not available for this book yet.'),
+    ));
+  }
+
   Future<void> _setLanguage(HadithLanguage lang) async {
-    setState(() => _language = lang);
+    setState(() {
+      _language = lang;
+      _hinglishSelected = false;
+    });
     await QuranLocalDataService.setHadithUrdu(lang == HadithLanguage.urdu);
+  }
+
+  void _selectHinglish() {
+    if (!HadithBook.values.any((b) => _hasRoman(b.fileKey)) &&
+        !AdditionalHadithBook.values.any((b) => _hasRoman(b.keyName))) {
+      _unavailableRoman();
+      return;
+    }
+    setState(() => _hinglishSelected = true);
+  }
+
+  void _openBook(HadithBook book) {
+    if (_hinglishSelected) {
+      if (!_hasRoman(book.fileKey)) {
+        _unavailableRoman();
+        return;
+      }
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => RomanHadithReader(book: book),
+      ));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => HadithGradeSectionsScreen(book: book, language: _language),
+    ));
+  }
+
+  void _openAdditional(AdditionalHadithBook book) {
+    if (_hinglishSelected && !_hasRoman(book.keyName)) {
+      _unavailableRoman();
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AdditionalHadithReader(
+        book: book, preferHinglish: _hinglishSelected,
+      ),
+    ));
   }
 
   @override
@@ -64,6 +126,12 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
       return '${book.displayName} ${book.urduName} ${_bookMeta[book]?.$1 ?? ''}'
           .toLowerCase().contains(query);
     }).toList();
+    final query = _query.trim().toLowerCase();
+    final extraBooks = AdditionalHadithBook.values.where((book) =>
+        '${book.title} ${book.keyName} ${book.arabicTitle} ${book == AdditionalHadithBook.darimi ? "al-darimi darimi" : ""}'
+            .toLowerCase().contains(query)).toList();
+    final showTafseer = 'tafseer tafsir ibn kathir ibn kaseer تفسير ابن كثير quran commentary'
+        .contains(query);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF14221E) : const Color(0xFFFCFAF6),
@@ -92,13 +160,18 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
               children: <Widget>[
                 _LangSegment(
                   label: 'English',
-                  selected: _language == HadithLanguage.english,
+                  selected: !_hinglishSelected && _language == HadithLanguage.english,
                   onTap: () => _setLanguage(HadithLanguage.english),
                 ),
                 _LangSegment(
                   label: '\u0627\u0631\u062F\u0648',
-                  selected: _language == HadithLanguage.urdu,
+                  selected: !_hinglishSelected && _language == HadithLanguage.urdu,
                   onTap: () => _setLanguage(HadithLanguage.urdu),
+                ),
+                _LangSegment(
+                  label: 'Hinglish',
+                  selected: _hinglishSelected,
+                  onTap: _selectHinglish,
                 ),
               ],
             ),
@@ -130,27 +203,18 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          ListTile(
-            title: const Text('Additional Hadith collections'),
-            subtitle: const Text('Arabic and available English translations'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdditionalHadithScreen())),
-          ),
-          ListTile(
-            leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('Tafseer Ibn Kathir'),
-            subtitle: const Text('Quran commentary • Urdu, English, Arabic'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirIbnKathirScreen())),
-          ),
-          Text(S.sixAuthenticBooks,
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
-                  fontWeight: FontWeight.w700)),
-          const SizedBox(height: 16),
-          if (books.isEmpty)
+          if (books.isEmpty && extraBooks.isEmpty && !showTafseer)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(S.isUrdu ? 'کوئی کتاب نہیں ملی' : 'No books found',
                   textAlign: TextAlign.center),
             ),
+          if (books.isNotEmpty) ...[
+            Text(S.sixAuthenticBooks,
+                style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+          ],
           LayoutBuilder(builder: (context, constraints) {
             // Keep readable, natural-height cards even with large system text.
             final columns = constraints.maxWidth < 280 ? 1 : 2;
@@ -162,14 +226,43 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
                 width: width,
                 child: _BookCard(
                   book: book,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) =>
-                        HadithGradeSectionsScreen(book: book, language: _language)),
-                  ),
+                  onTap: () => _openBook(book),
                 ),
               )).toList(),
             );
           }),
+          if (extraBooks.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Text(S.isUrdu ? 'مزید کتب حدیث' : 'Additional Hadith books',
+              style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
+                fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            for (final book in extraBooks)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _LibraryBookTile(
+                  title: book.title,
+                  arabicTitle: book.arabicTitle,
+                  subtitle: book.languages + (_hasRoman(book.keyName) ? ' · Hinglish' : ''),
+                  onTap: () => _openAdditional(book),
+                ),
+              ),
+          ],
+          if (showTafseer) ...[
+            const SizedBox(height: 20),
+            Text(S.isUrdu ? 'تفسیر' : 'Tafseer',
+              style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
+                fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            _LibraryBookTile(
+              title: 'Tafseer Ibn Kathir',
+              arabicTitle: 'تفسير ابن كثير',
+              subtitle: 'Quran commentary · English, Urdu, Arabic',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const TafsirIbnKathirScreen(),
+              )),
+            ),
+          ],
           const SizedBox(height: 18),
           Row(
             children: <Widget>[
@@ -187,11 +280,72 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Source: hadith-api (Unlicense / Public Domain) · Works fully offline',
+            'Kutub al-Sittah source: hadith-api · Offline library',
             textAlign: TextAlign.center,
             style: AppText.caption.copyWith(color: AppColors.textFaint),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Dedicated book entries, rather than a hidden secondary menu.
+class _LibraryBookTile extends StatelessWidget {
+  const _LibraryBookTile({
+    required this.title,
+    required this.arabicTitle,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title, arabicTitle, subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = dark ? Colors.white : const Color(0xFF213B37);
+    final secondary = dark ? Colors.white70 : const Color(0xFF607262);
+    return Material(
+      color: dark ? const Color(0xFF20332B) : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.goldRule),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 48, height: 64,
+              decoration: BoxDecoration(
+                color: dark ? const Color(0xFF34583E) : const Color(0xFFF0E7D0),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFFB79D63)),
+              ),
+              child: Icon(Icons.menu_book_outlined,
+                color: dark ? const Color(0xFFEBDCB1) : const Color(0xFF34583E)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 16,
+                    fontWeight: FontWeight.w700, color: titleColor)),
+                const SizedBox(height: 4),
+                Text(arabicTitle, style: TextStyle(fontFamily: 'Amiri',
+                    fontSize: 18, color: titleColor)),
+                const SizedBox(height: 4),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: secondary)),
+              ],
+            )),
+            Icon(Icons.chevron_right, color: secondary),
+          ]),
+        ),
       ),
     );
   }

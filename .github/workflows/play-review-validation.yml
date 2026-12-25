@@ -1,0 +1,53 @@
+name: Play In-App Review Validation
+
+# Manual only. It does not deploy, sign an APK, access Firebase or use secrets.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Use the app's existing Flutter version
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Verify review integration was merged
+        run: |
+          python3 scripts/apply_in_app_review.py --check
+          grep -q 'AppReviewCoordinator.instance.start();' lib/main.dart
+          grep -q 'AppReviewCoordinator.instance.homeReady(context);' lib/screens/home_screen.dart
+          grep -q 'AppReviewCoordinator.instance.homeDisposed(context);' lib/screens/home_screen.dart
+          grep -q 'const RateUsTile()' lib/screens/settings_screen.dart
+          grep -q '  in_app_review: 2.0.12' pubspec.yaml
+          grep -q '  package_info_plus: 8.3.1' pubspec.yaml
+
+      - name: Analyze the new review files
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings \
+            lib/services/app_review_service.dart \
+            lib/services/app_review_coordinator.dart \
+            lib/widgets/rate_us_tile.dart \
+            test/app_review_service_test.dart \
+            test/rate_us_tile_test.dart \
+            test/app_review_integration_test.dart
+
+      - name: Run review policy and UI regression tests
+        run: |
+          flutter test test/app_review_service_test.dart \
+            test/rate_us_tile_test.dart \
+            test/app_review_integration_test.dart
