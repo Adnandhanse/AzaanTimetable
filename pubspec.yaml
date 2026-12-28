@@ -34,6 +34,8 @@ dependencies:
   flutter_timezone: ^3.0.0
   flutter_foreground_task: ^8.13.0
   shared_preferences: ^2.3.2
+  in_app_review: 2.0.12
+  package_info_plus: 8.3.1
   share_plus: 7.2.2
   # Reads hadith and Qur'an TRANSLATIONS aloud. Never Arabic - see the comment
   # at the top of lib/services/tts_service.dart.
@@ -135,6 +137,16 @@ flutter:
     - assets/hadith/ahmed.json
     - assets/hadith/darimi.json
     - assets/hadith/malik.json
+    - assets/hadith/roman_abudawud.json
+    - assets/hadith/roman_bukhari.json
+    - assets/hadith/roman_ibnmajah.json
+    - assets/hadith/roman_malik.json
+    - assets/hadith/roman_muslim.json
+    - assets/hadith/roman_nasai.json
+    - assets/hadith/roman_tirmidhi.json
+    - assets/hadith/urd_ahmed.json
+    - assets/hadith/urd_darimi.json
+    - assets/hadith/urd_malik.json
     - assets/hadith/ibn_kathir/
     - assets/hadith/ibn_kathir/ar-tafsir-ibn-kathir/
     - assets/hadith/ibn_kathir/en-tafisr-ibn-kathir/

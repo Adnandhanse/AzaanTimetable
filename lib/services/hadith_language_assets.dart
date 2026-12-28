@@ -13,6 +13,8 @@ class HadithLanguageAssets {
   static Future<Set<String>>? _cached;
   static Future<Set<String>> available() => _cached ??= _load();
 
+  static String urduPath(String bookKey) => 'assets/hadith/urd_$bookKey.json';
+
   static String romanPath(String bookKey) =>
       'assets/hadith/roman_$bookKey.json';
 }

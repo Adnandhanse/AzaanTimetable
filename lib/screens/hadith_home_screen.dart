@@ -20,13 +20,13 @@ import 'tafsir_ibn_kathir_screen.dart';
 /// a book that shows 7,360 would be a number the app itself contradicts.
 const Map<HadithBook, (String, int, int)> _bookMeta =
     <HadithBook, (String, int, int)>{
-  HadithBook.bukhari: ('صحيح البخاري', 9, 7580),
-  HadithBook.muslim: ('صحيح مسلم', 7, 7360),
-  HadithBook.abudawud: ('سنن أبي داود', 4, 5272),
-  HadithBook.tirmidhi: ('جامع الترمذي', 6, 3926),
-  HadithBook.nasai: ('سنن النسائي', 6, 5679),
-  HadithBook.ibnmajah: ('سنن ابن ماجه', 5, 4340),
-};
+      HadithBook.bukhari: ('صحيح البخاري', 9, 7580),
+      HadithBook.muslim: ('صحيح مسلم', 7, 7360),
+      HadithBook.abudawud: ('سنن أبي داود', 4, 5272),
+      HadithBook.tirmidhi: ('جامع الترمذي', 6, 3926),
+      HadithBook.nasai: ('سنن النسائي', 6, 5679),
+      HadithBook.ibnmajah: ('سنن ابن ماجه', 5, 4340),
+    };
 
 class HadithHomeScreen extends StatefulWidget {
   const HadithHomeScreen({super.key});
@@ -42,36 +42,40 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
   String _query = '';
   Set<String> _assets = {};
   bool _hinglishSelected = false;
-  bool _hasRoman(String key) => _assets.contains(HadithLanguageAssets.romanPath(key));
-
+  bool _hasRoman(String key) =>
+      _assets.contains(HadithLanguageAssets.romanPath(key));
+  bool _hasUrdu(String key) =>
+      _assets.contains(HadithLanguageAssets.urduPath(key));
+  bool _assetCheckFinished = false;
+  late final Future<void> _assetCheck;
 
   @override
   void initState() {
     super.initState();
     _loadLanguage();
-    _loadTranslationAvailability();
+    _assetCheck = _loadTranslationAvailability();
   }
 
   Future<void> _loadLanguage() async {
     final bool urdu = await QuranLocalDataService.getHadithUrdu();
     if (!mounted) return;
     setState(
-        () => _language = urdu ? HadithLanguage.urdu : HadithLanguage.english);
+      () => _language = urdu ? HadithLanguage.urdu : HadithLanguage.english,
+    );
   }
 
   Future<void> _loadTranslationAvailability() async {
     try {
       final assets = await HadithLanguageAssets.available();
-      if (mounted) setState(() => _assets = assets);
+      if (mounted)
+        setState(() {
+          _assets = assets;
+          _assetCheckFinished = true;
+        });
     } catch (_) {
+      if (mounted) setState(() => _assetCheckFinished = true);
       // Existing English and Urdu editions remain usable.
     }
-  }
-
-  void _unavailableRoman() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('A reviewed Hinglish edition is not available for this book yet.'),
-    ));
   }
 
   Future<void> _setLanguage(HadithLanguage lang) async {
@@ -83,40 +87,100 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
   }
 
   void _selectHinglish() {
-    if (!HadithBook.values.any((b) => _hasRoman(b.fileKey)) &&
-        !AdditionalHadithBook.values.any((b) => _hasRoman(b.keyName))) {
-      _unavailableRoman();
-      return;
-    }
     setState(() => _hinglishSelected = true);
   }
 
-  void _openBook(HadithBook book) {
-    if (_hinglishSelected) {
-      if (!_hasRoman(book.fileKey)) {
-        _unavailableRoman();
-        return;
-      }
-      Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => RomanHadithReader(book: book),
-      ));
-      return;
-    }
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => HadithGradeSectionsScreen(book: book, language: _language),
-    ));
+  Future<String?> _chooseAvailableEdition(
+    String title,
+    String missing,
+    List<String> choices,
+  ) {
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(
+          '$missing translation is not included in this offline library yet. Choose an available edition.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          for (final choice in choices)
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, choice),
+              child: Text(choice),
+            ),
+        ],
+      ),
+    );
   }
 
-  void _openAdditional(AdditionalHadithBook book) {
-    if (_hinglishSelected && !_hasRoman(book.keyName)) {
-      _unavailableRoman();
-      return;
+  Future<void> _openBook(HadithBook book) async {
+    await _assetCheck;
+    if (!mounted) return;
+    var language = _language;
+    if (_hinglishSelected) {
+      if (_hasRoman(book.fileKey)) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => RomanHadithReader(book: book),
+          ),
+        );
+        return;
+      }
+      final choice = await _chooseAvailableEdition(
+        book.displayName,
+        'Hinglish',
+        ['English', 'Urdu'],
+      );
+      if (!mounted || choice == null) return;
+      language = choice == 'Urdu'
+          ? HadithLanguage.urdu
+          : HadithLanguage.english;
     }
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AdditionalHadithReader(
-        book: book, preferHinglish: _hinglishSelected,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            HadithGradeSectionsScreen(book: book, language: language),
       ),
-    ));
+    );
+  }
+
+  Future<void> _openAdditional(AdditionalHadithBook book) async {
+    await _assetCheck;
+    if (!mounted) return;
+    final available = [
+      'Arabic',
+      if (book != AdditionalHadithBook.darimi) 'English',
+      if (_hasUrdu(book.keyName)) 'Urdu',
+      if (_hasRoman(book.keyName)) 'Hinglish',
+    ];
+    var selected = _hinglishSelected
+        ? 'Hinglish'
+        : _language == HadithLanguage.urdu
+        ? 'Urdu'
+        : 'English';
+    if (!available.contains(selected)) {
+      final choice = await _chooseAvailableEdition(
+        book.title,
+        selected,
+        available,
+      );
+      if (!mounted || choice == null) return;
+      selected = choice;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AdditionalHadithReader(
+          book: book,
+          preferHinglish: selected == 'Hinglish',
+          preferUrdu: selected == 'Urdu',
+          preferArabic: selected == 'Arabic',
+        ),
+      ),
+    );
   }
 
   @override
@@ -124,20 +188,32 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     final books = HadithBook.values.where((book) {
       final query = _query.trim().toLowerCase();
       return '${book.displayName} ${book.urduName} ${_bookMeta[book]?.$1 ?? ''}'
-          .toLowerCase().contains(query);
+          .toLowerCase()
+          .contains(query);
     }).toList();
     final query = _query.trim().toLowerCase();
-    final extraBooks = AdditionalHadithBook.values.where((book) =>
-        '${book.title} ${book.keyName} ${book.arabicTitle} ${book == AdditionalHadithBook.darimi ? "al-darimi darimi" : ""}'
-            .toLowerCase().contains(query)).toList();
-    final showTafseer = 'tafseer tafsir ibn kathir ibn kaseer تفسير ابن كثير quran commentary'
-        .contains(query);
+    final extraBooks = AdditionalHadithBook.values
+        .where(
+          (book) =>
+              '${book.title} ${book.keyName} ${book.arabicTitle} ${book == AdditionalHadithBook.darimi ? "al-darimi darimi" : ""}'
+                  .toLowerCase()
+                  .contains(query),
+        )
+        .toList();
+    final showTafseer =
+        'tafseer tafsir ibn kathir ibn kaseer تفسير ابن كثير quran commentary'
+            .contains(query);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF14221E) : const Color(0xFFFCFAF6),
       appBar: AppBar(
-        title: Text(S.hadithBooks,
-            style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700)),
+        title: Text(
+          S.hadithBooks,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         centerTitle: true,
         actions: <Widget>[
           IconButton(
@@ -145,7 +221,8 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             tooltip: S.myBookmarks,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                  builder: (_) => const HadithBookmarksScreen()),
+                builder: (_) => const HadithBookmarksScreen(),
+              ),
             ),
           ),
         ],
@@ -160,12 +237,14 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
               children: <Widget>[
                 _LangSegment(
                   label: 'English',
-                  selected: !_hinglishSelected && _language == HadithLanguage.english,
+                  selected:
+                      !_hinglishSelected && _language == HadithLanguage.english,
                   onTap: () => _setLanguage(HadithLanguage.english),
                 ),
                 _LangSegment(
                   label: '\u0627\u0631\u062F\u0648',
-                  selected: !_hinglishSelected && _language == HadithLanguage.urdu,
+                  selected:
+                      !_hinglishSelected && _language == HadithLanguage.urdu,
                   onTap: () => _setLanguage(HadithLanguage.urdu),
                 ),
                 _LangSegment(
@@ -184,9 +263,30 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
           Text(
             S.isUrdu ? 'پڑھیے اور غور کیجیے' : 'Read and reflect',
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 14,
-                color: dark ? Colors.white70 : const Color(0xFF80796E)),
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+              color: dark ? Colors.white70 : const Color(0xFF80796E),
+            ),
           ),
+          if (_hinglishSelected)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                !_assetCheckFinished
+                    ? 'Checking offline Hinglish editions…'
+                    : (HadithBook.values.any(
+                            (book) => _hasRoman(book.fileKey),
+                          ) ||
+                          AdditionalHadithBook.values.any(
+                            (book) => _hasRoman(book.keyName),
+                          ))
+                    ? 'Books without a bundled Hinglish edition will offer other languages.'
+                    : 'Hinglish translations are not bundled yet. Tap a book to choose an available language.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           const SizedBox(height: 20),
           TextField(
             onChanged: (value) => setState(() => _query = value),
@@ -196,46 +296,69 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
               fillColor: dark ? const Color(0xFF20332B) : Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0xFFE8E3D9))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0xFFE8E3D9))),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: Color(0xFFE8E3D9)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: Color(0xFFE8E3D9)),
+              ),
             ),
           ),
           const SizedBox(height: 24),
           if (books.isEmpty && extraBooks.isEmpty && !showTafseer)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Text(S.isUrdu ? 'کوئی کتاب نہیں ملی' : 'No books found',
-                  textAlign: TextAlign.center),
+              child: Text(
+                S.isUrdu ? 'کوئی کتاب نہیں ملی' : 'No books found',
+                textAlign: TextAlign.center,
+              ),
             ),
           if (books.isNotEmpty) ...[
-            Text(S.sixAuthenticBooks,
-                style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              S.sixAuthenticBooks,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 16),
           ],
-          LayoutBuilder(builder: (context, constraints) {
-            // Keep readable, natural-height cards even with large system text.
-            final columns = constraints.maxWidth < 280 ? 1 : 2;
-            final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
-            return Wrap(
-              spacing: 16,
-              runSpacing: 18,
-              children: books.map((book) => SizedBox(
-                width: width,
-                child: _BookCard(
-                  book: book,
-                  onTap: () => _openBook(book),
-                ),
-              )).toList(),
-            );
-          }),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Keep readable, natural-height cards even with large system text.
+              final columns = constraints.maxWidth < 280 ? 1 : 2;
+              final width =
+                  (constraints.maxWidth - (columns - 1) * 16) / columns;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 18,
+                children: books
+                    .map(
+                      (book) => SizedBox(
+                        width: width,
+                        child: _BookCard(
+                          book: book,
+                          onTap: () => _openBook(book),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
           if (extraBooks.isNotEmpty) ...[
             const SizedBox(height: 28),
-            Text(S.isUrdu ? 'مزید کتب حدیث' : 'Additional Hadith books',
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
-                fontWeight: FontWeight.w700)),
+            Text(
+              S.isUrdu ? 'مزید کتب حدیث' : 'Additional Hadith books',
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
             for (final book in extraBooks)
               Padding(
@@ -243,24 +366,34 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
                 child: _LibraryBookTile(
                   title: book.title,
                   arabicTitle: book.arabicTitle,
-                  subtitle: book.languages + (_hasRoman(book.keyName) ? ' · Hinglish' : ''),
+                  subtitle:
+                      book.languages +
+                      (_hasUrdu(book.keyName) ? ' · Urdu' : '') +
+                      (_hasRoman(book.keyName) ? ' · Hinglish' : ''),
                   onTap: () => _openAdditional(book),
                 ),
               ),
           ],
           if (showTafseer) ...[
             const SizedBox(height: 20),
-            Text(S.isUrdu ? 'تفسیر' : 'Tafseer',
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 18,
-                fontWeight: FontWeight.w700)),
+            Text(
+              S.isUrdu ? 'تفسیر' : 'Tafseer',
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
             _LibraryBookTile(
               title: 'Tafseer Ibn Kathir',
               arabicTitle: 'تفسير ابن كثير',
               subtitle: 'Quran commentary · English, Urdu, Arabic',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const TafsirIbnKathirScreen(),
-              )),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TafsirIbnKathirScreen(),
+                ),
+              ),
             ),
           ],
           const SizedBox(height: 18),
@@ -272,7 +405,8 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
                   label: S.myBookmarks,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                        builder: (_) => const HadithBookmarksScreen()),
+                      builder: (_) => const HadithBookmarksScreen(),
+                    ),
                   ),
                 ),
               ),
@@ -319,32 +453,59 @@ class _LibraryBookTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 48, height: 64,
-              decoration: BoxDecoration(
-                color: dark ? const Color(0xFF34583E) : const Color(0xFFF0E7D0),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFB79D63)),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: dark
+                      ? const Color(0xFF34583E)
+                      : const Color(0xFFF0E7D0),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFB79D63)),
+                ),
+                child: Icon(
+                  Icons.menu_book_outlined,
+                  color: dark
+                      ? const Color(0xFFEBDCB1)
+                      : const Color(0xFF34583E),
+                ),
               ),
-              child: Icon(Icons.menu_book_outlined,
-                color: dark ? const Color(0xFFEBDCB1) : const Color(0xFF34583E)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 16,
-                    fontWeight: FontWeight.w700, color: titleColor)),
-                const SizedBox(height: 4),
-                Text(arabicTitle, style: TextStyle(fontFamily: 'Amiri',
-                    fontSize: 18, color: titleColor)),
-                const SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: secondary)),
-              ],
-            )),
-            Icon(Icons.chevron_right, color: secondary),
-          ]),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      arabicTitle,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 18,
+                        color: titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(fontSize: 12, color: secondary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: secondary),
+            ],
+          ),
         ),
       ),
     );
@@ -353,12 +514,20 @@ class _LibraryBookTile extends StatelessWidget {
 
 // Covers are vector artwork: no image downloads or new pubspec assets.
 const _coverColours = <Color>[
-  Color(0xFFDCE6CE), Color(0xFFD5E4F2), Color(0xFFF6DDCD),
-  Color(0xFFE5DCF1), Color(0xFFF8EBBD), Color(0xFFF2D8D9),
+  Color(0xFFDCE6CE),
+  Color(0xFFD5E4F2),
+  Color(0xFFF6DDCD),
+  Color(0xFFE5DCF1),
+  Color(0xFFF8EBBD),
+  Color(0xFFF2D8D9),
 ];
 const _coverInk = <Color>[
-  Color(0xFF34583E), Color(0xFF335977), Color(0xFF985C43),
-  Color(0xFF665080), Color(0xFF846229), Color(0xFF8F4D51),
+  Color(0xFF34583E),
+  Color(0xFF335977),
+  Color(0xFF985C43),
+  Color(0xFF665080),
+  Color(0xFF846229),
+  Color(0xFF8F4D51),
 ];
 
 class _BookCard extends StatelessWidget {
@@ -382,60 +551,104 @@ class _BookCard extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-            child: Column(children: [
-              ExcludeSemantics(
-                child: AspectRatio(
-                  aspectRatio: 0.72,
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(3, 0, 3, 8),
-                    decoration: BoxDecoration(
-                      color: _coverColours[index],
-                      borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(9), bottomLeft: Radius.circular(9),
-                          topRight: Radius.circular(3), bottomRight: Radius.circular(3)),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.12),
-                          offset: const Offset(0, 7), blurRadius: 10)],
-                    ),
-                    child: CustomPaint(
-                      painter: _CoverOrnament(_coverInk[index]),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 25, 14, 25),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(meta.$1, textAlign: TextAlign.center,
-                              textScaler: TextScaler.noScaling,
-                              style: TextStyle(fontFamily: 'Amiri', fontSize: 17,
-                                  height: 1.5, color: _coverInk[index])),
-                            const SizedBox(height: 12),
-                            Text(book.displayName, textAlign: TextAlign.center,
-                              textScaler: TextScaler.noScaling,
-                              style: TextStyle(fontFamily: 'Amiri', fontSize: 20,
-                                  height: 1.15, fontWeight: FontWeight.w700,
-                                  color: _coverInk[index])),
-                          ],
+            child: Column(
+              children: [
+                ExcludeSemantics(
+                  child: AspectRatio(
+                    aspectRatio: 0.72,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(3, 0, 3, 8),
+                      decoration: BoxDecoration(
+                        color: _coverColours[index],
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(9),
+                          bottomLeft: Radius.circular(9),
+                          topRight: Radius.circular(3),
+                          bottomRight: Radius.circular(3),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.12),
+                            offset: const Offset(0, 7),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                      child: CustomPaint(
+                        painter: _CoverOrnament(_coverInk[index]),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 25, 14, 25),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                meta.$1,
+                                textAlign: TextAlign.center,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 17,
+                                  height: 1.5,
+                                  color: _coverInk[index],
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                book.displayName,
+                                textAlign: TextAlign.center,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 20,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w700,
+                                  color: _coverInk[index],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(book.localName, textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: S.isUrdu ? 'Amiri' : 'Inter',
-                    fontSize: 14, height: 1.4, fontWeight: FontWeight.w600,
-                    color: dark ? Colors.white : const Color(0xFF213B37))),
-              const SizedBox(height: 8),
-              Text(S.isUrdu ? 'کتاب پڑھیں ←' : 'Read book →',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: S.isUrdu ? 'Amiri' : 'Inter',
-                    fontSize: 13, fontWeight: FontWeight.w600,
-                    color: dark ? const Color(0xFFABD1BB) : const Color(0xFF47755E))),
-              const SizedBox(height: 6),
-              Text('${meta.$3.toString().replaceAllMapped(RegExp(r"(\d)(?=(\d{3})+$)"), (m) => "${m[1]},")} ${S.isUrdu ? 'احادیث' : 'hadith'}',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                    color: dark ? Colors.white60 : const Color(0xFF7A8079))),
-            ]),
+                const SizedBox(height: 12),
+                Text(
+                  book.localName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: S.isUrdu ? 'Amiri' : 'Inter',
+                    fontSize: 14,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: dark ? Colors.white : const Color(0xFF213B37),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  S.isUrdu ? 'کتاب پڑھیں ←' : 'Read book →',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: S.isUrdu ? 'Amiri' : 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: dark
+                        ? const Color(0xFFABD1BB)
+                        : const Color(0xFF47755E),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${meta.$3.toString().replaceAllMapped(RegExp(r"(\d)(?=(\d{3})+$)"), (m) => "${m[1]},")} ${S.isUrdu ? 'احادیث' : 'hadith'}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 10,
+                    color: dark ? Colors.white60 : const Color(0xFF7A8079),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -451,17 +664,35 @@ class _CoverOrnament extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final gold = Paint()..color = const Color(0xFFB79D63)
-      ..style = PaintingStyle.stroke..strokeWidth = 0.8;
+    final gold = Paint()
+      ..color = const Color(0xFFB79D63)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
     // Rounded spine with a softly highlighted edge.
-    canvas.drawRect(Rect.fromLTWH(0, 0, 10, h),
-        Paint()..color = ink.withOpacity(0.12));
-    canvas.drawLine(Offset(11, 2), Offset(11, h - 2),
-        Paint()..color = Colors.white.withOpacity(0.7)..strokeWidth = 1.2);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, 10, h),
+      Paint()..color = ink.withOpacity(0.12),
+    );
+    canvas.drawLine(
+      Offset(11, 2),
+      Offset(11, h - 2),
+      Paint()
+        ..color = Colors.white.withOpacity(0.7)
+        ..strokeWidth = 1.2,
+    );
     for (final inset in [18.0, 22.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromLTRB(inset, 12 + inset - 18, w - inset + 8, h - 12 - inset + 18),
-        const Radius.circular(2)), gold);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            inset,
+            12 + inset - 18,
+            w - inset + 8,
+            h - 12 - inset + 18,
+          ),
+          const Radius.circular(2),
+        ),
+        gold,
+      );
     }
     // Small geometric rosettes leave the title area unobstructed.
     for (final x in [30.0, w - 22]) {
@@ -477,8 +708,12 @@ class _CoverOrnament extends CustomPainter {
     }
     for (final y in [h * 0.21, h * 0.79]) {
       final x = w / 2 + 4;
-      final path = Path()..moveTo(x, y - 5)..lineTo(x + 4, y)
-        ..lineTo(x, y + 5)..lineTo(x - 4, y)..close();
+      final path = Path()
+        ..moveTo(x, y - 5)
+        ..lineTo(x + 4, y)
+        ..lineTo(x, y + 5)
+        ..lineTo(x - 4, y)
+        ..close();
       canvas.drawPath(path, gold);
     }
     for (final y in [h * 0.16, h * 0.84]) {
@@ -488,7 +723,8 @@ class _CoverOrnament extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CoverOrnament oldDelegate) => oldDelegate.ink != ink;
+  bool shouldRepaint(covariant _CoverOrnament oldDelegate) =>
+      oldDelegate.ink != ink;
 }
 
 /// English/Urdu bar at the top of the Hadith section, replacing what used
@@ -571,8 +807,10 @@ class _FooterTile extends StatelessWidget {
               const SizedBox(width: 9),
               Text(
                 label,
-                style: AppText.rowTitle
-                    .copyWith(fontSize: 14.5, color: AppColors.text),
+                style: AppText.rowTitle.copyWith(
+                  fontSize: 14.5,
+                  color: AppColors.text,
+                ),
               ),
             ],
           ),
