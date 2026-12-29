@@ -66,6 +66,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-hybrid-integration.js
       - name: Verify source-complete wording against actual corpus (no provider calls)
         run: node --max-old-space-size=4096 functions-ask/check-v39-wording-regressions.js
+      - name: Replay all 29 captured actual Groq answers before spending quota
+        run: node --max-old-space-size=4096 functions-ask/check-v312-actual-replay.js
       - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,6 +97,7 @@ jobs:
             v33-actual-replay-results.json
             v35-actual-replay-results.json
             v36-regression-results.json
+            v312-actual-answer-replay-results.json
             live-question-results.json
           if-no-files-found: error
           retention-days: 7
