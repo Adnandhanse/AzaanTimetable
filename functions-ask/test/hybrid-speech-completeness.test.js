@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict');
-const {directUtterances,completeSpokenWording}=require('../hybrid-speech-completeness');
+const {directUtterances,completeSpokenWording,recoverSpokenWording,requestedCondition}=require('../hybrid-speech-completeness');
 const {prepareSpans,checkSpanReview}=require('../hybrid-spans');
 const {validateAnswer}=require('../conversational');
 const f=require('./fixtures/v39-partial-wording-replay.json');
@@ -40,4 +40,31 @@ test('generic direct extraction completes a different event without adding unrel
  const x=completeSpokenWording({question,understood,language:'en',raw,wire});
  a.equal(x.sourceId,'right-event');a.match(x.raw.statements[0].text,/In the name of Allah/);
  a.deepEqual(directUtterances(irrelevant,['entering','home']),[]);
+});
+
+test('source recovery discovers a complete hadith outside the selected context and leaves role-specific requests unchanged',()=>{
+ const limited=evidence.filter(e=>f.refs.includes(e.id)),limitedWire=prepareSpans(limited,index);
+ const localIndex={...index,byKind:new Map([['hadith',f.records]])};
+ const input={question:f.question,understood:'What should be recited after getting up from ruku?',language:'roman',raw,wire:limitedWire,passages:limited,index:localIndex};
+ a.deepEqual(requestedCondition(f.question,input.understood),{terms:['bow','rise'],timing:null});
+ const fixed=recoverSpokenWording(input);
+ a.ok(fixed?.recovered);
+ a.ok(!limited.some(e=>e.id===fixed.sourceId));
+ a.match(fixed.raw.statements[0].text,/Sami.*Rabbana/i);
+ a.ok(checkSpanReview(fixed.raw,fixed.passages,fixed.wire,localIndex,'roman'));
+ a.equal(recoverSpokenWording({...input,question:'Imam ruku se uthne par kya padhna chahiye?'}),null);
+ a.equal(recoverSpokenWording({...input,exact:true}),null);
+ a.equal(recoverSpokenWording({...input,deadline:0}),null);
+});
+test('corpus recovery supports a different event, respects before/after, and skips weak sources',()=>{
+ const right={id:'local:right',kind:'hadith',title:'Example',grades:['Sahih'],en:'Before entering the home he said: "In the name of Allah, peace be upon you."'};
+ const wrong={...right,id:'local:wrong',en:'After entering the home he said: "In the name of Allah, peace be upon you."'};
+ const weak={...right,id:'local:weak',grades:['Daif — weak']};
+ const raw={status:'answered',language:'en',uncertainty:'none',statements:[{kind:'answer',text:'Say "Peace be upon you".'}]};
+ const args={question:'What should I say before entering the home?',understood:'What is said when entering the home?',language:'en',raw,wire:[],passages:[]};
+ const localIndex=rows=>({byId:new Map(rows.map(r=>[r.id,r])),byKind:new Map([['hadith',rows]])});
+ a.equal(recoverSpokenWording({...args,index:localIndex([wrong,weak])}),null);
+ const fixed=recoverSpokenWording({...args,index:localIndex([wrong,weak,right])});
+ a.equal(fixed.sourceId,right.id);
+ a.ok(checkSpanReview(fixed.raw,fixed.passages,fixed.wire,localIndex([wrong,weak,right]),'en'));
 });
