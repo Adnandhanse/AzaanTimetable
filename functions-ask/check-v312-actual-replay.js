@@ -4,13 +4,14 @@
 // This is NOT a substitute for live evaluation, which remains a release gate.
 const assert=require('node:assert/strict'),{createHash}=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
 const {readCorpus}=require('./corpus-loader'),{loadHybridIndex}=require('./hybrid-retrieval');
-const {answerHybridConversation}=require('./hybrid-conversation'),{cases,evaluateRow}=require('./qa-live-cases');
+const {answerHybridConversation}=require('./hybrid-conversation'),{cases:allCases,evaluateRow}=require('./qa-live-cases');
 const captured=require('./test/fixtures/v311-actual-answer-replay.json');
 (async()=>{
  const docs=await readCorpus(path.join(__dirname,'corpus.ndjson.gz')),index=loadHybridIndex(docs);
  const digest=createHash('sha256');for(const d of docs)digest.update(JSON.stringify([d.id,d.en,d.ur,d.roman,d.ar])+'\n');
  const corpusMatches=digest.digest('hex')===captured.corpusDigest;
  if(!corpusMatches)console.log('REPLAY_CORPUS_CHANGED: validating captured selected spans against the current library.');
+ const cases=allCases.filter(c=>captured.cases.some(x=>x.id===c.id));
  assert.equal(cases.length,captured.cases.length);
  const results=[];
  for(const c of cases){

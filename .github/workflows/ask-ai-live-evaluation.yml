@@ -8,12 +8,12 @@ on:
         type: string
         default: ''
       max_questions:
-        description: 'Maximum new questions; default 29 finishes all remaining if quota allows'
+        description: 'Maximum new questions; default 32 finishes all remaining if quota allows'
         required: false
         type: number
-        default: 29
+        default: 32
       priority_ids:
-        description: 'Optional comma-separated test IDs to run FIRST (all 29 still required)'
+        description: 'Optional comma-separated test IDs to run FIRST (all 32 still required)'
         required: false
         type: string
         default: ''
@@ -68,6 +68,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v39-wording-regressions.js
       - name: Replay all 29 captured actual Groq answers before spending quota
         run: node --max-old-space-size=4096 functions-ask/check-v312-actual-replay.js
+      - name: Independent adaptive source retrieval and bounded retry (offline)
+        run: node --max-old-space-size=4096 functions-ask/check-v313-adaptive-retrieval.js
       - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,7 +77,7 @@ jobs:
         run: |
           bash functions-ask/qa-checkpoints.sh resume "$RUNNER_TEMP/qa-resume" "$RESUME_RUN_ID"
           echo "QA_RESUME_DIR=$RUNNER_TEMP/qa-resume" >> "$GITHUB_ENV"
-      - name: 29 actual Groq questions (23 regressions plus 6 new holdout)
+      - name: 32 actual Groq questions (including 3 user-reported failures)
         env:
           ASK_GROQ_API_KEY: ${{ secrets.ASK_GROQ_API_KEY }}
           QA_MAX_QUESTIONS: ${{ inputs.max_questions }}
@@ -98,6 +100,7 @@ jobs:
             v35-actual-replay-results.json
             v36-regression-results.json
             v312-actual-answer-replay-results.json
+            v313-adaptive-retrieval-results.json
             live-question-results.json
           if-no-files-found: error
           retention-days: 7

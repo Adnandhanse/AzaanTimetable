@@ -6,7 +6,7 @@ const {createHash}=require('node:crypto');
 const completed=new Set(['AUTO_CHECK_PASS','FAIL']);
 const pending=new Set(['ERROR','NOT_RUN_PROVIDER_UNAVAILABLE','NOT_RUN_BATCH_LIMIT','NOT_RUN_CONTENT_BLOCKED']);
 function suiteDigest(cases){
- return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null,c.referenceRules||[],c.sourceRule||null]))).digest('hex');
+ return createHash('sha256').update(JSON.stringify(cases.map(c=>[c.id,c.question,c.expected,c.signal.source,c.signal.flags,c.rejectSignal?.source||null,c.rejectSignal?.flags||null,c.referenceRules||[],c.sourceRule||null,!!c.allowPartial]))).digest('hex');
 }
 function resumeRows(report,meta,cases,check){
  if(!report||!meta.revision||!meta.runId||!report.runId||String(meta.runId)===String(report.runId))throw Error('Resume requires a different completed GitHub run');

@@ -17,9 +17,9 @@ const kinds=new Set(['quran','hadith','tafsir','story','dua']);
 // terms. Filtering them in every reformulation prevents unrelated passages
 // containing Quran/book/narration from dominating the results.
 const queryStop=new Set(('quran quraan koran kuran hadith hadees hadis hadeeth narration narrated tafsir tafseer reference references verse verses ayat ayah surah sahih authentic authenticity source sources literature islam islamic teaching teachings teach teaches teaching explain explanation explanation mentioned mention mentions discuss discussing regarding related according about pertaining passage passages detail details user ask asks question questions answer answers identify correct action information know meaning context wording words quote quoted book books prophetical scripture scriptural translation translations bukhari tirmidhi nasai ibn majah mutabiq baare bare talqeen zikr kaha kehta bataya batate bayan bataye karo chahiye karna sabse kon kaun kitni kitne kitna mutalliq alaihis alayhis salam sallallahu saws pbuh hazrat کریم قرآن حدیث تفسیر آیت آیات سورہ مطابق حوالہ بتائیں سوال कुरआन कुरान हदीस बताइए अनुसार').split(' '));
-function queryText(q){return foldLatin(romanQuestion(q)).replace(/\b(?:quran|quraan|koran|kuran|hadith|hadees|hadis|tafseer|tafsir)\s*\d{1,4}(?::\d{1,3})?\b/gi,' ');}
-function queryTokens(q,stop){
- const normalized=tokenize(queryText(q),stop);
+function queryText(q,literal=false){return foldLatin(literal?String(q):romanQuestion(q)).replace(/\b(?:quran|quraan|koran|kuran|hadith|hadees|hadis|tafseer|tafsir)\s*\d{1,4}(?::\d{1,3})?\b/gi,' ');}
+function queryTokens(q,stop,literal=false){
+ const normalized=tokenize(queryText(q,literal),stop);
  // Keep the original Urdu/Arabic script too: a romanized query must not
  // silently erase the matching words from Urdu-only source records.
  const extra=/[\u0600-\u06ff]/u.test(q)?[...new Set(tokenize(q,stop))].filter(t=>!normalized.includes(t)):[];
@@ -68,10 +68,10 @@ function loadHybridIndex(docs,{file=path.join(__dirname,'hybrid-index.bin.gz'),m
 function readVarint(buf,pos){let n=0,shift=0,b;do{if(pos>=buf.length||shift>28)throw Error('hybrid-posting-corrupt');b=buf[pos++];n+=(b&127)*2**shift;shift+=7;}while(b&128);return [n,pos];}
 function termMeta(index,w){return Object.hasOwn(index.header.terms,w)?index.header.terms[w]:null;}
 function topScores(scores,limit,filter){const hits=[];for(let i=0;i<scores.length;i++)if(scores[i]>0&&filter(i))hits.push([i,scores[i]]);hits.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);return hits.slice(0,limit);}
-function rankTerms(index,query,kind='all',limit=48){
+function rankTerms(index,query,kind='all',limit=48,{literal=false}={}){
  const {header:h,stop,docs}=index;
  const words=[];
- for(const w of queryTokens(query,stop)){
+ for(const w of queryTokens(query,stop,literal)){
   if(termMeta(index,w))words.push(w);
   // Arabic conjunctions/articles are attached to words in the library. A
   // search written without the clitic still needs to find that passage.

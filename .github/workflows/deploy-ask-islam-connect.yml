@@ -65,7 +65,7 @@ jobs:
         run: |
           node --max-old-space-size=4096 functions-ask/build_corpus.js
           python functions-ask/build_hybrid_index.py
-      - name: Revalidate all 29 actual answers from one complete same-commit QA report (no provider calls)
+      - name: Revalidate all 32 actual answers from one complete same-commit QA report (no provider calls)
         run: node --max-old-space-size=4096 functions-ask/live-hybrid-evaluation.js --verify-release
       - name: Check full library loading and search within memory budget
         run: node --max-old-space-size=512 functions-ask/check-corpus.js
@@ -77,6 +77,7 @@ jobs:
           node --max-old-space-size=4096 functions-ask/check-v36-regressions.js
           node --max-old-space-size=4096 functions-ask/check-v39-wording-regressions.js
           node --max-old-space-size=4096 functions-ask/check-v312-actual-replay.js
+          node --max-old-space-size=4096 functions-ask/check-v313-adaptive-retrieval.js
           npm --prefix functions-ask test
       - name: Validate selected provider access
         env:

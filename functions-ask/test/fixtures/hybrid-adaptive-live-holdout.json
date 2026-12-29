@@ -1,0 +1,52 @@
+[
+  {
+    "id": "R4",
+    "kind": "seerah",
+    "question": "nabi ka intikal kab hua tha ?",
+    "expected": [
+      "hadith:bukhari:1387",
+      "hadith:muslim:944",
+      "hadith:nasai:1831"
+    ],
+    "signal": "monday|somwar|somvaar|somvar|somwaar|\\bpeer\\b|\\bpir\\b",
+    "allowPartial": true
+  },
+  {
+    "id": "R5",
+    "kind": "seerah",
+    "question": "khulfaye rashidin ka naam btao",
+    "expected": [
+      "hadith:abudawud:4646"
+    ],
+    "signal": "(?=.*abu\\s*baka?r)(?=.*(?:umar|omar))(?=.*(?:usman|uthman|osman|othman))(?=.*\\bali\\b)",
+    "sourceRule": {
+      "kind": "hadith",
+      "all": [
+        "Abu Bakr",
+        "[Uu]mar",
+        "[Uu]thman",
+        "\\bAli\\b",
+        "caliphate|caliph"
+      ]
+    }
+  },
+  {
+    "id": "R6",
+    "kind": "seerah",
+    "question": "4 khalifa k naam btao",
+    "expected": [
+      "hadith:abudawud:4646"
+    ],
+    "signal": "(?=.*abu\\s*baka?r)(?=.*(?:umar|omar))(?=.*(?:usman|uthman|osman|othman))(?=.*\\bali\\b)",
+    "sourceRule": {
+      "kind": "hadith",
+      "all": [
+        "Abu Bakr",
+        "[Uu]mar",
+        "[Uu]thman",
+        "\\bAli\\b",
+        "caliphate|caliph"
+      ]
+    }
+  }
+]

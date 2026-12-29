@@ -36,9 +36,9 @@ function boundedEnv(name,defaultMs){
  for(const c of cases)if(!c.expected.some(id=>index.byId.has(id)||(index.byKind.get('tafsir')||[]).some(d=>sourceMatches(d,[id]))))throw Error('Missing QA source '+c.id);
  if(preflight){console.log(JSON.stringify({preflight:true,questions:cases.length,actualProviderCalls:0}));return;}
  const hash=createHash('sha256');for(const d of docs)hash.update(JSON.stringify([d.id,d.en,d.ur,d.roman,d.ar])+'\n');
- const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.12-source-precision',model:DEFAULT_MODEL,recordCount:docs.length,
+ const results={revision:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,architecture:'conversation-v3.13-adaptive-rag',model:DEFAULT_MODEL,recordCount:docs.length,
   suiteDigest:suiteDigest(cases),corpusDigest:hash.digest('hex'),
-  startedAt:new Date().toISOString(),scope:'29 real questions; 23 regression questions from last live run and 6 additional questions not in earlier benchmarks; no FAQ or cached answers; no outside religious source',cases:[]};
+  startedAt:new Date().toISOString(),scope:cases.length+' real questions; previous live regressions plus newly reported failures; no FAQ or cached answers; no outside religious source',cases:[]};
  const save=()=>{fs.writeFileSync(out+'.tmp',JSON.stringify(results,null,2)+'\n');fs.renameSync(out+'.tmp',out);};
  const evaluateRow=(row,c)=>checkRow(row,c,index);
  if(verifyOnly){
@@ -52,7 +52,7 @@ function boundedEnv(name,defaultMs){
     return;
    }catch(e){console.error('Rejected release checkpoint '+report.runId+': '+e.message);}
   }
-  throw Error('Deployment blocked: no complete, revalidated 29-question QA report on this exact commit');
+  throw Error('Deployment blocked: no complete, revalidated '+cases.length+'-question QA report on this exact commit');
  }
  const maxQuestions=Number(process.env.QA_MAX_QUESTIONS||cases.length);
  if(!Number.isInteger(maxQuestions)||maxQuestions<1||maxQuestions>cases.length)throw Error('Invalid QA_MAX_QUESTIONS');
@@ -86,7 +86,7 @@ function boundedEnv(name,defaultMs){
   const now=()=>Date.now()-pacedMs,start=now();
   async function paced(fn){const t=Date.now();try{return await fn();}finally{pacedMs+=Date.now()-t;}}
   const trace={addSecret(){},record(stage,data){
-   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_review_wire','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed','source_qualification','source_wording_completed','source_precision_applied','source_precision_rejected','hybrid_language_repair','hybrid_language_repair_failed'].includes(stage)){
+   if(['hybrid_raw_search','hybrid_search_plan','hybrid_plan_fallback','evidence_selected','grounding_review','hybrid_done','generation_validation_failed','validation_rejected','citation_rejected','statement_rejected','validation_complete','groq_request','groq_response','groq_failure','hybrid_draft_failure','hybrid_repair_retrieval','hybrid_adaptive_retrieval','hybrid_review_wire','hybrid_empty_initial_retrieval','answer_fallback','review_support_rejected','review_language_rejected','review_validation_failed','source_qualification','source_wording_completed','source_precision_applied','source_precision_rejected','hybrid_language_repair','hybrid_language_repair_failed'].includes(stage)){
     (row.trace[stage]??=[]).push(clean(data));
    }
   }};
