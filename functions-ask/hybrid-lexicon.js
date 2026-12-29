@@ -93,17 +93,68 @@ function translationVariants(text){
  if(clause)phrases.unshift(clause[0],clause[1]+' Him '+clause[2]);
  return [...new Set([...(rewritten===original?[]:[rewritten]),...phrases])];
 }
-function namedTermConflict(question,answer){
- const q=String(question).toLowerCase(),m=q.match(/\bko\s+([a-z]{4,24})\s+(?:kaha|kehte|bola|bolte)\b|\b(?:called|termed)\s+["']?([a-z]{4,24})\b/);
- const term=m?.[1]||m?.[2];if(!term||!dict.has(term))return false;
- const equivalent=w=>w===term||dict.get(w)?.en===dict.get(term)?.en;
- const words=String(answer).toLowerCase().match(/[a-z]+/g)||[];
- if(words.includes(term))return false;
- // Only a near spelling of the explicitly requested term is suspicious;
- // a correct translation which never uses that term is still fine.
- return words.some(w=>!equivalent(w)&&w.length===term.length&&[...w].filter((c,i)=>c!==term[i]).length===1);
+// Check the named term itself, even if the model also supplied its correct
+// spelling. A correct parenthetical alias must not hide a conflicting token.
+function namedTerm(question){
+ const q=String(question).toLowerCase(),m=q.match(/\bko\s+["']?([a-z]{4,24})["']?\s+(?:kaha|kehte|bola|bolte)\b|\b(?:called|termed)\s+["']?([a-z]{4,24})\b/);
+ const term=m?.[1]||m?.[2],meaning=dict.get(term);
+ return meaning?{term,meaning}:null;
 }
-module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict};
+function equivalentTerm(w,{term,meaning}){
+ return w===term||dict.get(w)?.en===meaning.en;
+}
+function oneEdit(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length)return [...a].filter((c,i)=>c!==b[i]).length===1;
+ if(a.length>b.length)[a,b]=[b,a];
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ return a.slice(i)===b.slice(i+1);
+}
+// Common connective words are not labels, even when they happen to be
+// one letter away from a religious term (e.g. nabi / nahi).
+const nonLabels=new Set('nahi nahin nahiin hain hai nahiye kaha kahein kahen kaise kaun kaunsa kaunsi kehte bola bolte this that these those then them there their were where with which what when from into have has had your ours also only'.split(' '));
+function nearTerm(w,info){
+ if(equivalentTerm(w,info)||w.length<4||nonLabels.has(w))return false;
+ // Compare transliteration variants as well as the requested spelling,
+ // not unrelated English translations or ordinary words in the glossary.
+ const translated=new Set(normalize(info.meaning.en).split(' '));
+ const variants=[info.term,...[...dict.keys()].filter(k=>/^[a-z]{4,24}$/.test(k)&&!translated.has(k)&&equivalentTerm(k,info))];
+ return variants.some(v=>oneEdit(w,v));
+}
+function namedTermConflict(question,answer){
+ const info=namedTerm(question);if(!info)return false;
+ return (String(answer).toLowerCase().match(/[a-z]+/g)||[]).some(w=>nearTerm(w,info));
+}
+// The only automatic rewrite permitted is a near-miss immediately followed
+// by its explicit, equivalent parenthetical alias (a redundant label). The
+// selected numbered source must independently contain that concept. Do not
+// edit standalone words, guess new facts, change references, or silently
+// rewrite quotations. Other conflicts go through the bounded review path.
+function repairNamedTermAlias(question,raw,wire){
+ const info=namedTerm(question);if(!info||!Array.isArray(raw?.statements)||!Array.isArray(wire))return raw;
+ let changed=false;
+ const statements=raw.statements.map(st=>{
+  if(typeof st?.text!=='string'||!Array.isArray(st.support))return st;
+  const spans=st.support.flatMap(p=>{
+   const e=wire.find(e=>e.id===p?.source_id),span=e?.spans.find(s=>s.span===p?.span);
+   return span?[span.text]:[];
+  });
+  const aliases=[info.term,...info.meaning.en.split(' '),info.meaning.ur].map(normalize).filter(Boolean);
+  const supported=spans.some(s=>aliases.some(a=>(' '+normalize(s)+' ').includes(' '+a+' ')));
+  if(!supported)return st;
+  // Unquoted labels only. If the statement contains a quoted occurrence,
+  // leave it untouched for source-locked review rather than altering speech.
+  const next=st.text.replace(/(?<![\p{L}"'“‘])([a-z]{4,24})\s*\(([a-z]{4,24})\)(?![\p{L}"'”’])/giu,(all,wrong,right,offset)=>{
+   const before=st.text.slice(0,offset);
+   if((before.match(/["“”]/g)||[]).length%2||/\b(?:not|no|nahi|nahin)\s*$/i.test(before))return all;
+   return nearTerm(wrong.toLowerCase(),info)&&equivalentTerm(right.toLowerCase(),info)?right:all;
+  });
+  if(next===st.text)return st;
+  changed=true;return {...st,text:next};
+ });
+ return changed?{...raw,statements}:raw;
+}
+module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict,repairNamedTermAlias};
 
 // Ordinal identity questions need role-specific literal evidence, including
 // commentary where relevant, separate from hypothetical person names.

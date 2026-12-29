@@ -78,6 +78,7 @@ jobs:
           node --max-old-space-size=4096 functions-ask/check-v39-wording-regressions.js
           node --max-old-space-size=4096 functions-ask/check-v312-actual-replay.js
           node --max-old-space-size=4096 functions-ask/check-v313-adaptive-retrieval.js
+          node --max-old-space-size=4096 functions-ask/check-v314-term-regression.js
           npm --prefix functions-ask test
       - name: Validate selected provider access
         env:

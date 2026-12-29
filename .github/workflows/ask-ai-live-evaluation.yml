@@ -13,10 +13,10 @@ on:
         type: number
         default: 32
       priority_ids:
-        description: 'Optional comma-separated test IDs to run FIRST (all 32 still required)'
+        description: 'Comma-separated test IDs to run FIRST (all 32 still required)'
         required: false
         type: string
-        default: ''
+        default: 'U10,U14,R4,R5,R6'
 permissions:
   contents: read
   actions: read
@@ -70,6 +70,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v312-actual-replay.js
       - name: Independent adaptive source retrieval and bounded retry (offline)
         run: node --max-old-space-size=4096 functions-ask/check-v313-adaptive-retrieval.js
+      - name: Replay actual latest mixed-term answer against real corpus (offline)
+        run: node --max-old-space-size=4096 functions-ask/check-v314-term-regression.js
       - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}

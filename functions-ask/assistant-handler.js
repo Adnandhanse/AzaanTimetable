@@ -11,7 +11,7 @@ const {answerHybridConversation}=require('./hybrid-conversation');
 const {geminiJson}=require('./gemini-client');
 const {optionalCache}=require('./shared-answer-cache');
 const {cleanDebugHistory}=require('./debug-trace');
-const VERSION='conversation-v3.13-adaptive-rag';
+const VERSION='conversation-v3.14-term-integrity';
 
 function cacheKey({uid,question,language,model,version}){
  return createHash('sha256').update(JSON.stringify([VERSION,uid,question.normalize('NFKC').trim().replace(/\s+/g,' '),language,model,version])).digest('hex');

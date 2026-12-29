@@ -9,7 +9,7 @@ const {message}=require('./assistant-contract');
 const {validateAnswer}=require('./conversational');
 const {spanReviewSchema,prepareSpans,checkSpanReview}=require('./hybrid-spans');
 const {romanQuestion}=require('./question-language');
-const {namedTermConflict}=require('./hybrid-lexicon');
+const {namedTermConflict,repairNamedTermAlias}=require('./hybrid-lexicon');
 const {ambiguousWordingSupport}=require('./hybrid-wording');
 const {qualifySources}=require('./hybrid-source-qualification');
 const {sourcePrecision}=require('./hybrid-source-precision');
@@ -70,18 +70,26 @@ async function answerHybridConversation({question,history=[],language,docs,index
   const wire=prepareSpans(passages,index);
   trace?.record('hybrid_review_wire',{attempt:repair?2:1,evidence:wire});
   const raw=await call({key,model,name:'islam_grounding_review',schema:repairSchema,instructions:reviewInstructions,
-   input:{...base,evidence:wire,alignedSourceLanguages:alignedLanguageSources(wire,index,language),...(repair?{reviewNote:'Re-evaluate carefully: use exact span IDs, only the requested language (no Arabic-script parentheses in roman/en), the direct requested detail and conditions, spell any named term exactly as in the original question or translate its correct meaning, and keep source qualifications.'+(groundingIssue?.reason==='unsupported-calendar-detail'?' The previous answer introduced a numeric calendar detail not supported by the selected spans. Give only the documented timing or other directly supported details; do not guess a date.':groundingIssue?' Previous citations describe an ambiguous repeated action. Check the direct speech in the requested situation, including other provided evidence; do not assume the answer.':'')+(qualifiedIdentity?' If direct commentary is present, report the attributed explanation with its actual limitations; distinguish similar roles and never assert a weak narration as established.':'')}:{})},reasoningEffort:'medium',safeSchema:true,plainJson:true,maxTokens:1800,timeoutMs:Math.min(8500,remaining),totalTimeoutMs:Math.min(8500,remaining),maxAttempts:1});
+   input:{...base,evidence:wire,alignedSourceLanguages:alignedLanguageSources(wire,index,language),...(repair?{reviewNote:'Re-evaluate carefully: use exact span IDs, only the requested language (no Arabic-script parentheses in roman/en), the direct requested detail and conditions, spell any named term exactly as in the original question or translate its correct meaning, and keep source qualifications.'+(groundingIssue?.reason==='unsupported-calendar-detail'?' The previous answer introduced a numeric calendar detail not supported by the selected spans. Give only the documented timing or other directly supported details; do not guess a date.':groundingIssue?.reason==='named-term-spelling-conflict'?' The previous answer confused two similar terms. Use the exact requested term or its source-supported translation, without adding other labels.':groundingIssue?' Previous citations describe an ambiguous repeated action. Check the direct speech in the requested situation, including other provided evidence; do not assume the answer.':'')+(qualifiedIdentity?' If direct commentary is present, report the attributed explanation with its actual limitations; distinguish similar roles and never assert a weak narration as established.':'')}:{})},reasoningEffort:'medium',safeSchema:true,plainJson:true,maxTokens:1800,timeoutMs:Math.min(8500,remaining),totalTimeoutMs:Math.min(8500,remaining),maxAttempts:1});
   return {raw,wire};
  };
  function verified(raw,passages,wire){
   if(!raw)return null;
+  const repaired=repairNamedTermAlias(question,raw,wire);
+  if(repaired!==raw){raw=repaired;trace?.record('named_term_alias_repaired',{reason:'source-supported-equivalent-label'});}
+  const termConflict=value=>{
+   if(!namedTermConflict(question,value))return false;
+   groundingIssue={reason:'named-term-spelling-conflict'};
+   trace?.record('review_validation_failed',groundingIssue);return true;
+  };
+  if(Array.isArray(raw.statements)&&raw.statements.some(s=>termConflict(s?.text)))return null;
   const precision=sourcePrecision({question,understood:plan.understood,language,raw,wire,passages,index,deadline:deadline-300,now,exact:exact.requested});
   if(precision){
    const precise=checkSpanReview(precision.raw,precision.passages,precision.wire,index,language,trace);
    if(precise){
     try{
      const validated=qualifySources(validateAnswer(precise,{language,index,exact,allowedIds:new Set(precision.passages.map(d=>d.id)),shownEvidence:new Map(precision.passages.map(d=>[d.id,d.text])),trace}),trace);
-     if(validated.status==='answered'){
+     if(validated.status==='answered'&&!termConflict(validated.answer?.text)){
       precisionCompleted=true;
       trace?.record('source_precision_applied',{reason:precision.reason,sourceIds:validated.references.map(r=>r.id)});
       return validated;
@@ -90,9 +98,6 @@ async function answerHybridConversation({question,history=[],language,docs,index
    }
   }
   if(!raw?.statements?.length)return null;
-  if(raw.statements.some(s=>namedTermConflict(question,s?.text))){
-   trace?.record('review_validation_failed',{reason:'named-term-spelling-conflict'});return null;
-  }
   const calendarIssue=unsupportedCalendarClaim(raw,wire);
   if(calendarIssue){groundingIssue=calendarIssue;trace?.record('review_validation_failed',calendarIssue);return null;}
   const issue=ambiguousWordingSupport({question,understood:plan.understood,plan:plan.facets,hints:plan.sourceHints,raw,wire});
@@ -106,7 +111,7 @@ async function answerHybridConversation({question,history=[],language,docs,index
    const expanded=checkSpanReview(completion.raw,completion.passages,completion.wire,index,language,trace);
    if(expanded){checked=expanded;passages=completion.passages;trace?.record('source_wording_completed',{sourceId:completion.sourceId,recoveredFromCorpus:completion.recovered});}
   }
-  try{return qualifySources(validateAnswer(checked,{language,index,exact,allowedIds:new Set(passages.map(d=>d.id)),shownEvidence:new Map(passages.map(d=>[d.id,d.text])),trace}),trace);}
+  try{const result=qualifySources(validateAnswer(checked,{language,index,exact,allowedIds:new Set(passages.map(d=>d.id)),shownEvidence:new Map(passages.map(d=>[d.id,d.text])),trace}),trace);return termConflict(result.answer?.text)?null:result;}
   catch(e){trace?.record('generation_validation_failed',{kind:e.failureKind||'parse'});return null;}
  }
  if(!evidence.length&&exact.requested)return nonAnswer(language);
