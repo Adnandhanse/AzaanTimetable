@@ -1,0 +1,112 @@
+[
+  {
+    "origin": "conversation-v3.10-corpus-wording-recovery",
+    "id": "U05",
+    "question": "Jab musibat aa jaye to Quran mein kya kehne ki talqeen hai?",
+    "language": "roman",
+    "plan": {
+      "intent": "search",
+      "understood": "When a person faces trouble, what does the Quran prescribe to say?",
+      "facets": [
+        {
+          "kind": "quran",
+          "queries": [
+            "When hardship comes, say: \"Indeed, with hardship comes ease.\"",
+            "When in distress, recite: \"Sufficient for us is Allah, and He is the best Disposer of affairs.\""
+          ],
+          "groups": [],
+          "boost": []
+        }
+      ],
+      "sourceHints": [
+        {
+          "kind": "quran",
+          "locator": "",
+          "query": "when hardship comes what to say Quran"
+        },
+        {
+          "kind": "quran",
+          "locator": "",
+          "query": "what to recite in trouble Quran verse"
+        }
+      ]
+    },
+    "firstReview": {
+      "status": "answered",
+      "language": "roman",
+      "statements": [
+        {
+          "text": "When afflicted with calamity, one should say: \"Truly! To Allah we belong and truly, to Him we shall return.\"",
+          "kind": "answer",
+          "support": [
+            {
+              "source_id": "quran:2:156",
+              "span": 1
+            }
+          ]
+        }
+      ],
+      "uncertainty": "none",
+      "repair_queries": []
+    },
+    "expected": [
+      "quran:2:156"
+    ],
+    "signal": "(?=.*(?:inna|innā|hum|ham|hamara|humara))(?=.*(?:raji|raaj|laut|wapas|waapas))"
+  },
+  {
+    "origin": "conversation-v3.3-verified-spans",
+    "id": "U20",
+    "question": "Hazrat Luqman ne apne bete ko shirk ke baare me Quran mein kya naseehat di?",
+    "language": "roman",
+    "plan": {
+      "intent": "search",
+      "understood": "What advice did Luqman give his son about shirk according to the Qur'an?",
+      "facets": [
+        {
+          "kind": "all",
+          "queries": [
+            "Do not associate partners with Allah",
+            "O my son, do not be a partner to Allah"
+          ],
+          "groups": [],
+          "boost": []
+        }
+      ],
+      "sourceHints": [
+        {
+          "kind": "quran",
+          "locator": "",
+          "query": "Luqman said to his son, O my son, do not associate partners with Allah"
+        },
+        {
+          "kind": "tafsir",
+          "locator": "",
+          "query": "Luqman's advice to his son against shirk"
+        }
+      ]
+    },
+    "firstReview": {
+      "status": "answered",
+      "language": "roman",
+      "statements": [
+        {
+          "text": "O my son! Join not in worship others with Allah; joining others in worship with Allah is a great zulm (wrong).",
+          "kind": "answer",
+          "support": [
+            {
+              "source_id": "quran:31:13",
+              "span": 1
+            }
+          ]
+        }
+      ],
+      "uncertainty": "none",
+      "repair_queries": []
+    },
+    "expected": [
+      "quran:31:13"
+    ],
+    "signal": "shirk|saajhi|shareek|partner"
+  }
+]

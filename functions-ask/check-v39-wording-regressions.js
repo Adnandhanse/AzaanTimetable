@@ -12,6 +12,7 @@ const fixture=require('./test/fixtures/v39-partial-wording-replay.json');
 const prior=require('./test/fixtures/hybrid-v35-real-answers.json').cases[0].plan;
 const {sourceRuleOK}=require('./qa-resume');
 const holdout=require('./test/fixtures/hybrid-live-holdout.json').find(x=>x.id==='U01');
+const {checkLanguageRegressions}=require('./check-v311-language-regressions');
 const alternate={intent:'search',understood:'What should be recited when rising from bowing in prayer?',facets:[{kind:'hadith',queries:['what to say on rising from bowing','Rabbana wa lakal hamd after bowing'],groups:[],boost:[]}],sourceHints:[{kind:'hadith',query:'When the Prophet raised his head from bowing he said Rabbana wa lakal-hamd',locator:''}]};
 (async()=>{
  const docs=await readCorpus(path.join(__dirname,'corpus.ndjson.gz')),index=loadHybridIndex(docs);
@@ -51,4 +52,5 @@ const alternate={intent:'search',understood:'What should be recited when rising 
   assert.ok(result.references.every(r=>[r.source.en,r.source.ur,r.source.ar,r.source.roman].some(t=>typeof t==='string'&&t.includes(r.quote))));
   console.log(JSON.stringify({offlineReplay:true,actualProviderCalls:0,answer:result.answer.text,refs:result.references.map(r=>r.id),recordedOrAlternativePlan:plan===prior?'recorded':'alternative',mockReviewCalls:calls}));
  }
+ await checkLanguageRegressions(docs,index);
 })().catch(e=>{console.error(e);process.exitCode=1;});
