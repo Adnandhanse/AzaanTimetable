@@ -6,7 +6,8 @@ import 'package:flutter/foundation.dart';
 List<dynamic> _decodeTafsir(String text) => jsonDecode(text) as List<dynamic>;
 
 class TafsirIbnKathirScreen extends StatefulWidget {
-  const TafsirIbnKathirScreen({super.key});
+  const TafsirIbnKathirScreen({super.key, this.initialLanguage = 'Urdu'});
+  final String initialLanguage;
   @override
   State<TafsirIbnKathirScreen> createState() => _TafsirIbnKathirScreenState();
 }
@@ -28,7 +29,7 @@ class _TafsirIbnKathirScreenState extends State<TafsirIbnKathirScreen> {
         final rows = snapshot.data!.where((s) => '${s['id']} ${s['name']} ${s['transliteration']}'.toLowerCase().contains(query)).toList();
         return ListView.builder(itemCount: rows.length, itemBuilder: (context, i) {
           final s = rows[i];
-          return ListTile(title: Text('${s['id']}. ${s['transliteration']}'), subtitle: Text('${s['name']}'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _TafsirReader(number: s['id'] as int, title: '${s['transliteration']}'))));
+          return ListTile(title: Text('${s['id']}. ${s['transliteration']}'), subtitle: Text('${s['name']}'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _TafsirReader(number: s['id'] as int, title: '${s['transliteration']}', initialLanguage: widget.initialLanguage))));
         });
       }))]));
 }
@@ -36,13 +37,15 @@ class _TafsirIbnKathirScreenState extends State<TafsirIbnKathirScreen> {
 class _TafsirReader extends StatefulWidget {
   final int number;
   final String title;
-  const _TafsirReader({required this.number, required this.title});
+  final String initialLanguage;
+  const _TafsirReader({required this.number, required this.title, required this.initialLanguage});
   @override
   State<_TafsirReader> createState() => _TafsirReaderState();
 }
 class _TafsirReaderState extends State<_TafsirReader> {
   static const editions = {'English':'en-tafisr-ibn-kathir','Urdu':'tafseer-ibn-e-kaseer-urdu','Arabic':'ar-tafsir-ibn-kathir'};
-  String language = 'Urdu', query = '';
+  late String language = editions.containsKey(widget.initialLanguage) ? widget.initialLanguage : 'Urdu';
+  String query = '';
   late Future<List<dynamic>> data = load();
   Future<List<dynamic>> load() => rootBundle.loadString('assets/hadith/ibn_kathir/${editions[language]}/${widget.number}.json').then((s) => compute(_decodeTafsir, s));
   @override

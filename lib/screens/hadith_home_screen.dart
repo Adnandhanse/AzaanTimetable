@@ -183,6 +183,23 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     );
   }
 
+  Future<void> _openTafseer() async {
+    var language = _language == HadithLanguage.urdu ? 'Urdu' : 'English';
+    if (_hinglishSelected) {
+      final choice = await _chooseAvailableEdition(
+        'Tafseer Ibn Kathir', 'Hinglish', ['English', 'Urdu', 'Arabic'],
+      );
+      if (!mounted || choice == null) return;
+      language = choice;
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TafsirIbnKathirScreen(initialLanguage: language),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final books = HadithBook.values.where((book) {
@@ -195,13 +212,13 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     final extraBooks = AdditionalHadithBook.values
         .where(
           (book) =>
-              '${book.title} ${book.keyName} ${book.arabicTitle} ${book == AdditionalHadithBook.darimi ? "al-darimi darimi" : ""}'
+              '${book.title} ${book.keyName} ${book.arabicTitle} ${book.searchAliases}'
                   .toLowerCase()
                   .contains(query),
         )
         .toList();
     final showTafseer =
-        'tafseer tafsir ibn kathir ibn kaseer تفسير ابن كثير quran commentary'
+        'tafseer tafsir ibn kathir ibn kaseer ibn e kathir ibn e kaseer ibn e katir تفسير ابن كثير quran commentary'
             .contains(query);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
@@ -360,19 +377,25 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            for (final book in extraBooks)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _LibraryBookTile(
-                  title: book.title,
-                  arabicTitle: book.arabicTitle,
-                  subtitle:
-                      book.languages +
-                      (_hasUrdu(book.keyName) ? ' · Urdu' : '') +
-                      (_hasRoman(book.keyName) ? ' · Hinglish' : ''),
-                  onTap: () => _openAdditional(book),
-                ),
-              ),
+            _LibraryBookGrid(
+              children: [
+                for (final book in extraBooks)
+                  _LibraryBookTile(
+                    key: ValueKey('library-book-${book.keyName}'),
+                    title: book.title,
+                    arabicTitle: book.arabicTitle,
+                    colorIndex: book.index,
+                    subtitle: [
+                      'Arabic',
+                      if (book != AdditionalHadithBook.darimi) 'English',
+                      if (_hasUrdu(book.keyName)) 'Urdu',
+                      if (_hasRoman(book.keyName)) 'Hinglish',
+                    ].join(' · '),
+                    note: book == AdditionalHadithBook.ahmed ? 'Partial edition' : null,
+                    onTap: () => _openAdditional(book),
+                  ),
+              ],
+            ),
           ],
           if (showTafseer) ...[
             const SizedBox(height: 20),
@@ -385,15 +408,18 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _LibraryBookTile(
-              title: 'Tafseer Ibn Kathir',
-              arabicTitle: 'تفسير ابن كثير',
-              subtitle: 'Quran commentary · English, Urdu, Arabic',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const TafsirIbnKathirScreen(),
+            _LibraryBookGrid(
+              children: [
+                _LibraryBookTile(
+                  key: const ValueKey('library-book-tafsir-ibn-kathir'),
+                  title: 'Tafseer Ibn Kathir',
+                  arabicTitle: 'تفسير ابن كثير',
+                  colorIndex: 4,
+                  subtitle: 'English · Urdu · Arabic',
+                  note: 'Quran commentary',
+                  onTap: _openTafseer,
                 ),
-              ),
+              ],
             ),
           ],
           const SizedBox(height: 18),
@@ -424,87 +450,141 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
   }
 }
 
-/// Dedicated book entries, rather than a hidden secondary menu.
+/// Same two-column, book-cover presentation as the six original collections.
+/// Natural-height cards can grow with the user's text size.
+class _LibraryBookGrid extends StatelessWidget {
+  const _LibraryBookGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth < 280 ? 1 : 2;
+      final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
+      return Wrap(
+        spacing: 16,
+        runSpacing: 18,
+        children: [for (final child in children) SizedBox(width: width, child: child)],
+      );
+    },
+  );
+}
+
 class _LibraryBookTile extends StatelessWidget {
   const _LibraryBookTile({
+    super.key,
     required this.title,
     required this.arabicTitle,
     required this.subtitle,
+    required this.colorIndex,
     required this.onTap,
+    this.note,
   });
 
   final String title, arabicTitle, subtitle;
+  final String? note;
+  final int colorIndex;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = _coverInk[colorIndex];
     final titleColor = dark ? Colors.white : const Color(0xFF213B37);
     final secondary = dark ? Colors.white70 : const Color(0xFF607262);
-    return Material(
-      color: dark ? const Color(0xFF20332B) : Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.goldRule),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: dark
-                      ? const Color(0xFF34583E)
-                      : const Color(0xFFF0E7D0),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFB79D63)),
-                ),
-                child: Icon(
-                  Icons.menu_book_outlined,
-                  color: dark
-                      ? const Color(0xFFEBDCB1)
-                      : const Color(0xFF34583E),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: titleColor,
+    return Semantics(
+      button: true,
+      label: title,
+      child: Material(
+        color: dark ? const Color(0xFF20332B) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+            child: Column(
+              children: [
+                ExcludeSemantics(
+                  child: AspectRatio(
+                    aspectRatio: 0.72,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(3, 0, 3, 8),
+                      decoration: BoxDecoration(
+                        color: _coverColours[colorIndex],
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(9),
+                          bottomLeft: Radius.circular(9),
+                          topRight: Radius.circular(3),
+                          bottomRight: Radius.circular(3),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.12),
+                            offset: const Offset(0, 7),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                      child: CustomPaint(
+                        painter: _CoverOrnament(ink),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 22, 14, 22),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: 112,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      arabicTitle,
+                                      textAlign: TextAlign.center,
+                                      textDirection: TextDirection.rtl,
+                                      textScaler: TextScaler.noScaling,
+                                      style: TextStyle(fontFamily: 'Amiri', fontSize: 18,
+                                        height: 1.5, color: ink),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      title,
+                                      textAlign: TextAlign.center,
+                                      textScaler: TextScaler.noScaling,
+                                      style: TextStyle(fontFamily: 'Amiri', fontSize: 21,
+                                        height: 1.15, fontWeight: FontWeight.w700, color: ink),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      arabicTitle,
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 18,
-                        color: titleColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(fontSize: 12, color: secondary),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, color: secondary),
-            ],
+                const SizedBox(height: 12),
+                Text(title, textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                    fontWeight: FontWeight.w600, color: titleColor)),
+                const SizedBox(height: 6),
+                Text(subtitle, textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11, height: 1.4, color: secondary)),
+                if (note != null) ...[
+                  const SizedBox(height: 4),
+                  Text(note!, textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11, color: secondary)),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  S.isUrdu ? 'کتاب پڑھیں ←' : 'Read book →',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
+                    color: dark ? const Color(0xFFABD1BB) : const Color(0xFF47755E)),
+                ),
+              ],
+            ),
           ),
         ),
       ),
