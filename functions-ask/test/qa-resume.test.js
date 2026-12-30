@@ -48,6 +48,7 @@ test('intentional partial batch pauses; provider auth and content failures still
  assert.equal(qaOutcome([pass,pass],2),'COMPLETE');
  assert.equal(qaOutcome([pass,{result:'NOT_RUN_BATCH_LIMIT'}],2),'PAUSED');
  assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'quota'}}],2),'PAUSED');
+ assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'qa-budget'}}],2),'PAUSED');
  assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'provider-auth'}}],2),'FAILED');
  assert.equal(qaOutcome([pass,{result:'FAIL'}],2),'FAILED');
  assert.equal(qaOutcome([pass,{result:'ERROR',error:{kind:'provider',status:400}}],2),'FAILED');
