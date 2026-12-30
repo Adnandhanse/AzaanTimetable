@@ -17,7 +17,7 @@ function estimateTokens(args){
 }
 function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,maxTokens=185000,maxWaitMs=120000,maxTotalWaitMs=Infinity,allowDailyWait=false}={}){
  const ledger=[];let requests=0,consumed=0,until=0,providerRemaining=null,providerReset=0,dailyRemaining=null,dailyReset=0,lastRateLimit=null,totalWaitMs=0;
- const stop=message=>Object.assign(Error(message),{failureKind:'quota',status:429,qaStop:true});
+ const stop=(message,kind='qa-budget')=>Object.assign(Error(message),{failureKind:kind,...(kind==='quota'?{status:429}:{}),qaStop:true});
  async function wait(ms){
   if(ms>maxWaitMs||totalWaitMs+ms>maxTotalWaitMs)throw stop('Provider retry window exceeds QA wait budget; checkpoint saved for resume');
   if(ms>0){totalWaitMs+=ms;await delay(ms);}
@@ -31,7 +31,9 @@ function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,
   dailyRemaining=null;dailyReset=0;return true;
  }
  async function before(estimate){
-  if(requests>=maxRequests||consumed+estimate>maxTokens||!await waitForDailyCapacity(1))throw stop('QA daily request/token budget exhausted; wait for quota reset');
+  if(requests>=maxRequests||consumed+estimate>maxTokens)
+   throw stop('Local QA safety budget exhausted; resume remaining questions from this checkpoint (not a provider HTTP error)');
+  if(!await waitForDailyCapacity(1))throw stop('Provider request allowance exhausted; wait for quota reset','quota');
   const reserve=Math.min(tpm,Math.max(1,estimate));
   while(true){
    const t=now();while(ledger.length&&t-ledger[0].at>=61000)ledger.shift();
@@ -71,7 +73,7 @@ function createQaPacer({now=Date.now,delay=sleep,tpm=8000,rpm=10,maxRequests=95,
   }
   await wait(Math.max(0,until-now(),until?0:61000));return true;
  }
- const localCapacity=()=>requests+3<=maxRequests&&consumed<maxTokens;
+ const localCapacity=()=>requests+3<=maxRequests&&consumed+Math.min(maxTokens,tpm*3)<=maxTokens;
  return {before,observe,retry,canStartQuestion:()=>localCapacity()&&(dailyRemaining===null||dailyRemaining>=3),
   prepareQuestion:async()=>localCapacity()&&await waitForDailyCapacity(3),
   stats:()=>({requests,tokens:consumed,dailyRemaining,tpm,rpm,lastRateLimit,totalWaitMs,
