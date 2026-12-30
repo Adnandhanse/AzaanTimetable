@@ -16,7 +16,7 @@ on:
         description: 'Comma-separated test IDs to run FIRST (all 32 still required)'
         required: false
         type: string
-        default: 'U10,U14,R4,R5,R6'
+        default: 'R4,U03,N05,R1,R2,R3,R5,R6'
 permissions:
   contents: read
   actions: read
@@ -74,6 +74,8 @@ jobs:
         run: node --max-old-space-size=4096 functions-ask/check-v314-term-regression.js
       - name: Replay actual historical-search failure and invalid auxiliary JSON (offline)
         run: node --max-old-space-size=4096 functions-ask/check-v315-temporal-replay.js
+      - name: Re-read the latest real QA failures and verify equivalent source evidence (offline)
+        run: node --max-old-space-size=4096 functions-ask/check-v316-actual-live-regression.js
       - name: Automatically recover same-commit QA checkpoints
         env:
           GH_TOKEN: ${{ github.token }}
