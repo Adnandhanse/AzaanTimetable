@@ -1,0 +1,62 @@
+{
+  "runId": "52530347976",
+  "revision": "0df3cd0a16f4151fd5f5a0251a9170b1a4b5875b",
+  "question": "nabi ka intikal kab hua tha ?",
+  "language": "roman",
+  "plan": {
+    "intent": "search",
+    "understood": "When did the Prophet Muhammad die?",
+    "facets": [
+      {
+        "kind": "all",
+        "queries": [
+          "Prophet Muhammad died",
+          "Nabi Muhammad ka intikal"
+        ],
+        "groups": [],
+        "boost": []
+      },
+      {
+        "kind": "all",
+        "queries": [
+          "Year 11 AH (632 CE) death of the Prophet"
+        ],
+        "groups": [],
+        "boost": []
+      },
+      {
+        "kind": "all",
+        "queries": [
+          "وفاة النبي محمد"
+        ],
+        "groups": [],
+        "boost": []
+      }
+    ],
+    "sourceHints": [
+      {
+        "kind": "hadith",
+        "locator": "",
+        "query": "death of Prophet Muhammad"
+      },
+      {
+        "kind": "all",
+        "locator": "",
+        "query": "Prophet Muhammad death year 11 AH"
+      },
+      {
+        "kind": "all",
+        "locator": "",
+        "query": "وفاة النبي محمد"
+      }
+    ]
+  },
+  "reviewText": "{\n  \"status\": \"insufficient\",\n  \"language\": \"roman\",\n  \"statements\": [],\n  \"uncertainty\": \"insufficient_evidence\",\n  \"repair_queries\": [\n    {\n      \"kind\": \"hadith\",\n      \"query\": \"nabi Muhammad ﷺ ka intikal kis din hua\"\n    },\n    {\n      \"kind\": \"history\",\n      \"query\": \"Prophet Muhammad death date (Hijri year)\"\n    }\n  ]\n}",
+  "priorAnswer": "Hamari library mein is tafseel ka kaafi tasdeeq-shuda hawala nahi mila.",
+  "priorSelectedIds": [
+    "hadith:tirmidhi:2446",
+    "tafsir:en:2:243:1",
+    "hadith:bukhari:1241",
+    "tafsir:en:62:5:2"
+  ]
+}
