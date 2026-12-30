@@ -16,20 +16,40 @@ function historicalEvent(question,understood=''){
  // event. Keep those on the ordinary search path; keep explicit negation.
  const s=String(understood||question).trim();
  if(!/^(?:when (?:did|was|were|had|has)|(?:what|which) (?:date|day|year)|at what age)/i.test(s)||/\b(?:should|must|may|can|not|never|unless)\b/i.test(s))return [];
- const event=s.replace(/^(?:when (?:did|was|were|had|has)|(?:what|which) (?:date|day|year)(?: did| was| were)?|at what age(?: did| was| were)?)\s+/i,'').replace(/[?!.]+$/,'').trim();
+ let event=s.replace(/^(?:when (?:did|was|were|had|has)|(?:what|which) (?:date|day|year)(?: did| was| were)?|at what age(?: did| was| were)?)\s+/i,'').replace(/[?!.]+$/,'').trim();
  if(event.split(/\s+/).length<2||event.length>160)return [];
+ // Normalize nominalized event questions and parenthetical transliteration
+ // glosses. Dates inferred by the planner must never become evidence filters.
+ // Only strip a short alias attached to a recognized event noun; preserve
+ // parenthetical qualifiers everywhere else.
+ const nounForms={
+  death:['die','died','passed away'], demise:['die','died','passed away'],
+  birth:['be born','was born'], migration:['migrate','migrated','emigrated'],
+  marriage:['marry','married'], conversion:['convert','converted','embraced Islam'],
+  ascension:['ascend','ascended'], arrival:['arrive','arrived'], departure:['depart','departed','left']
+ };
+ const nominal=event.match(/^(.+?)[’']s\s+(death|demise|birth|migration|marriage|conversion|ascension|arrival|departure)(?:\s*\([^()]{1,40}\))?\s*(?:occur|happen|take place|come about)?$/i)
+   ||event.match(/^(?:the\s+)?(death|demise|birth|migration|marriage|conversion|ascension|arrival|departure)\s+of\s+(.+?)(?:\s+(?:occur|happen|take place|come about))?$/i);
+ const nominalBases=[];
+ if(nominal){
+  const reversed=Object.hasOwn(nounForms,nominal[1].toLowerCase()),subject=(reversed?nominal[2]:nominal[1]).trim(),noun=(reversed?nominal[1]:nominal[2]).toLowerCase();
+  if(subject&&!/\b(?:not|never|unless)\b/i.test(subject)){
+   for(const form of nounForms[noun])nominalBases.push(subject+' '+form);
+   event=nominalBases[0];
+  }
+ }
  // In Islamic source translations, the title "the Prophet" and "Messenger
  // of Allah" commonly stand for Prophet Muhammad. Retain the full named
  // query and add title variants, not variants that erase other persons.
  const generic=event.replace(/\b(?:the )?prophet muhammad\b|\bmuhammad the prophet\b/gi,'the Prophet');
- const bases=[event,generic,generic.replace(/\bthe prophet\b/gi,'the Messenger of Allah')];
+ const bases=[event,generic,generic.replace(/\bthe prophet\b/gi,'the Messenger of Allah'),...nominalBases.flatMap(b=>[b,b.replace(/\b(?:the )?prophet muhammad\b|\bmuhammad the prophet\b/gi,'the Prophet')])];
  const expanded=[];
  for(const b of bases){
   expanded.push(b);
   // Inflection variants preserve the event. The source may say die, died,
   // passed away or death; no day or year is chosen by the code.
-  if(/\b(?:die|died|passed away|death)\b/i.test(b)){
-   expanded.push(b.replace(/\b(?:die|died|passed away|death)\b/gi,'die'),b.replace(/\b(?:die|died|passed away|death)\b/gi,'died'));
+  if(/\b(?:die|died|pass away|passed away|death)\b/i.test(b)){
+   expanded.push(b.replace(/\b(?:die|died|pass away|passed away|death)\b/gi,'die'),b.replace(/\b(?:die|died|pass away|passed away|death)\b/gi,'died'));
   }
  }
  return [...new Set(expanded)].slice(0,8);
@@ -44,6 +64,9 @@ function temporalEvidence({index,question,understood='',language='roman',now=Dat
  for(const base of bases){
   if(now()>=end)break;
   for(const r of phraseMatches(index,base,constraint,16))put(r.d,base,0,true);
+ }
+ for(const base of bases){
+  if(now()>=end)break;
   // All days, not a hypothesized day, are independent retrieval cues.
   for(const q of [base+' on which day',base+' Monday Tuesday Wednesday Thursday Friday Saturday Sunday',base+' at the age year']){
    if(now()>=end)break;
