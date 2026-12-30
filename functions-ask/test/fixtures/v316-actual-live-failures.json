@@ -1,0 +1,174 @@
+{
+  "runId": "52701760276",
+  "revision": "6f319804fc811d2fc16b2a05be18239154a0e335",
+  "corpusDigest": "d4cfeefa5f13332f4711555586e512305d56eeddcdab8d8acaad42ee17a7fb91",
+  "question": "nabi ka intikal kab hua tha ?",
+  "language": "roman",
+  "plan": {
+    "intent": "search",
+    "understood": "When did the Prophet Muhammad’s death (intikal) occur?",
+    "facets": [
+      {
+        "kind": "all",
+        "queries": [
+          "Prophet Muhammad died in 11 AH (632 CE)",
+          "Nabi ka intikal 632 CE",
+          "وفاة النبي محمد"
+        ],
+        "groups": [],
+        "boost": []
+      }
+    ],
+    "sourceHints": [
+      {
+        "kind": "all",
+        "locator": "",
+        "query": "intikal of Prophet Muhammad 11 AH"
+      },
+      {
+        "kind": "all",
+        "locator": "",
+        "query": "Nabi ka intikal 632"
+      },
+      {
+        "kind": "all",
+        "locator": "",
+        "query": "وفاة النبي محمد سنة 11 هجرية"
+      }
+    ]
+  },
+  "reviewText": "{\n  \"status\": \"insufficient\",\n  \"language\": \"roman\",\n  \"statements\": [],\n  \"uncertainty\": \"insufficient_evidence\",\n  \"repair_queries\": [\n    {\n      \"kind\": \"hadith\",\n      \"query\": \"Prophet Muhammad ki wafat ka din aur hijri tareekh\"\n    },\n    {\n      \"kind\": \"quran\",\n      \"query\": \"Qur'an me Nabi ﷺ ki wafat ka zikr\"\n    }\n  ]\n}",
+  "priorAnswer": "Hamari library mein is tafseel ka kaafi tasdeeq-shuda hawala nahi mila.",
+  "priorSelectedIds": [
+    "hadith:tirmidhi:2446",
+    "tafsir:en:2:243:1",
+    "tafsir:en:62:1:4",
+    "story:idris:idris_sachche_nabi",
+    "hadith:darimi:3347",
+    "tafsir:en:33:39:2",
+    "tafsir:en:5:41:2",
+    "quran:62:2",
+    "story:muhammad:muhammad_deen_ki_takmeel",
+    "dua:107:219",
+    "hadith:abudawud:2904",
+    "tafsir:en:2:94:2",
+    "tafsir:ar:4:59:6",
+    "story:ishaq:ishaq_nabuwat_aur_barkat",
+    "tafsir:en:11:17:2",
+    "tafsir:en:9:84:1",
+    "tafsir:en:6:133:3",
+    "quran:62:3"
+  ],
+  "actualRubricFailures": [
+    {
+      "id": "U03",
+      "question": "Quran ke mutabiq agar qarzdaar mushkil mein ho to uske saath kya karna chahiye?",
+      "language": "roman",
+      "answer": "Qur’an ke mutabiq, agar qarzdaar mushkil mein ho to usko aisi muddat di jaye jab tak uske liye adaigi asaan ho, aur agar mumkin ho to qarz ko sadaqah ke roop mein maaf kar dena behtar hai.",
+      "status": "answered",
+      "notices": [],
+      "references": [
+        {
+          "id": "quran:2:280",
+          "kind": "quran",
+          "label": "Quran 2:280",
+          "quote": "280. And if the debtor is in a hard time (has no money), then grant him time till it is easy for him to repay, but if you remit it by way of charity, that is better for you if you did but know.[77]",
+          "verified": true
+        },
+        {
+          "id": "quran:2:282",
+          "kind": "quran",
+          "label": "Quran 2:282",
+          "quote": "282. O you who believe! When you contract a debt for a fixed period, write it down. Let a scribe write it down in justice between you. Let not the scribe refuse to write as Allâh has taught him, so let him write. Let him (the debtor) who incurs the liability dictate, and he must fear Allâh, his Lord, and diminish not anything of what he owes. But if the debtor is of poor understanding, or weak, or is unable to dictate for himself, then let his guardian dictate in justice. And get two witnesses out of your own men.",
+          "verified": true
+        }
+      ],
+      "latencyMs": 2094,
+      "phases": [
+        {
+          "name": "islam_search_plan",
+          "attempt": 1,
+          "status": 200,
+          "success": true,
+          "latencyMs": 995,
+          "tokens": 1723
+        },
+        {
+          "name": "islam_grounding_review",
+          "attempt": 1,
+          "status": 200,
+          "success": true,
+          "latencyMs": 1008,
+          "tokens": 4835
+        }
+      ],
+      "checks": {
+        "answered": true,
+        "reviewed": true,
+        "correctScript": true,
+        "expectedSource": true,
+        "allReferencesExact": true,
+        "answerSignal": false,
+        "noKnownWrongAnswer": true,
+        "noNotices": true,
+        "withinBudget": true
+      },
+      "result": "FAIL"
+    },
+    {
+      "id": "N05",
+      "question": "Hadees ki roshni mein asal taqatwar insaan kise kehte hain, kushti jeetne wale ko ya kisi aur ko?",
+      "language": "roman",
+      "answer": "Hadees ke mutabiq asal taqatwar insaan woh hai jo gussa aane par apne aap ko qaboo mein rakhta hai, na ke kushti jeetne wala.",
+      "status": "answered",
+      "notices": [],
+      "references": [
+        {
+          "id": "hadith:malik:1769",
+          "kind": "hadith",
+          "label": "Muwatta Malik · App edition 1769",
+          "quote": "وَحَدَّثَنِي عَنْ مَالِكٍ، عَنِ ابْنِ شِهَابٍ، عَنْ سَعِيدِ بْنِ الْمُسَيَّبِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏\n\"‏ لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ ‏\"‏ ‏.‏",
+          "verified": true
+        },
+        {
+          "id": "hadith:muslim:6644",
+          "kind": "hadith",
+          "label": "Sahih Muslim · App edition 6644",
+          "quote": "Abu Huraira reported:I heard Allah's Messenger (ﷺ) as saying: One is not strong because of one's wrestling skillfully. They said: Allah's Messenger, then who is strong? He said: He who controls his anger when he is in a fit of rage",
+          "verified": true
+        }
+      ],
+      "latencyMs": 2183,
+      "phases": [
+        {
+          "name": "islam_search_plan",
+          "attempt": 1,
+          "status": 200,
+          "success": true,
+          "latencyMs": 1033,
+          "tokens": 1765
+        },
+        {
+          "name": "islam_grounding_review",
+          "attempt": 1,
+          "status": 200,
+          "success": true,
+          "latencyMs": 803,
+          "tokens": 3842
+        }
+      ],
+      "checks": {
+        "answered": true,
+        "reviewed": true,
+        "correctScript": true,
+        "expectedSource": false,
+        "allReferencesExact": true,
+        "answerSignal": true,
+        "noKnownWrongAnswer": true,
+        "noNotices": true,
+        "withinBudget": true
+      },
+      "result": "FAIL"
+    }
+  ]
+}
