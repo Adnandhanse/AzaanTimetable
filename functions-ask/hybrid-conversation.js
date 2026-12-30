@@ -14,6 +14,8 @@ const {ambiguousWordingSupport}=require('./hybrid-wording');
 const {qualifySources}=require('./hybrid-source-qualification');
 const {sourcePrecision}=require('./hybrid-source-precision');
 const {adaptiveRetrieve}=require('./hybrid-adaptive-retrieval');
+const {temporalEvidence}=require('./hybrid-temporal-retrieval');
+const {roleListEvidence}=require('./hybrid-role-list-retrieval');
 const {unsupportedCalendarClaim}=require('./hybrid-calendar-guard');
 const {recoverSpokenWording}=require('./hybrid-speech-completeness');
 const {alignedLanguageSources,languageRepairCandidate,applyLanguageRepair,languageRepairSchema,languageRepairInstructions,languageNames}=require('./hybrid-language-repair');
@@ -59,7 +61,15 @@ async function answerHybridConversation({question,history=[],language,docs,index
  }
  if(!found.evidence.length)trace?.record('hybrid_empty_initial_retrieval',{reason:'allow-repair-query'});
  const terms=[...new Set(plan.facets.flatMap(f=>f.queries.flatMap(q=>romanQuestion(q).toLowerCase().split(/\s+/))))].filter(w=>w.length>2);
- const evidence=packEvidence(found.evidence,terms,2700);
+ // Before the first review, prioritize independent, locally verified event +
+ // timing passages; preserve ordinary retrieval and exact references.
+ const temporal=found.exact.requested?[]:temporalEvidence({index,question,understood:plan.understood,language,now,maxMs:750});
+ const roleList=found.exact.requested?[]:roleListEvidence({index,question,understood:plan.understood,now});
+ const direct=[...new Map([...temporal,...roleList].map(e=>[e.id,e])).values()];
+ const directSourceIds=new Set(direct.map(e=>e.id));
+ const evidence=packEvidence([...direct,...found.evidence.filter(e=>!directSourceIds.has(e.id))],terms,2700);
+ if(temporal.length)trace?.record('hybrid_temporal_evidence',{ids:temporal.map(e=>e.id)});
+ if(roleList.length)trace?.record('hybrid_role_list_evidence',{ids:roleList.map(e=>e.id)});
  const exact={...found.exact,requiresEvidence:true};
  trace?.record('evidence_selected',{evidence,route:'hybrid',candidateIds:found.evidence.map(x=>x.id),elapsedMs:now()-start});
  const base={question,replyLanguage:language,recentUserQuestions:compactGroqHistory(history).filter(m=>m.role==='user'),exactReferenceRequested:exact.requested};
@@ -168,7 +178,7 @@ async function answerHybridConversation({question,history=[],language,docs,index
   // claims but retrieve/rerank focused literal windows for missing facets.
   if(!exact.requested&&first?.status!=='out_of_scope'){
    const cited=new Set((result?.references||[]).map(r=>r.id));
-   const directIds=new Set(found.diagnostics?.ordinalEvidenceIds||[]);
+   const directIds=new Set([...(found.diagnostics?.ordinalEvidenceIds||[]),...directSourceIds]);
    // Preserve high-confidence first-pass evidence when a generation guard
    // rejected the model's interpretation, not the retrieved sources.
    const retained=evidence.filter(e=>cited.has(e.id)||directIds.has(e.id));

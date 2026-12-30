@@ -72,6 +72,19 @@ function parseChecked(text,schema){
   // then require full validation. Never fill in missing or truncated JSON.
   try{v=JSON.parse(text.replace(/\\\\(?=")/g,'\\'));}catch{throw Object.assign(Error('groq-invalid-json'),{failureKind:'parse'});}
  }
+ // Search categories are untrusted retrieval suggestions, not claims.
+ // Recover an otherwise valid plan/review when its only schema mismatch is
+ // an unknown source kind, by searching all local collections. Never relax
+ // status, language, statements, support/IDs, dates or any answer field.
+ if(!conforms(v,schema)&&v&&typeof v==='object'&&!Array.isArray(v)){
+  const normalized=structuredClone(v);
+  for(const field of ['facets','sourceHints','repair_queries']){
+   const allowed=schema?.properties?.[field]?.items?.properties?.kind?.enum;
+   if(!allowed?.includes('all')||!Array.isArray(normalized[field]))continue;
+   for(const row of normalized[field])if(row&&typeof row.kind==='string'&&!allowed.includes(row.kind))row.kind='all';
+  }
+  if(conforms(normalized,schema))v=normalized;
+ }
  if(!conforms(v,schema))throw Object.assign(Error('groq-schema-mismatch'),{failureKind:'parse'});
  return v;
 }
