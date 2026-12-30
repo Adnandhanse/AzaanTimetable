@@ -65,3 +65,11 @@ test('wait budget bounds long quota pauses; reset duration supports days',async(
  await a.rejects(()=>p.retry({failureKind:'quota'}),e=>e.qaStop===true);
  a.deepEqual(waits,[]);a.equal(durationMs('1d2h'),93600000);
 });
+
+test('test-run policy can wait through the observed nine-minute retry, but never a next-day quota',async()=>{
+ const {p,waits}=rig({allowDailyWait:true,maxWaitMs:720000,maxTotalWaitMs:2700000});
+ p.observe(headers({'retry-after':'541','x-ratelimit-remaining-requests':'20'}),429);
+ a.equal(await p.retry({failureKind:'quota'}),true);a.equal(waits.at(-1),542000);
+ p.observe(headers({'retry-after':'69120','x-ratelimit-remaining-requests':'0','x-ratelimit-reset-requests':'69120s'}),429);
+ await a.rejects(()=>p.retry({failureKind:'quota'}),e=>e.qaStop===true);
+});
