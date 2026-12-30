@@ -60,7 +60,7 @@ function mergeCheckpoints(reports,meta,cases,check){
  }
  return {retained,priorRunIds:[...priorRunIds]};
 }
-const transientError=e=>['quota','network','timeout'].includes(e?.kind)||
+const transientError=e=>['quota','qa-budget','network','timeout'].includes(e?.kind)||
  (e?.kind==='provider'&&(e.status===408||e.status===429||e.status>=500));
 function qaOutcome(rows,expectedCount){
  const completed=rows.filter(r=>r.result==='AUTO_CHECK_PASS').length;
