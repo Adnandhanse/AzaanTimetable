@@ -80,6 +80,7 @@ jobs:
           node --max-old-space-size=4096 functions-ask/check-v313-adaptive-retrieval.js
           node --max-old-space-size=4096 functions-ask/check-v314-term-regression.js
           node --max-old-space-size=4096 functions-ask/check-v315-temporal-replay.js
+          node --max-old-space-size=4096 functions-ask/check-v316-actual-live-regression.js
           npm --prefix functions-ask test
       - name: Validate selected provider access
         env:
