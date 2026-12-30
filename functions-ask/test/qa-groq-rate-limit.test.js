@@ -73,3 +73,12 @@ test('test-run policy can wait through the observed nine-minute retry, but never
  p.observe(headers({'retry-after':'69120','x-ratelimit-remaining-requests':'0','x-ratelimit-reset-requests':'69120s'}),429);
  await a.rejects(()=>p.retry({failureKind:'quota'}),e=>e.qaStop===true);
 });
+
+test('local safety limit is not reported as a real provider HTTP 429',async()=>{
+ const {p}=rig({maxRequests:1});
+ (await p.before(100))(100);
+ await a.rejects(()=>p.before(100),e=>e.qaStop&&e.failureKind==='qa-budget'&&e.status===undefined);
+ const r=rig({maxTokens:25000}).p;
+ (await r.before(2000))(2000);
+ a.equal(await r.prepareQuestion(),false,'do not begin a question likely to exhaust local allowance');
+});
