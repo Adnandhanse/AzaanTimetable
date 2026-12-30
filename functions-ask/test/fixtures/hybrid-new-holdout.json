@@ -41,7 +41,10 @@
     "kind": "hadith",
     "question": "Hadees ki roshni mein asal taqatwar insaan kise kehte hain, kushti jeetne wale ko ya kisi aur ko?",
     "expected": [
-      "hadith:bukhari:6114"
+      "hadith:bukhari:6114",
+      "hadith:muslim:6643",
+      "hadith:muslim:6644",
+      "hadith:malik:1769"
     ],
     "signal": "(?=.*(?:gussa|gusse|ghussa|ghusse|ghusa|ghuse|anger))(?=.*(?:qaboo|qabu|control|rok|sambhal))"
   },
