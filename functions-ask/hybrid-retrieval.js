@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),{gunzipSync}=require('node
 const {createHash}=require('node:crypto');
 const {normalize,excerpt}=require('./core');
 const {romanQuestion}=require('./question-language');
-const {lexicalVariants,canonicalPhrase,translationVariants,ordinalIdentityPhrases}=require('./hybrid-lexicon');
+const {lexicalVariants,canonicalPhrase,translationVariants,ordinalIdentityPhrases,comparisonConcepts,comparisonDirectText}=require('./hybrid-lexicon');
 const {exactLookup,queryGroups}=require('./assistant-retrieval');
 const {wordingIntent,plannedWording,conditionTerms,sourceWordingScore}=require('./hybrid-wording');
 const {directUtterances,sourceAllowed,requestedCondition}=require('./hybrid-speech-completeness');
@@ -154,7 +154,7 @@ function resolveExact(question,index){
  }
  const id='quran:'+surah+':'+verse;return {requested:true,doc:index.byId.get(id),id};
 }
-function evidenceFor(doc,queryTerms,stop,language,preferNative=false){
+function evidenceFor(doc,queryTerms,stop,language,preferNative=false,comparison=[]){
  const keys=['en','ur','roman','ar'].filter(k=>typeof doc[k]==='string'&&doc[k].trim());
  let best=keys[0],bestScore=-Infinity;
  const terms=new Set(queryTerms);
@@ -166,6 +166,10 @@ function evidenceFor(doc,queryTerms,stop,language,preferNative=false){
   if(key==='roman'&&language==='roman')score+=.7;
   if(score>bestScore){best=key;bestScore=score;}
  }
+ // If the English translation explicitly contains both compared concepts,
+ // preserve that unambiguous span for Hindi/Roman answer generation; do not
+ // let an additional Urdu lexical match change the source language needlessly.
+ if(language!=='ur'&&doc.en&&comparisonDirectText(doc.en,comparison))best='en';
  if(preferNative&&language==='ur'&&typeof doc.ur==='string'&&doc.ur.trim()&&doc.ur.length<=1800)best='ur';
  const body=doc[best]||'';
  const max=doc.kind==='tafsir'?1200:doc.kind==='quran'?1600:1200;
@@ -331,12 +335,13 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
  const merged=new Map(),bodySeen=new Set(),counts=new Map();
  const preferNative=language==='ur'&&wordingIntent(question,understood);
  const ordinalEvidenceIds=[];
+ const comparison=comparisonConcepts(question);
  const add=(d,terms)=>{
   if(!d||merged.size>=limit||merged.has(index.position.get(d.id))||(constraint!=='all'&&d.kind!==constraint))return;
   const docId=index.byId.get(d.id);if(!docId)return;
   const body=d.en||d.ur||d.roman||d.ar||'';
   if(!body.trim()||bodySeen.has(body))return;
-  merged.set(index.position.get(d.id),evidenceFor(d,preferNative?[...terms,...queryTokens(question,index.stop)]:terms,index.stop,language,preferNative));bodySeen.add(body);counts.set(d.kind,(counts.get(d.kind)||0)+1);
+  merged.set(index.position.get(d.id),evidenceFor(d,preferNative?[...terms,...queryTokens(question,index.stop)]:terms,index.stop,language,preferNative,comparison));bodySeen.add(body);counts.set(d.kind,(counts.get(d.kind)||0)+1);
  };
  // Hints are an untrusted search route. Read only existing app passages; the
  // model cannot inject an answer or make an absent source a reference.
@@ -446,7 +451,7 @@ function searchHybrid({index,question,history=[],plan=[],understood='',sourceHin
    if(!row.lex&&row.sem<.32)continue;
    const c=counts.get(d.kind)||0;
    if(constraint==='all'&&c>=Math.ceil(limit*.8)&&ordered.length>1)continue;
-   merged.set(row.id,evidenceFor(d,preferNative?[...facet.terms,...queryTokens(question,index.stop)]:facet.terms,index.stop,language,preferNative));bodySeen.add(body);counts.set(d.kind,c+1);
+   merged.set(row.id,evidenceFor(d,preferNative?[...facet.terms,...queryTokens(question,index.stop)]:facet.terms,index.stop,language,preferNative,comparison));bodySeen.add(body);counts.set(d.kind,c+1);
   }
  }
  return {index,exact,evidence:[...merged.values()],diagnostics:{mode:'hybrid',facets:ordered.length,keywordAndSemantic:true,ordinalEvidenceIds}};

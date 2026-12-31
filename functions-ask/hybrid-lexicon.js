@@ -4,6 +4,12 @@
 const {normalize}=require('./core');
 const {romanQuestion}=require('./question-language');
 const groups=[
+ ['kharch kharchna spend spending spends expenditure expenses खर्च خرچ','spend spending expenditure','خرچ'],
+ ['fizoolkharchi fizoolkharch fuzoolkharchi israaf israf extravagance extravagant wasteful wastefully waste spendthrift फिजूलखर्ची اسراف','extravagant wasteful spendthrift','اسراف'],
+ ['kanjoosi kanjusi kanjoos bukhl bakheeli stinginess stingy miserly niggardly miser miserliness कंजूसी بخیلی کنجوسی','niggardly stingy miserly','بخیلی'],
+ ['between darmiyan darmian बीच درمیان','between','درمیان'],
+ ['moderate moderation medium balanced balance temperate معتدل اعتدال','medium moderate balance','معتدل'],
+
  ['aakhri akhri akhree last final aakhirii آخری آخِری अंतिम आखिरी','last final','آخری'],
  ['insan insaan human mankind person man men انسان آدمی मनुष्य','man human','انسان'],
  ['koshish koshis koshishon mehnat strive strives striving effort efforts endeavour endeavor کوشش محنت کوششوں','strive effort','کوشش'],
@@ -71,6 +77,10 @@ function canonicalPhrase(text){
 // canned answers. Keep both original and alternative meaning. These apply
 // to every search, regardless of subject, and preserve the user's qualifiers.
 const translationRules=[
+ [/\b(?:extravagance|wastefulness)\b/gi,'extravagant'],
+ [/\b(?:stinginess|miserliness|miserly|stingy)\b/gi,'niggardly'],
+ [/\b(?:spending|expenditure)\b/gi,'spend'],
+
  [/\bmindful of\b|\bbeing mindful of\b/gi,'fear'],
  [/\bto the best of (?:one['’]?s|your|their|his|her|our) ability\b|\bas far as (?:one|you|they) (?:are able|can)\b/gi,'as much as you can'],
  [/\b(?:as much as (?:one|they) (?:can|are able)|to the extent (?:one|you) (?:can|are able))\b/gi,'as much as you can'],
@@ -142,19 +152,73 @@ function repairNamedTermAlias(question,raw,wire){
   const aliases=[info.term,...info.meaning.en.split(' '),info.meaning.ur].map(normalize).filter(Boolean);
   const supported=spans.some(s=>aliases.some(a=>(' '+normalize(s)+' ').includes(' '+a+' ')));
   if(!supported)return st;
-  // Unquoted labels only. If the statement contains a quoted occurrence,
-  // leave it untouched for source-locked review rather than altering speech.
-  const next=st.text.replace(/(?<![\p{L}"'“‘])([a-z]{4,24})\s*\(([a-z]{4,24})\)(?![\p{L}"'”’])/giu,(all,wrong,right,offset)=>{
+  // Repair unquoted labels first. Actual quoted speech is never rewritten.
+  let next=st.text.replace(/(?<![\p{L}"'“‘])([a-z]{4,24})\s*\(([a-z]{4,24})\)(?![\p{L}"'”’])/giu,(all,wrong,right,offset)=>{
    const before=st.text.slice(0,offset);
    if((before.match(/["“”]/g)||[]).length%2||/\b(?:not|no|nahi|nahin)\s*$/i.test(before))return all;
    return nearTerm(wrong.toLowerCase(),info)&&equivalentTerm(right.toLowerCase(),info)?right:all;
+  });
+  // An isolated quoted *label* followed by a separate equivalent gloss
+  // is not quoted speech. Keep the gloss rather than claiming to quote the
+  // misspelled label. Only do this in a naming construction and when the
+  // cited span explicitly contains the gloss.
+  next=next.replace(/(['‘’“"])([a-z]{4,24})(['‘’”"])\s*\(([a-z]{4,24})\)/giu,(all,open,wrong,close,right,offset)=>{
+   const prefix=next.slice(0,offset),suffix=next.slice(offset+all.length);
+   const paired=(open==="'"&&close==="'")||(open==='‘'&&close==='’')||(open==='“'&&close==='”')||(open==='"'&&close==='"');
+   if(!paired||/\b(?:said|says|recited|uttered|speech|farmaya|kaha ke|kaha ki)\b/i.test(prefix)||/\b(?:not|no|nahi|nahin)\s*$/i.test(prefix))return all;
+   const naming=/^\s*(?:kaha|kehte|bola|bolte|called|termed|named)\b/i.test(suffix)||/\b(?:called|termed|named)\s*$/i.test(prefix);
+   const gloss=normalize(right);
+   if(!naming||!nearTerm(wrong.toLowerCase(),info)||!equivalentTerm(right.toLowerCase(),info)||!spans.some(s=>(' '+normalize(s)+' ').includes(' '+gloss+' ')))return all;
+   return right.toLowerCase()===info.term?right:info.term+' ('+right+')';
   });
   if(next===st.text)return st;
   changed=true;return {...st,text:next};
  });
  return changed?{...raw,statements}:raw;
 }
-module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict,repairNamedTermAlias};
+// Comparisons: retain both independently mapped concepts instead of letting
+// an LLM's separate topic searches replace a requested relationship.
+// Only activate when two unambiguous lexical concepts surround an explicit
+// conjunction AND comparison marker; never infer a relationship from names.
+function comparisonConcepts(question){
+ const q=romanQuestion(question).toLowerCase();
+ if(!/\b(?:between|beech|darmiya[nm]|difference|farq|versus|vs|contrast|balance|compare)\b|درمیان|بیچ|فرق|موازنہ|अंतर|तुलना/iu.test(q))return [];
+ const tokens=q.match(/[\p{L}\p{M}]+/gu)||[];
+ const mapped=w=>dict.get(normalize(w));
+ const generic=new Set(['between','medium moderate balance']);
+ for(let i=1;i<tokens.length-1;i++){
+  if(!/^(?:and|or|aur|ya|vs|versus|और|या|اور|یا)$/iu.test(tokens[i]))continue;
+  const left=tokens.slice(Math.max(0,i-3),i).reverse().map(mapped).find(v=>v&&!generic.has(v.en));
+  const right=tokens.slice(i+1,i+4).map(mapped).find(v=>v&&!generic.has(v.en));
+  if(!left||!right||left.en===right.en)continue;
+  const aliases=v=>[...new Set([...v.en.split(' '),...v.ur.split(' '),...[...dict.entries()].filter(([,d])=>d.en===v.en).map(([k])=>k)].map(normalize))].filter(x=>x.length>=3);
+  const a=aliases(left),b=aliases(right);
+  if(a.some(x=>b.includes(x)))continue;
+  return [a,b];
+ }
+ return [];
+}
+function comparisonDirectText(text,groups){
+ if(groups.length!==2)return false;
+ const body=' '+normalize(text)+' ';
+ return groups.every(g=>g.some(w=>body.includes(' '+w+' ')))&&/\b(?:neither|nor|between|contrast|difference|unlike|whereas|compared|more than|less than|rather than)\b|درمیان|بلکہ|نہ تو/iu.test(text);
+}
+function comparisonConflict(question,raw,wire){
+ const groups=comparisonConcepts(question);
+ if(groups.length!==2||!Array.isArray(raw?.statements)||!raw.statements.length)return null;
+ // A passage is direct only if it actually contains both concepts AND
+ // comparison/contrast wording; mere distant co-occurrence isn't enough.
+ const direct=[];
+ for(const record of wire||[])for(const span of record.spans||[]){
+  if(!comparisonDirectText(span.text,groups))continue;
+  direct.push({source_id:record.id,span:span.span});
+ }
+ if(!direct.length)return null;
+ const supports=raw.statements.flatMap(s=>s.support||[]);
+ if(supports.some(s=>direct.some(d=>s.source_id===d.source_id&&s.span===d.span)))return null;
+ return {reason:'comparison-direct-evidence-omitted',alternativeIds:[...new Set(direct.map(d=>d.source_id))].slice(0,4)};
+}
+module.exports={lexicalVariants,canonicalPhrase,translationVariants,namedTermConflict,repairNamedTermAlias,comparisonConcepts,comparisonDirectText,comparisonConflict};
 
 // Ordinal identity questions need role-specific literal evidence, including
 // commentary where relevant, separate from hypothetical person names.

@@ -2,6 +2,9 @@
 // Exact known words only. Unknown words and negation remain intact; no fuzzy
 // transliteration may erase a qualifier and turn a new ruling into a basic fact.
 const words={
+// Everyday financial/ethical language, mapped as words (not answers).
+'खर्च':'kharch','ख़र्च':'kharch','खर्चा':'kharch','फिजूलखर्ची':'fizoolkharchi','फ़िज़ूलखर्ची':'fizoolkharchi','फिज़ूलखर्ची':'fizoolkharchi','अपव्यय':'fizoolkharchi','कंजूसी':'kanjoosi','कृपणता':'kanjoosi','मितव्ययिता':'moderation','संयम':'moderation','संतुलन':'moderation','बीच':'between','दरमियान':'between','मध्यम':'medium','इसराफ':'fizoolkharchi','اسراف':'fizoolkharchi','فضول خرچی':'fizoolkharchi','فضولخرچی':'fizoolkharchi','بخیلی':'kanjoosi','کنجوسی':'kanjoosi','خرچ':'kharch','درمیان':'between','اعتدال':'moderation',
+
 'इंसान':'insan','इन्सान':'insan','मनुष्य':'insan','मानव':'insan','कोशिश':'koshish','कोशिशों':'koshish','प्रयास':'koshish','मेहनत':'mehnat','फल':'phal','प्रतिफल':'phal','पुरस्कार':'reward','परिणाम':'result','मिलने':'milne','मिलता':'milta','अपनी':'apni','उसकी':'uski',
 
 'ज़ुहर':'zuhr','ज़ोहर':'zuhr','जोहर':'zuhr','जुहर':'zuhr','ज़ुह्र':'zuhr','जुह्र':'zuhr','दोपहर':'dopahar','अस्र':'asr','असर':'asr','मग़रिब':'maghrib','मगरिब':'maghrib','इशा':'isha','ईशा':'isha','रकअतें':'rakat','रकातों':'rakat','रकअतों':'rakat','रक़अत':'rakat','रक़अतें':'rakat','सुन्नतें':'sunnat','सुन्नतों':'sunnat','बीवियाँ':'biwi','बीवियां':'biwi','बीवियों':'biwi','पत्नियाँ':'biwi','पत्नियां':'biwi','पत्नियों':'biwi','करीम':'kareem','पाक':'paak','मुहम्मद':'muhammad','मोहम्मद':'muhammad','आप':'aap','कुल':'total','पहली':'pehli','पहला':'pehla','निकाह':'nikah','शादी':'shadi','किससे':'kisse','हुई':'hui','किया':'kiya','थीं':'thin',
@@ -23,8 +26,9 @@ const words={
 'فجر':'fajr','نماز':'namaz','میں':'mein','کتنی':'kitni','کتنے':'kitne','رکعت':'rakat','رکعات':'rakat','رکعتیں':'rakat','فرض':'farz','سنت':'sunnat','نہیں':'nahi','بعد':'baad','پہلے':'pehle','قضا':'qaza',
 'قرآن':'quran','قران':'quran','آیات':'ayatein','ابراہیم':'ibrahim','بیوی':'biwi','حضرت':'hazrat','علیہ':'alaihis','السلام':'salam','عیسی':'isa','یحیی':'yahya','والد':'father','والدہ':'mother'
 };
+const normalizedWords=Object.fromEntries(Object.entries(words).map(([k,v])=>[k.normalize('NFKC'),v]));
 function romanQuestion(text){
- return String(text).normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\p{L}\p{M}\p{N}]+/gu,w=>words[w]||w)
+ return String(text).normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\p{L}\p{M}\p{N}]+/gu,w=>normalizedWords[w]||w)
   .replace(/\b(?:aap|ap)\s+(?:saws?|sawas|pbuh)\b|\b(?:nabi|nabee)\s+(?:e\s+)?(?:kareem|karim|paak|pak|akram)\b|\b(?:rasoo?lullah|rasoolallah|rasulallah|rasoo?l\s+ullah|rasoo?l\s+allah|messenger of allah)\b|\b(?:huzoor|huzur)\s+(?:paak|pak|akram)\b/gi,'muhammad nabi')
   .replace(/\b(?:hamare|humare|hamara|humara|hamari|our)\s+(?:nabi|nabee|prophet)\b|\b(?:nabi|nabee)\s+(?:saws?|sawas|pbuh)\b/gi,'muhammad nabi')
   .replace(/\b(?:sbse|sab se)\b/gi,'sabse')

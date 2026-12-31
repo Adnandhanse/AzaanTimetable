@@ -9,7 +9,7 @@ const {message}=require('./assistant-contract');
 const {validateAnswer}=require('./conversational');
 const {spanReviewSchema,prepareSpans,checkSpanReview}=require('./hybrid-spans');
 const {romanQuestion}=require('./question-language');
-const {namedTermConflict,repairNamedTermAlias}=require('./hybrid-lexicon');
+const {namedTermConflict,repairNamedTermAlias,comparisonConflict}=require('./hybrid-lexicon');
 const {ambiguousWordingSupport}=require('./hybrid-wording');
 const {qualifySources}=require('./hybrid-source-qualification');
 const {sourcePrecision}=require('./hybrid-source-precision');
@@ -80,7 +80,7 @@ async function answerHybridConversation({question,history=[],language,docs,index
   const wire=prepareSpans(passages,index);
   trace?.record('hybrid_review_wire',{attempt:repair?2:1,evidence:wire});
   const raw=await call({key,model,name:'islam_grounding_review',schema:repairSchema,instructions:reviewInstructions,
-   input:{...base,evidence:wire,alignedSourceLanguages:alignedLanguageSources(wire,index,language),...(repair?{reviewNote:'Re-evaluate carefully: use exact span IDs, only the requested language (no Arabic-script parentheses in roman/en), the direct requested detail and conditions, spell any named term exactly as in the original question or translate its correct meaning, and keep source qualifications.'+(groundingIssue?.reason==='unsupported-calendar-detail'?' The previous answer introduced a numeric calendar detail not supported by the selected spans. Give only the documented timing or other directly supported details; do not guess a date.':groundingIssue?.reason==='named-term-spelling-conflict'?' The previous answer confused two similar terms. Use the exact requested term or its source-supported translation, without adding other labels.':groundingIssue?' Previous citations describe an ambiguous repeated action. Check the direct speech in the requested situation, including other provided evidence; do not assume the answer.':'')+(qualifiedIdentity?' If direct commentary is present, report the attributed explanation with its actual limitations; distinguish similar roles and never assert a weak narration as established.':'')}:{})},reasoningEffort:'medium',safeSchema:true,plainJson:true,maxTokens:1800,timeoutMs:Math.min(8500,remaining),totalTimeoutMs:Math.min(8500,remaining),maxAttempts:1});
+   input:{...base,evidence:wire,alignedSourceLanguages:alignedLanguageSources(wire,index,language),...(repair?{reviewNote:'Re-evaluate carefully: use exact span IDs, only the requested language (no Arabic-script parentheses in roman/en), the direct requested detail and conditions, spell any named term exactly as in the original question or translate its correct meaning, and keep source qualifications.'+(groundingIssue?.reason==='unsupported-calendar-detail'?' The previous answer introduced a numeric calendar detail not supported by the selected spans. Give only the documented timing or other directly supported details; do not guess a date.':groundingIssue?.reason==='named-term-spelling-conflict'?' The previous answer confused two similar terms. Use the exact requested term or its source-supported translation, without adding other labels.':groundingIssue?.reason==='comparison-direct-evidence-omitted'?' The previous answer omitted a passage explicitly addressing BOTH compared concepts. Use the direct comparison in the supplied evidence, preserve the relationship and answer only that question.':groundingIssue?' Previous citations describe an ambiguous repeated action. Check the direct speech in the requested situation, including other provided evidence; do not assume the answer.':'')+(qualifiedIdentity?' If direct commentary is present, report the attributed explanation with its actual limitations; distinguish similar roles and never assert a weak narration as established.':'')}:{})},reasoningEffort:'medium',safeSchema:true,plainJson:true,maxTokens:1800,timeoutMs:Math.min(8500,remaining),totalTimeoutMs:Math.min(8500,remaining),maxAttempts:1});
   return {raw,wire};
  };
  function verified(raw,passages,wire){
@@ -93,6 +93,9 @@ async function answerHybridConversation({question,history=[],language,docs,index
    trace?.record('review_validation_failed',groundingIssue);return true;
   };
   if(Array.isArray(raw.statements)&&raw.statements.some(s=>termConflict(s?.text)))return null;
+  const comparisonIssue=!exact.requested&&comparisonConflict(question,raw,wire);
+  if(comparisonIssue){groundingIssue=comparisonIssue;trace?.record('review_validation_failed',comparisonIssue);return null;}
+
   const precision=sourcePrecision({question,understood:plan.understood,language,raw,wire,passages,index,deadline:deadline-300,now,exact:exact.requested});
   if(precision){
    const precise=checkSpanReview(precision.raw,precision.passages,precision.wire,index,language,trace);
@@ -178,7 +181,7 @@ async function answerHybridConversation({question,history=[],language,docs,index
   // claims but retrieve/rerank focused literal windows for missing facets.
   if(!exact.requested&&first?.status!=='out_of_scope'){
    const cited=new Set((result?.references||[]).map(r=>r.id));
-   const directIds=new Set([...(found.diagnostics?.ordinalEvidenceIds||[]),...directSourceIds]);
+   const directIds=new Set([...(groundingIssue?.alternativeIds||[]),...(found.diagnostics?.ordinalEvidenceIds||[]),...directSourceIds]);
    // Preserve high-confidence first-pass evidence when a generation guard
    // rejected the model's interpretation, not the retrieved sources.
    const retained=evidence.filter(e=>cited.has(e.id)||directIds.has(e.id));
