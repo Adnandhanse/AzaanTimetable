@@ -92,11 +92,11 @@ class _MushafViewState extends State<MushafView> {
   TextScaler? _cachedTextScaler;
   bool? _cachedTajweed;
 
-  static const double _rukuGutter = 30;
-  static const _viewportPadding = EdgeInsets.fromLTRB(2, 1, 2, 2);
+  static const double _rukuGutter = 25;
+  static const _viewportPadding = EdgeInsets.fromLTRB(7, 5, 7, 5);
   final Map<int, int> _rukuEndDigits = {};
   final Map<int, String?> _sajdahEnds = {};
-  static const double _lineSpacing = 1.48;
+  static const double _lineSpacing = 1.34;
   static const String _mushafFont = 'MushafUthmani';
   // These exact Tanzil combining signs displayed a standalone placeholder
   // in the bundled KFGQPC font during the shaping check. Keep the original
@@ -402,8 +402,8 @@ class _MushafViewState extends State<MushafView> {
   Widget build(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final frameColor = Color.lerp(AppColors.gold, AppColors.text, dark ? .24 : .08)!;
-    final openingFill = Color.lerp(AppColors.ivory, AppColors.gold, dark ? .15 : .09)!;
+    final frameColor = dark ? AppColors.gold : const Color(0xFF99723C);
+    final openingFill = Color.lerp(AppColors.ivory, AppColors.gold, dark ? .12 : .08)!;
     final pageFill = AppColors.ivory;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -427,8 +427,8 @@ class _MushafViewState extends State<MushafView> {
           color: AppColors.text,
         );
 
-        const double gutter = 7;
-        const double framePadding = 4;
+        const double gutter = 5;
+        const double framePadding = 5;
         final double pageWidth =
             math.max(1.0, constraints.maxWidth - _viewportPadding.horizontal);
         // The Ruku/Sajda gutter sits INSIDE the frame, not on the text.
@@ -601,8 +601,9 @@ class _MushafViewState extends State<MushafView> {
                     final naturalWidth = natural.width;
                     natural.dispose();
                     final gapCount = ' '.allMatches(content).length;
-                    if (!isBismillah && gapCount > 0 && naturalWidth < maxWidth) {
-                      final extra = math.min(readingSize * .24,
+                    if (!isBismillah && gapCount > 0 &&
+                        naturalWidth >= maxWidth * .80 && naturalWidth < maxWidth) {
+                      final extra = math.min(readingSize * .12,
                           (maxWidth - naturalWidth) / gapCount);
                       final candidate = spanFor(extra);
                       final check = measure(candidate);
@@ -709,7 +710,7 @@ class _MushafViewState extends State<MushafView> {
                           children: [
                             Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: gutter, vertical: 1,
+                                  horizontal: gutter, vertical: 0,
                                 ),
                                 child: Text(
                                   openingName,
@@ -718,7 +719,7 @@ class _MushafViewState extends State<MushafView> {
                                   style: style.copyWith(
                                     color: AppColors.emerald,
                                     fontSize: readingSize * .76,
-                                    height: 1.25,
+                                    height: 1.15,
                                   ),
                                 ),
                               ),
@@ -729,29 +730,36 @@ class _MushafViewState extends State<MushafView> {
                     }
                     blocks.add(ruledText);
                   }
+                  // Keep the frame at the actual viewport width. Scaling the
+                  // entire page made the gold rules almost disappear on small
+                  // phones; only the content may scroll when height is limited.
                   final Widget page = Padding(
                     padding: _viewportPadding,
                     child: Align(
                       alignment: Alignment.topCenter,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.topCenter,
+                      child: Container(
+                        key: ValueKey('mushaf-outer-frame-$index'),
+                        width: pageWidth,
+                        color: pageFill,
+                        padding: const EdgeInsets.all(framePadding),
+                        foregroundDecoration: BoxDecoration(
+                          border: Border.all(color: frameColor, width: 1.8),
+                        ),
                         child: Container(
-                          width: pageWidth,
-                          color: pageFill,
-                          padding: const EdgeInsets.all(framePadding),
+                          key: ValueKey('mushaf-inner-frame-$index'),
                           foregroundDecoration: BoxDecoration(
-                            border: Border.all(color: frameColor, width: 1),
+                            border: Border.all(color: frameColor, width: .9),
                           ),
-                          child: Container(
-                            foregroundDecoration: BoxDecoration(
-                              border: Border.all(color: frameColor.withOpacity(.65), width: .6),
-                            ),
-                            padding: const EdgeInsets.only(left: _rukuGutter),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: blocks,
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: SingleChildScrollView(
+                            primary: false,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: _rukuGutter),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: blocks,
+                              ),
                             ),
                           ),
                         ),
