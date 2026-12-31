@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../data/ruku_boundaries.dart';
+import '../data/sajdah_verses.dart';
 import '../data/tajweed_data.dart';
 import '../services/quran_tajweed_style.dart';
 import '../models/quran.dart';
@@ -91,13 +92,18 @@ class _MushafViewState extends State<MushafView> {
   TextScaler? _cachedTextScaler;
   bool? _cachedTajweed;
 
-  static const double _rukuGutter = 17;
+  static const double _rukuGutter = 30;
   static const _viewportPadding = EdgeInsets.fromLTRB(2, 1, 2, 2);
-  static const _pageMargin = EdgeInsets.fromLTRB(
-    _rukuGutter + 2, 1, 2, 2,
-  );
   final Map<int, int> _rukuEndDigits = {};
-  static const double _lineSpacing = 1.42;
+  final Map<int, String?> _sajdahEnds = {};
+  static const double _lineSpacing = 1.48;
+  static const String _mushafFont = 'MushafUthmani';
+  // These exact Tanzil combining signs displayed a standalone placeholder
+  // in the bundled KFGQPC font during the shaping check. Keep the original
+  // characters and use the existing PDMS face for the complete affected word.
+  // Never remove, normalize or replace a sign in Qur'an text.
+  static final RegExp _needsExistingFont =
+      RegExp(r'[ۣ۪ۭ۟۫]');
   static final String _bismillah = tajweedData['1:1']![0] as String;
   // The bundled edition retains an extra shadda in the openings of 95 and 97.
   static final String _bismillahWithShadda = 'بّ${_bismillah.substring(1)}';
@@ -114,11 +120,8 @@ class _MushafViewState extends State<MushafView> {
     super.dispose();
   }
 
-  // Isolate the complete number label so multiple digits keep their order
-  // inside RTL text. The preceding no-break space keeps it with the ayah.
-  static final RegExp _ayahMarker = RegExp(
-    '\u2066\\([\u0660-\u0669]+\\)\u2069',
-  );
+  // The native ornate ayah medallion belongs to the unmodified Mushaf font.
+  static final RegExp _ayahMarker = RegExp(r'﴿[٠-٩]+﴾');
 
   List<TextSpan> _spans(
     String pageText, {
@@ -126,33 +129,39 @@ class _MushafViewState extends State<MushafView> {
     required TextStyle markerStyle,
     int charStart = 0,
   }) {
-    final List<TextSpan> spans = <TextSpan>[];
-    int last = 0;
-
-    for (final RegExpMatch match in _ayahMarker.allMatches(pageText)) {
-      if (match.start > last) {
-        spans.addAll(QuranTajweedStyle.spans(
-          pageText.substring(last, match.start), bodyStyle, _colourMarks,
-          Theme.of(context).brightness == Brightness.dark, offset: charStart + last));
+    final spans = <TextSpan>[];
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    void addBody(int start, int end) {
+      if (start >= end) return;
+      // Group consecutive compatible words; a whole Juz should not allocate
+      // a separate Flutter text run for every word when Tajweed is disabled.
+      final body = pageText.substring(start, end);
+      var at = 0;
+      void append(int a, int b, TextStyle style) {
+        if (a < b) {
+          spans.addAll(QuranTajweedStyle.spans(
+            body.substring(a, b), style, _colourMarks, dark,
+            offset: charStart + start + a,
+          ));
+        }
       }
-      final token = match.group(0)!;
-      // Reserve the original marker footprint while painting a thin ring
-      // around the digits separately from the Arabic glyphs.
-      final invisible = markerStyle.copyWith(color: Colors.transparent);
-      spans.add(TextSpan(text: token.substring(0, 2), style: invisible));
-      spans.add(TextSpan(
-        text: token.substring(2, token.length - 2), style: markerStyle,
-      ));
-      spans.add(TextSpan(text: token.substring(token.length - 2), style: invisible));
-      last = match.end;
+      for (final match in RegExp(r'[^ \n]+').allMatches(body)) {
+        if (!_needsExistingFont.hasMatch(match.group(0)!)) continue;
+        append(at, match.start, bodyStyle);
+        append(match.start, match.end,
+            bodyStyle.copyWith(fontFamily: AppFonts.quran));
+        at = match.end;
+      }
+      append(at, body.length, bodyStyle);
     }
 
-    if (last < pageText.length) {
-      spans.addAll(QuranTajweedStyle.spans(
-        pageText.substring(last), bodyStyle, _colourMarks,
-        Theme.of(context).brightness == Brightness.dark, offset: charStart + last));
+    var last = 0;
+    for (final marker in _ayahMarker.allMatches(pageText)) {
+      addBody(last, marker.start);
+      spans.add(TextSpan(text: marker.group(0), style: markerStyle));
+      last = marker.end;
     }
-
+    addBody(last, pageText.length);
     return spans;
   }
 
@@ -183,6 +192,7 @@ class _MushafViewState extends State<MushafView> {
     _colourMarks.clear();
     _surahOpenings.clear();
     _rukuEndDigits.clear();
+    _sajdahEnds.clear();
     final StringBuffer buffer = StringBuffer();
     final List<int> starts = <int>[];
 
@@ -221,16 +231,21 @@ class _MushafViewState extends State<MushafView> {
       } else {
         buffer.write(verseText);
       }
-      buffer.write('\u00A0\u2009\u2066(');
-      buffer.write(_arabicDigits(verse.number));
+      // The no-break space keeps the original ayah end with its medallion.
+      buffer.write('\u00A0');
+      final markerStart = buffer.length;
+      buffer.write('﴿${_arabicDigits(verse.number)}﴾');
       final ruku = verseSurah == null ? null : rukuAt(verseSurah, verse.number);
       if (ruku != null && ruku.$3 == verse.number) {
         juzRuku++;
-        _rukuEndDigits[buffer.length - 1] =
+        _rukuEndDigits[markerStart] =
             widget.numberRukuByJuz ? juzRuku : ruku.$1;
       }
-      buffer.write(')\u2069');
-      if (widget.sajdahIndices.contains(index)) buffer.write('  ۩  ');
+      if (widget.sajdahIndices.contains(index)) {
+        _sajdahEnds[markerStart] = verseSurah == null
+            ? null
+            : SajdahVerses.noteFor(verseSurah, verse.number);
+      }
     }
 
     return (buffer.toString(), starts);
@@ -287,14 +302,10 @@ class _MushafViewState extends State<MushafView> {
 
     final List<LineMetrics> lines = textPainter.computeLineMetrics();
 
-    if (lines.isEmpty) {
-      textPainter.dispose();
-      return const <_MushafPage>[];
-    }
 
     // Record each shaped row once. Render those exact slices instead of
     // letting each page wrap the text again and change the row count.
-    final ranges = <(int, int)>[];
+    var ranges = <(int, int)>[];
     for (final line in lines) {
       final position = textPainter.getPositionForOffset(
         Offset(line.left + line.width / 2,
@@ -312,6 +323,28 @@ class _MushafViewState extends State<MushafView> {
       }
     }
     textPainter.dispose();
+
+    // Do not permit a layout engine's visual-line boundary to omit any
+    // non-whitespace source characters. Fall back to measured whole words
+    // only when the returned offsets are not a complete partition.
+    var consumed = 0;
+    var complete = ranges.isNotEmpty;
+    for (final (start, end) in ranges) {
+      if (start < consumed || text.substring(consumed, start).trim().isNotEmpty) {
+        complete = false;
+        break;
+      }
+      consumed = end;
+    }
+    final markerSplit = ranges.any((r) =>
+        (r.$1 > 0 && text[r.$1 - 1] == '\u00A0') ||
+        _ayahMarker.allMatches(text.substring(r.$1, r.$2)).length !=
+            '﴿'.allMatches(text.substring(r.$1, r.$2)).length ||
+        _ayahMarker.allMatches(text.substring(r.$1, r.$2)).length !=
+            '﴾'.allMatches(text.substring(r.$1, r.$2)).length);
+    if (!complete || markerSplit || text.substring(consumed).trim().isNotEmpty) {
+      ranges = _fallbackRows(text, style, markerStyle, maxWidth, textScaler);
+    }
 
     final pages = <_MushafPage>[];
     for (int first = 0; first < ranges.length; first += _linesPerPage) {
@@ -331,13 +364,47 @@ class _MushafViewState extends State<MushafView> {
     return pages;
   }
 
+  List<(int, int)> _fallbackRows(
+      String text, TextStyle style, TextStyle markerStyle,
+      double maxWidth, TextScaler scaler) {
+    final rows = <(int, int)>[];
+    int? first;
+    int? last;
+    for (final word in RegExp(r'[^ \n]+').allMatches(text)) {
+      if (first != null && last != null) {
+        final hardBreak = text.substring(last, word.start).contains('\n');
+        var tooWide = hardBreak;
+        if (!hardBreak) {
+          final painter = TextPainter(
+            text: TextSpan(children: _spans(
+              text.substring(first, word.end), bodyStyle: style,
+              markerStyle: markerStyle, charStart: first,
+            )),
+            textDirection: TextDirection.rtl, textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          tooWide = painter.width > maxWidth;
+          painter.dispose();
+        }
+        if (tooWide) {
+          rows.add((first, last));
+          first = null;
+        }
+      }
+      first ??= word.start;
+      last = word.end;
+    }
+    if (first != null && last != null) rows.add((first, last));
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final frameColor = dark ? const Color(0xFFD5DFD5) : const Color(0xFF26302C);
-    final openingFill = Color.lerp(AppColors.white, AppColors.emerald, dark ? 0.18 : 0.08)!;
-    final ruleColor = dark ? const Color(0xFF839187) : const Color(0xFF535E57);
+    final frameColor = Color.lerp(AppColors.gold, AppColors.text, dark ? .24 : .08)!;
+    final openingFill = Color.lerp(AppColors.ivory, AppColors.gold, dark ? .15 : .09)!;
+    final pageFill = AppColors.ivory;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         // Leave room for the compact page controls and a Surah heading.
@@ -349,25 +416,24 @@ class _MushafViewState extends State<MushafView> {
         );
         const pageScaler = TextScaler.noScaling;
         final TextStyle style = AppText.quranAyah.copyWith(
+          fontFamily: _mushafFont,
           fontWeight: FontWeight.w400,
           fontSize: readingSize,
           height: _lineSpacing,
           color: AppColors.text,
         );
 
-        // Ayah-end marker style, shared by pagination, the ruled-line layout,
-        // and the actual rendered text so all three agree on where lines break.
-        // Amiri provides normal-width Arabic-Indic digits for these labels.
         final TextStyle markerStyle = style.copyWith(
-          fontFamily: AppFonts.arabic,
-          fontSize: (readingSize * 0.32).clamp(9.0, 14.0).toDouble(),
-          color: Color.lerp(AppColors.emerald, AppColors.text, 0.26)!,
+          color: AppColors.text,
         );
 
-        const double gutter = 5;
+        const double gutter = 7;
+        const double framePadding = 4;
         final double pageWidth =
-            math.max(1.0, constraints.maxWidth - _pageMargin.horizontal);
-        final double maxWidth = math.max(1.0, pageWidth - gutter * 2);
+            math.max(1.0, constraints.maxWidth - _viewportPadding.horizontal);
+        // The Ruku/Sajda gutter sits INSIDE the frame, not on the text.
+        final double maxWidth = math.max(1.0,
+            pageWidth - framePadding * 2 - _rukuGutter - gutter * 2);
         if (_pages == null ||
             _cachedWidth != maxWidth ||
             _cachedJuzNumbering != widget.numberRukuByJuz ||
@@ -509,111 +575,118 @@ class _MushafViewState extends State<MushafView> {
                   for (final (rowStart, rowEnd) in data.lineRanges) {
                     final openingName = _surahOpenings[rowStart];
                     final content = _readingText.substring(rowStart, rowEnd);
-                    final span = TextSpan(
-                      children: _spans(content, charStart: rowStart,
-                          bodyStyle: style, markerStyle: markerStyle),
-                    );
                     final isBismillah = content == _bismillah ||
                         content == _bismillahWithShadda ||
-                        content.startsWith('$_bismillah\u00A0\u2066(');
-                    const alignment = TextAlign.center;
-                    final painter = TextPainter(
+                        content.startsWith('$_bismillah\u00A0﴿');
+                    final alignment = isBismillah
+                        ? TextAlign.center
+                        : TextAlign.start;
+                    TextSpan spanFor(double spacing) => TextSpan(
+                      children: _spans(content, charStart: rowStart,
+                        bodyStyle: style.copyWith(wordSpacing: spacing),
+                        markerStyle: markerStyle.copyWith(wordSpacing: spacing)),
+                    );
+                    TextPainter measure(TextSpan span) => TextPainter(
                       text: span,
                       textDirection: TextDirection.rtl,
                       textAlign: alignment,
                       maxLines: 1,
                       textScaler: pageScaler,
-                    )..layout(minWidth: maxWidth, maxWidth: maxWidth);
-                    final bottoms = [
-                      for (final line in painter.computeLineMetrics())
-                        line.baseline + line.descent,
-                    ];
-                    final rukuRows = <int, List<int>>{};
-                    final rings = <Rect>[];
+                    )..layout();
+                    // Justify by inter-word space only, and cap the extra
+                    // spacing so short final rows never acquire huge gaps.
+                    // Text and Arabic glyphs remain unchanged.
+                    var span = spanFor(0);
+                    final natural = measure(span);
+                    final naturalWidth = natural.width;
+                    natural.dispose();
+                    final gapCount = ' '.allMatches(content).length;
+                    if (!isBismillah && gapCount > 0 && naturalWidth < maxWidth) {
+                      final extra = math.min(readingSize * .24,
+                          (maxWidth - naturalWidth) / gapCount);
+                      final candidate = spanFor(extra);
+                      final check = measure(candidate);
+                      if (check.width <= maxWidth + .1) span = candidate;
+                      check.dispose();
+                    }
+
+                    final rukuNumbers = <int>[];
+                    final sajdahNotes = <String?>[];
                     for (final marker in _ayahMarker.allMatches(content)) {
-                      final boxes = painter.getBoxesForSelection(
-                        TextSelection(
-                          baseOffset: marker.start + 2,
-                          extentOffset: marker.end - 2,
-                        ),
-                      );
-                      if (boxes.isEmpty) continue;
-                      final digits = boxes
-                          .map((box) => box.toRect())
-                          .reduce((a, b) => a.expandToInclude(b));
-                      final center = digits.center;
-                      final diameter = math.max(
-                        pageScaler.scale(markerStyle.fontSize!) * 1.42,
-                        digits.width + 3,
-                      );
-                      rings.add(Rect.fromCircle(
-                        center: Offset(center.dx + gutter, center.dy + 1),
-                        radius: diameter / 2,
-                      ));
-                      final number = _rukuEndDigits[rowStart + marker.end - 3];
-                      if (number == null) continue;
-                      final line = bottoms.indexWhere((bottom) => center.dy < bottom);
-                      if (line >= 0) {
-                        (rukuRows[line] ??= <int>[]).add(number);
+                      final position = rowStart + marker.start;
+                      final number = _rukuEndDigits[position];
+                      if (number != null) rukuNumbers.add(number);
+                      if (_sajdahEnds.containsKey(position)) {
+                        sajdahNotes.add(_sajdahEnds[position]);
                       }
                     }
-                    painter.dispose();
-
+                    final markerLabel = [
+                      for (final n in rukuNumbers) 'End of Ruku $n',
+                      for (final note in sajdahNotes)
+                        note == null ? 'Sajdah of recitation' : 'Sajdah: $note',
+                    ].join('; ');
+                    final rowText = RichText(
+                      key: ValueKey('mushaf-row-$rowStart'),
+                      text: span,
+                      textDirection: TextDirection.rtl,
+                      textAlign: alignment,
+                      softWrap: false,
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                      textScaler: pageScaler,
+                    );
                     final ruledText = Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(gutter, 1, gutter, 2),
+                          padding: const EdgeInsets.symmetric(horizontal: gutter),
                           child: SizedBox(
                             width: maxWidth,
-                            child: RichText(
-                              text: span,
-                              textDirection: TextDirection.rtl,
-                              textAlign: alignment,
-                              softWrap: false,
-                              maxLines: 1,
-                              overflow: TextOverflow.visible,
-                              textScaler: pageScaler,
-                            ),
+                            child: naturalWidth > maxWidth + .1
+                                ? FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: isBismillah
+                                        ? Alignment.center
+                                        : Alignment.centerRight,
+                                    child: rowText,
+                                  )
+                                : rowText,
                           ),
                         ),
-                        for (final ring in rings)
-                          Positioned.fromRect(
-                            rect: ring,
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: markerStyle.color!),
-                                ),
-                              ),
-                            ),
-                          ),
-                        for (final y in isBismillah ? const <double>[] : bottoms)
+                        if (markerLabel.isNotEmpty)
                           Positioned(
-                            left: 2,
-                            right: 2,
-                            top: y + 1.75,
-                            height: 0.8,
-                            child: ColoredBox(color: ruleColor),
-                          ),
-                        for (final entry in rukuRows.entries)
-                          Positioned(
-                            left: -_rukuGutter,
+                            left: -_rukuGutter + 2,
                             width: _rukuGutter - 3,
-                            top: 1 + (entry.key == 0 ? 0 : bottoms[entry.key - 1]),
-                            height: bottoms[entry.key] -
-                                (entry.key == 0 ? 0 : bottoms[entry.key - 1]),
+                            top: 0,
+                            bottom: 0,
                             child: Semantics(
-                              label: entry.value.map((n) => 'End of Ruku $n').join(', '),
+                              label: markerLabel,
                               child: ExcludeSemantics(
-                                child: Center(
+                                child: Tooltip(
+                                  message: markerLabel,
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      'ع ${entry.value.map(_arabicDigits).join('، ')}',
-                                      textDirection: TextDirection.ltr,
-                                      style: markerStyle.copyWith(fontSize: 13),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (rukuNumbers.isNotEmpty)
+                                          Text('ع ${rukuNumbers.map(_arabicDigits).join('، ')}',
+                                            textDirection: TextDirection.rtl,
+                                            style: markerStyle.copyWith(
+                                              fontFamily: AppFonts.arabic,
+                                              fontSize: 12, height: 1.15,
+                                              color: AppColors.emerald,
+                                            )),
+                                        if (sajdahNotes.isNotEmpty)
+                                          Text(sajdahNotes.any((n) => n != null)
+                                              ? 'سجدة*' : 'سجدة',
+                                            textDirection: TextDirection.rtl,
+                                            style: markerStyle.copyWith(
+                                              fontFamily: AppFonts.arabic,
+                                              fontSize: 11, height: 1.15,
+                                              color: AppColors.emerald,
+                                            )),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -622,20 +695,19 @@ class _MushafViewState extends State<MushafView> {
                           ),
                       ],
                     );
-                    if (openingName != null || isBismillah) {
+                    if (openingName != null) {
                       blocks.add(Container(
                         decoration: BoxDecoration(
                           color: openingFill,
                           border: Border(
-                            top: BorderSide(color: ruleColor),
-                            bottom: BorderSide(color: ruleColor),
+                            top: BorderSide(color: frameColor),
+                            bottom: BorderSide(color: frameColor),
                           ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (openingName != null)
-                              Padding(
+                            Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: gutter, vertical: 1,
                                 ),
@@ -645,16 +717,17 @@ class _MushafViewState extends State<MushafView> {
                                   textDirection: TextDirection.rtl,
                                   style: style.copyWith(
                                     color: AppColors.emerald,
+                                    fontSize: readingSize * .76,
                                     height: 1.25,
                                   ),
                                 ),
                               ),
-                            if (isBismillah) ruledText,
+
                           ],
                         ),
                       ));
                     }
-                    if (!isBismillah) blocks.add(ruledText);
+                    blocks.add(ruledText);
                   }
                   final Widget page = Padding(
                     padding: _viewportPadding,
@@ -663,15 +736,18 @@ class _MushafViewState extends State<MushafView> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.topCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: _rukuGutter),
+                        child: Container(
+                          width: pageWidth,
+                          color: pageFill,
+                          padding: const EdgeInsets.all(framePadding),
+                          foregroundDecoration: BoxDecoration(
+                            border: Border.all(color: frameColor, width: 1),
+                          ),
                           child: Container(
-                            width: pageWidth,
-                            color: AppColors.white,
                             foregroundDecoration: BoxDecoration(
-                              border: Border.all(color: frameColor, width: 2),
+                              border: Border.all(color: frameColor.withOpacity(.65), width: .6),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            padding: const EdgeInsets.only(left: _rukuGutter),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -684,6 +760,7 @@ class _MushafViewState extends State<MushafView> {
                   );
 
                   return _PageTurn(
+                    key: ValueKey('mushaf-page-$index'),
                     controller: _controller,
                     index: index,
                     child: page,
@@ -703,6 +780,7 @@ class _MushafViewState extends State<MushafView> {
 /// A true curl would require mesh deformation / shader rendering.
 class _PageTurn extends StatelessWidget {
   const _PageTurn({
+    super.key,
     required this.controller,
     required this.index,
     required this.child,
@@ -750,7 +828,7 @@ class _PageTurn extends StatelessWidget {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Container(
-                      margin: _MushafViewState._pageMargin,
+                      margin: _MushafViewState._viewportPadding,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: t >= 0
