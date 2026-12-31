@@ -124,6 +124,7 @@ flutter:
     - assets/duas/duas_en.json
     - assets/video/intro.mp4
     - assets/fonts/NotoNastaliqUrdu-LICENSE-OFL.txt
+    - assets/fonts/KFGQPC-LICENSE.txt
     - assets/images/nabawi_header.webp
     - assets/images/kaaba_dial.webp
     - assets/images/quran_header.webp
@@ -189,6 +190,11 @@ flutter:
     - family: UthmanicHafs
       fonts:
         - asset: assets/fonts/pdms-saleem-quranfont.ttf
+    # Book-style Mushaf only. Preserve the existing PDMS family for other
+    # Quran readers and for source words with incompatible Tanzil signs.
+    - family: MushafUthmani
+      fonts:
+        - asset: assets/fonts/UthmanicHafs.otf
     # Urdu. SIL Open Font License — licence text bundled beside it, which OFL
     # requires when redistributing.
     - family: NotoNastaliqUrdu

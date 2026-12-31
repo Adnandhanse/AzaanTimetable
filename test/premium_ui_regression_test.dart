@@ -15,6 +15,9 @@ import 'package:masjid_alarm_app/theme/app_theme.dart';
 import 'package:masjid_alarm_app/theme/app_theme_controller.dart';
 import 'package:masjid_alarm_app/widgets/timing_review_status.dart';
 import 'package:masjid_alarm_app/widgets/prophet_places_map.dart';
+import 'package:masjid_alarm_app/widgets/mushaf_view.dart';
+import 'package:masjid_alarm_app/models/quran.dart';
+import 'package:masjid_alarm_app/data/sajdah_verses.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -199,4 +202,108 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+  testWidgets('Mushaf preserves the complete source and both ayah-end markers',
+      (tester) async {
+    // Flutter widget tests use Ahem by default. Load the actual two bundled
+    // Quran fonts so the measured page breaks use the shipping glyph widths.
+    await tester.runAsync(() async {
+      for (final font in [
+        ('MushafUthmani', 'assets/fonts/UthmanicHafs.otf'),
+        (AppFonts.quran, 'assets/fonts/pdms-saleem-quranfont.ttf'),
+        (AppFonts.arabic, 'assets/fonts/Amiri-Regular.ttf'),
+      ]) {
+        final loader = FontLoader(font.$1)
+          ..addFont(rootBundle.load(font.$2));
+        await loader.load();
+      }
+    });
+    final data = jsonDecode(await rootBundle.loadString(
+        'assets/quran/quran_en.json')) as List;
+    final alaq = Surah.fromJson(Map<String, dynamic>.from(
+        data.firstWhere((s) => s['id'] == 96) as Map));
+    final baqarah = Surah.fromJson(Map<String, dynamic>.from(
+        data.firstWhere((s) => s['id'] == 2) as Map));
+    final sad = Surah.fromJson(Map<String, dynamic>.from(
+        data.firstWhere((s) => s['id'] == 38) as Map));
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    String normalized(String s) => s
+        .replaceAll(RegExp(r'﴿[٠-٩]+﴾'), ' ')
+        .replaceAll(RegExp(r'[\s\u00a0]+'), ' ')
+        .trim();
+
+    for (final (width, height, theme, surah, verses) in [
+      (390.0, 780.0, 'green_light', alaq, alaq.verses),
+      (320.0, 640.0, 'black_gold', baqarah, baqarah.verses.take(13).toList()),
+      (390.0, 780.0, 'green_light', sad, sad.verses.where((v) => v.number == 24).toList()),
+    ]) {
+      tester.view.physicalSize = Size(width, height);
+      await AppThemeController.instance.setTheme(theme);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(body: MushafView(
+          key: ValueKey(surah.number),
+          verses: verses,
+          fontSize: 26,
+          surahForIndex: (_) => surah.number,
+          surahNameForIndex: (_) => surah.arabicName,
+          sajdahIndices: {
+            for (var i = 0; i < verses.length; i++)
+              if (SajdahVerses.isSajdah(surah.number, verses[i].number)) i,
+          },
+        )),
+      ));
+      await tester.pumpAndSettle();
+      final pv = tester.widget<PageView>(find.byType(PageView));
+      final count = pv.childrenDelegate.estimatedChildCount!;
+      final rows = <int, String>{};
+      var bothMarkers = false;
+      var disputedMarker = false;
+      var fallbackWord = false;
+      for (var page = 0; page < count; page++) {
+        pv.controller!.jumpToPage(page);
+        await tester.pumpAndSettle();
+        final widgets = tester.widgetList<RichText>(find.descendant(
+          of: find.byKey(ValueKey('mushaf-page-$page')),
+          matching: find.byWidgetPredicate((w) =>
+            w is RichText && (w.key?.toString().contains('mushaf-row-') ?? false)),
+        ));
+        final visible = widgets.toList();
+        expect(visible.isNotEmpty, isTrue);
+        expect(visible.length, lessThanOrEqualTo(15));
+        if (page < count - 1) expect(visible.length, 15);
+        for (final row in visible) {
+          final key = (row.key as ValueKey<String>).value;
+          rows[int.parse(key.substring('mushaf-row-'.length))] =
+              row.text.toPlainText();
+          row.text.visitChildren((span) {
+            if (span.style?.fontFamily == AppFonts.quran &&
+                RegExp(r'[ۣ۪ۭ۟۫]').hasMatch(span.toPlainText())) {
+              fallbackWord = true;
+            }
+            return true;
+          });
+        }
+        bothMarkers |= find.byTooltip('End of Ruku 1; Sajdah of recitation')
+            .evaluate().isNotEmpty;
+        disputedMarker |= find.byWidgetPredicate((w) =>
+            w is Tooltip && (w.message?.contains('Hanafi: sajdah') ?? false))
+            .evaluate().isNotEmpty;
+        expect(tester.takeException(), isNull);
+      }
+      final keys = rows.keys.toList()..sort();
+      final rendered = keys.map((k) => rows[k]!).join(' ');
+      expect(normalized(rendered),
+          normalized(verses.map((v) => v.arabicText).join(' ')));
+      expect(RegExp(r'﴿[٠-٩]+﴾').allMatches(rendered).length, verses.length);
+      if (surah.number == 96) expect(bothMarkers, isTrue);
+      if (surah.number == 2) expect(fallbackWord, isTrue);
+      if (surah.number == 38) expect(disputedMarker, isTrue);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
 }
+
