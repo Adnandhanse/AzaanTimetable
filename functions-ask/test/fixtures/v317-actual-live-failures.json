@@ -1,0 +1,151 @@
+{
+  "runId": "52915298579",
+  "corpusDigest": "d4cfeefa5f13332f4711555586e512305d56eeddcdab8d8acaad42ee17a7fb91",
+  "u10": {
+    "question": "Quran mein kaunsi namaz ki tilawat ko mashhood kaha gaya hai?",
+    "language": "roman",
+    "reviews": [
+      {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Qur’an ki tilawat subah ki pehli namaz (Fajr) mein mashhoor hai.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "quran:17:78",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      },
+      {
+        "status": "answered",
+        "language": "roman",
+        "statements": [
+          {
+            "text": "Fajr ki namaz (subah ki namaz) ki tilawat ko Qur'an 17:78 mein 'mashhoor' (witnessed) kaha gaya hai.",
+            "kind": "answer",
+            "support": [
+              {
+                "source_id": "quran:17:78",
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "uncertainty": "none",
+        "repair_queries": []
+      }
+    ]
+  },
+  "u12": {
+    "id": "U12",
+    "question": "Hadees ke mutabiq jab imam Ameen kahe to namazi ko kya karna chahiye?",
+    "language": "roman",
+    "phases": [
+      {
+        "name": "islam_search_plan",
+        "attempt": 1,
+        "status": 200,
+        "success": true,
+        "latencyMs": 1058,
+        "tokens": 1689
+      },
+      {
+        "name": "islam_grounding_review",
+        "attempt": 1,
+        "status": 200,
+        "success": true,
+        "latencyMs": 837,
+        "tokens": 3669
+      }
+    ],
+    "answer": "Jab Imam \"ghair al‑maghdubi ‘alayhim wa la al‑dallin\" ke baad Ameen kehta hai, to namazi ko bhi Ameen bolna chahiye, taki uska Ameen farishton ke Ameen ke saath mil jaye aur uske pichhle gunaah maaf ho jaye.",
+    "status": "answered",
+    "notices": [],
+    "references": [
+      {
+        "id": "hadith:nasai:927",
+        "kind": "hadith",
+        "label": "Sunan an Nasai · App edition 927",
+        "quote": "ابوہریرہ رضی اللہ عنہ کہتے ہیں کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: جب امام «غير المغضوب عليهم ولا الضالين» کہے تو تم آمين کہو، کیونکہ فرشتے آمین کہتے ہیں اور امام آمین کہتا ہے تو جس کا آمین کہنا فرشتوں کے آمین کہنے کے موافق ہو جائے گا اس کے تمام سابقہ گناہ بخش دیئے جائیں گے ۔",
+        "verified": true
+      },
+      {
+        "id": "hadith:bukhari:4475",
+        "kind": "hadith",
+        "label": "Sahih al Bukhari · App edition 4475",
+        "quote": "Narrated Abu Huraira:Allah's Messenger (ﷺ) said, \"When the Imam says: 'Ghair-il-Maghdubi `alaihim Walad-Dallin (i.e. not the path of those who earn Your Anger, nor the path of those who went astray (1.7)), then you must say, 'Ameen', for if one's utterance of 'Ameen' coincides with that of the angels, then his past sins will be forgiven",
+        "verified": true
+      }
+    ],
+    "latencyMs": 2079
+  },
+  "n03": {
+    "question": "खर्च करने में फिजूलखर्ची और कंजूसी के बीच कुरआन क्या सिखाता है?",
+    "language": "hi",
+    "plan": {
+      "intent": "search",
+      "understood": "What does the Qur'an say about avoiding wasteful spending and avoiding stinginess in spending?",
+      "facets": [
+        {
+          "kind": "quran",
+          "queries": [
+            "وَلَا تُبَذِّرُواْ (2:267)",
+            "Do not spend wastefully"
+          ],
+          "groups": [],
+          "boost": []
+        },
+        {
+          "kind": "quran",
+          "queries": [
+            "وَأَنْفِقُواْ مِمَّا رَزَقَكُمُ اللَّهُ (2:254)",
+            "Spend from what Allah has provided"
+          ],
+          "groups": [],
+          "boost": []
+        }
+      ],
+      "sourceHints": [
+        {
+          "kind": "quran",
+          "locator": "",
+          "query": "وَلَا تُبَذِّرُواْ"
+        },
+        {
+          "kind": "quran",
+          "locator": "",
+          "query": "وَأَنْفِقُواْ مِمَّا رَزَقَكُمُ اللَّهُ"
+        }
+      ]
+    },
+    "review": {
+      "status": "answered",
+      "language": "hi",
+      "statements": [
+        {
+          "text": "क़ुरआन सिखाता है कि माली को न तो बेतहाशा बर्बाद करना चाहिए (फ़िज़ूलखर्ची) और न ही कंजूसी करनी चाहिए; बल्कि अल्लाह ने जो धन दिया है, उससे इमानदारी और उदारता से खर्च करना चाहिए, क्योंकि जो लोग खर्च करते हैं उन्हें बड़ा इनाम मिलता है।",
+          "kind": "answer",
+          "support": [
+            {
+              "source_id": "quran:17:26",
+              "span": 1
+            },
+            {
+              "source_id": "quran:57:7",
+              "span": 1
+            }
+          ]
+        }
+      ],
+      "uncertainty": "none",
+      "repair_queries": []
+    }
+  }
+}

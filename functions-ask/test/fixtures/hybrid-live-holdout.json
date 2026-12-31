@@ -128,7 +128,9 @@
    "hadith:bukhari:6402",
    "hadith:nasai:928",
    "hadith:tirmidhi:250",
-   "hadith:muslim:915"
+   "hadith:muslim:915",
+   "hadith:nasai:927",
+   "hadith:bukhari:4475"
   ],
   "signal": "ameen|amin|aameen|amen"
  },
