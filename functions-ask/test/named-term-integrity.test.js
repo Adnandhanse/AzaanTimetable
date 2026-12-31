@@ -36,3 +36,23 @@ test('the rule works for unrelated named concepts; it does not contain a questio
 });
 
 test('ordinary grammar near a named term is not a spelling conflict',()=>{assert.equal(namedTermConflict('Kis shakhs ko nabi kaha gaya?', 'Nabi ka matlab yeh nahi hai.'),false);});
+test('a separate quoted label with independently supported gloss can be corrected, but not actual dialogue',()=>{
+ const input=raw("Fajr ki tilawat ko 'mashhoor' (witnessed) kaha gaya hai.");
+ const fixed=repairNamedTermAlias(question,input,wire);
+ assert.equal(fixed.statements[0].text,'Fajr ki tilawat ko mashhood (witnessed) kaha gaya hai.');
+ for(const t of ["He said 'mashhoor' (witnessed).","Fajr ki tilawat ko 'mashhoor' (famous) kaha gaya hai.","Fajr ki tilawat ko 'mashhoor' kaha gaya hai."]){
+  const candidate=raw(t);assert.equal(repairNamedTermAlias(question,candidate,wire),candidate);
+ }
+ assert.equal(repairNamedTermAlias(question,input,[{id:'test:1',spans:[{span:1,text:'He was famous.'}]}]),input);
+});
+
+test('comparison guard uses real direct evidence for different lexical concepts, never source IDs',()=>{
+ const {comparisonConflict}=require('../hybrid-lexicon');
+ const q='What is the difference between anger and forgiveness?';
+ const spans=[{id:'test:2',spans:[{span:1,text:'There is a difference between anger and forgiveness.'}]}];
+ assert.equal(comparisonConflict(q,raw('General advice.'),spans).reason,'comparison-direct-evidence-omitted');
+ const cited={statements:[{text:'Different concepts.',support:[{source_id:'test:2',span:1}]}]};
+ assert.equal(comparisonConflict(q,cited,spans),null);
+ assert.equal(comparisonConflict('What is anger?',raw('General advice.'),spans),null);
+ assert.equal(comparisonConflict(q,raw('General advice.'),[{id:'test:2',spans:[{span:1,text:'Anger and forgiveness are mentioned.'}]}]),null);
+});
