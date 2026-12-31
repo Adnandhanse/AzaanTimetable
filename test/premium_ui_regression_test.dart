@@ -204,21 +204,29 @@ void main() {
   });
   testWidgets('Mushaf preserves the complete source and both ayah-end markers',
       (tester) async {
-    // Flutter widget tests use Ahem by default. Load the actual two bundled
-    // Quran fonts so the measured page breaks use the shipping glyph widths.
-    await tester.runAsync(() async {
+    // Use the exact checked-in corpus. AssetBundle.loadString on a large
+    // JSON asset may spawn an isolate inside the widget test's fake-async
+    // zone; awaiting it there can hang until the test runner times out.
+    final data = jsonDecode(
+        File('assets/quran/quran_en.json').readAsStringSync()) as List;
+
+    // Widget tests otherwise use Ahem. Load the three actual bundled font
+    // faces in the real asynchronous zone, without an asset-channel await.
+    final fontsLoaded = await tester.runAsync(() async {
       for (final font in [
         ('MushafUthmani', 'assets/fonts/UthmanicHafs.otf'),
         (AppFonts.quran, 'assets/fonts/pdms-saleem-quranfont.ttf'),
         (AppFonts.arabic, 'assets/fonts/Amiri-Regular.ttf'),
       ]) {
-        final loader = FontLoader(font.$1)
-          ..addFont(rootBundle.load(font.$2));
-        await loader.load();
+        await ui.loadFontFromList(
+          File(font.$2).readAsBytesSync(),
+          fontFamily: font.$1,
+        ).timeout(const Duration(seconds: 15));
       }
+      return true;
     });
-    final data = jsonDecode(await rootBundle.loadString(
-        'assets/quran/quran_en.json')) as List;
+    expect(tester.takeException(), isNull, reason: 'Loading real Quran fonts');
+    expect(fontsLoaded, isTrue, reason: 'All bundled font faces must load');
     final alaq = Surah.fromJson(Map<String, dynamic>.from(
         data.firstWhere((s) => s['id'] == 96) as Map));
     final baqarah = Surah.fromJson(Map<String, dynamic>.from(
@@ -255,25 +263,30 @@ void main() {
           },
         )),
       ));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
+      expect(tester.takeException(), isNull, reason: 'Surah ${surah.number}: first layout');
       final pv = tester.widget<PageView>(find.byType(PageView));
       final count = pv.childrenDelegate.estimatedChildCount!;
+      expect(count, greaterThan(0), reason: 'Surah ${surah.number}: page count');
       final rows = <int, String>{};
       var bothMarkers = false;
       var disputedMarker = false;
       var fallbackWord = false;
       for (var page = 0; page < count; page++) {
         pv.controller!.jumpToPage(page);
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(const Duration(milliseconds: 100),
+            EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
         final widgets = tester.widgetList<RichText>(find.descendant(
           of: find.byKey(ValueKey('mushaf-page-$page')),
           matching: find.byWidgetPredicate((w) =>
             w is RichText && (w.key?.toString().contains('mushaf-row-') ?? false)),
         ));
         final visible = widgets.toList();
-        expect(visible.isNotEmpty, isTrue);
-        expect(visible.length, lessThanOrEqualTo(15));
-        if (page < count - 1) expect(visible.length, 15);
+        final context = 'Surah ${surah.number}, page ${page + 1}/$count';
+        expect(visible.isNotEmpty, isTrue, reason: context);
+        expect(visible.length, lessThanOrEqualTo(15), reason: context);
+        if (page < count - 1) expect(visible.length, 15, reason: context);
         for (final row in visible) {
           final key = (row.key as ValueKey<String>).value;
           rows[int.parse(key.substring('mushaf-row-'.length))] =
@@ -291,19 +304,26 @@ void main() {
         disputedMarker |= find.byWidgetPredicate((w) =>
             w is Tooltip && (w.message?.contains('Hanafi: sajdah') ?? false))
             .evaluate().isNotEmpty;
-        expect(tester.takeException(), isNull);
+        expect(tester.takeException(), isNull, reason: context);
       }
       final keys = rows.keys.toList()..sort();
       final rendered = keys.map((k) => rows[k]!).join(' ');
       expect(normalized(rendered),
-          normalized(verses.map((v) => v.arabicText).join(' ')));
-      expect(RegExp(r'﴿[٠-٩]+﴾').allMatches(rendered).length, verses.length);
+          normalized(verses.map((v) => v.arabicText).join(' ')),
+          reason: 'Surah ${surah.number}: source text in reading order');
+      final ayahNumbers = RegExp(r'﴿([٠-٩]+)﴾')
+          .allMatches(rendered)
+          .map((m) => m.group(1)!.codeUnits.fold<int>(
+              0, (number, digit) => number * 10 + digit - 0x0660))
+          .toList();
+      expect(ayahNumbers, verses.map((v) => v.number).toList(),
+          reason: 'Surah ${surah.number}: exact ayah numbers in reading order');
       if (surah.number == 96) expect(bothMarkers, isTrue);
       if (surah.number == 2) expect(fallbackWord, isTrue);
       if (surah.number == 38) expect(disputedMarker, isTrue);
     }
     await tester.pumpWidget(const SizedBox.shrink());
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
 }
 
