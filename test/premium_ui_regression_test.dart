@@ -284,6 +284,21 @@ void main() {
         ));
         final visible = widgets.toList();
         final context = 'Surah ${surah.number}, page ${page + 1}/$count';
+        final outerFinder = find.byKey(ValueKey('mushaf-outer-frame-$page'));
+        final innerFinder = find.byKey(ValueKey('mushaf-inner-frame-$page'));
+        expect(outerFinder, findsOneWidget, reason: context);
+        expect(innerFinder, findsOneWidget, reason: context);
+        final outer = tester.widget<Container>(outerFinder);
+        final rule = (outer.foregroundDecoration as BoxDecoration).border as Border;
+        for (final side in [rule.top, rule.bottom, rule.left, rule.right]) {
+          expect(side.width, greaterThanOrEqualTo(1.5), reason: context);
+          expect(side.style, BorderStyle.solid, reason: context);
+        }
+        final outerRect = tester.getRect(outerFinder);
+        expect(outerRect.width, closeTo(width - 14, 1), reason: context);
+        expect(outerRect.left, greaterThanOrEqualTo(0), reason: context);
+        expect(outerRect.right, lessThanOrEqualTo(width + 1), reason: context);
+        expect(outerRect.bottom, lessThanOrEqualTo(height + 1), reason: context);
         expect(visible.isNotEmpty, isTrue, reason: context);
         expect(visible.length, lessThanOrEqualTo(15), reason: context);
         if (page < count - 1) expect(visible.length, 15, reason: context);
@@ -326,4 +341,3 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 2)));
 
 }
-
